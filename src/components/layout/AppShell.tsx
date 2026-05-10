@@ -10,7 +10,7 @@ import {
 import { CURRENT_USER } from "@/lib/types";
 
 const NAV = [
-  { to: "/", label: "Orders", icon: LayoutDashboard },
+  { to: "/orders", label: "Orders", icon: LayoutDashboard },
   { to: "/dashboard", label: "Revenue", icon: TrendingUp },
   { to: "/instagram", label: "Captions", icon: Instagram },
   { to: "/pricing", label: "Pricing", icon: Calculator },

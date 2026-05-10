@@ -20,34 +20,35 @@ export function useOrders() {
 
   useEffect(() => {
     load();
-    const channel = supabase
-      .channel(`orders-realtime-${Date.now()}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "orders" },
-        (payload) => {
-          if (payload.eventType === "INSERT") {
-            const row = payload.new as unknown as Order;
-            setOrders((prev) =>
-              prev.some((o) => o.id === row.id) ? prev : [row, ...prev]
-            );
-            if (!isFirst.current) {
-              flash(row.id);
-              toast.success(`New order from ${row.customer_name}`);
-            }
-          } else if (payload.eventType === "UPDATE") {
-            const row = payload.new as unknown as Order;
-            setOrders((prev) =>
-              prev.map((o) => (o.id === row.id ? row : o))
-            );
+    const channel = supabase.channel(`orders-realtime-${Date.now()}`);
+
+    channel.on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "orders" },
+      (payload) => {
+        if (payload.eventType === "INSERT") {
+          const row = payload.new as unknown as Order;
+          setOrders((prev) =>
+            prev.some((o) => o.id === row.id) ? prev : [row, ...prev]
+          );
+          if (!isFirst.current) {
             flash(row.id);
-          } else if (payload.eventType === "DELETE") {
-            const oldRow = payload.old as { id: string };
-            setOrders((prev) => prev.filter((o) => o.id !== oldRow.id));
+            toast.success(`New order from ${row.customer_name}`);
           }
+        } else if (payload.eventType === "UPDATE") {
+          const row = payload.new as unknown as Order;
+          setOrders((prev) =>
+            prev.map((o) => (o.id === row.id ? row : o))
+          );
+          flash(row.id);
+        } else if (payload.eventType === "DELETE") {
+          const oldRow = payload.old as { id: string };
+          setOrders((prev) => prev.filter((o) => o.id !== oldRow.id));
         }
-      )
-      .subscribe();
+      }
+    );
+
+    channel.subscribe();
     isFirst.current = false;
     return () => {
       supabase.removeChannel(channel);
