@@ -21,7 +21,7 @@ export function useOrders() {
   useEffect(() => {
     load();
     const channel = supabase
-      .channel("orders-realtime")
+      .channel(`orders-realtime-${Date.now()}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "orders" },

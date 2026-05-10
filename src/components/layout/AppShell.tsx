@@ -1,6 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import {
   LayoutDashboard,
+  TrendingUp,
   Instagram,
   Calculator,
   Settings as SettingsIcon,
@@ -9,7 +10,8 @@ import {
 import { CURRENT_USER } from "@/lib/types";
 
 const NAV = [
-  { to: "/", label: "Orders", icon: LayoutDashboard },
+  { to: "/orders", label: "Orders", icon: LayoutDashboard },
+  { to: "/dashboard", label: "Revenue", icon: TrendingUp },
   { to: "/instagram", label: "Captions", icon: Instagram },
   { to: "/pricing", label: "Pricing", icon: Calculator },
   { to: "/settings", label: "Settings", icon: SettingsIcon },
@@ -37,8 +39,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <nav className="flex-1 p-3 space-y-1">
           {NAV.map((item) => {
-            const active =
-              item.to === "/" ? path === "/" : path.startsWith(item.to);
+            const active = path.startsWith(item.to);
             const Icon = item.icon;
             return (
               <Link
@@ -84,10 +85,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Mobile bottom nav */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 bg-sidebar text-sidebar-foreground border-t border-white/10 grid grid-cols-4 z-20">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 bg-sidebar text-sidebar-foreground border-t border-white/10 grid grid-cols-5 z-20">
         {NAV.map((item) => {
-          const active =
-            item.to === "/" ? path === "/" : path.startsWith(item.to);
+          const active = path.startsWith(item.to);
           const Icon = item.icon;
           return (
             <Link

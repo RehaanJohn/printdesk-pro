@@ -1,153 +1,262 @@
-import { useState } from "react";
-import { Copy, RefreshCw, Sparkles, Instagram } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Plus, Trash2, Edit2, Calendar, CheckCircle2, Clock } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { useCaptionGenerator } from "@/hooks/useCaptionGenerator";
+import { useSocialMediaTracker, ScheduledPost } from "@/hooks/useSocialMediaTracker";
 import { toast } from "sonner";
 
-const VIBES = [
-  { id: "exciting", label: "Exciting & hype" },
-  { id: "behind", label: "Behind the scenes" },
-  { id: "showcase", label: "Product showcase" },
-  { id: "fun", label: "Fun & casual" },
+const STATUSES = [
+  { id: "draft", label: "Draft", color: "bg-gray-100 text-gray-800" },
+  { id: "scheduled", label: "Scheduled", color: "bg-blue-100 text-blue-800" },
+  { id: "posted", label: "Posted", color: "bg-green-100 text-green-800" },
 ];
 
 export function InstagramPage() {
-  const [item, setItem] = useState("");
-  const [vibe, setVibe] = useState("showcase");
-  const [details, setDetails] = useState("");
-  const { generate, loading, result, error } = useCaptionGenerator();
+  const { posts, addPost, updatePost, deletePost, getPostsByDate, getUpcomingPosts } =
+    useSocialMediaTracker();
+  const [selectedDate, setSelectedDate] = useState(
+    new Date().toISOString().split("T")[0]
+  );
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [caption, setCaption] = useState("");
+  const [description, setDescription] = useState("");
+  const [status, setStatus] = useState<"draft" | "scheduled" | "posted">("draft");
 
-  const submit = async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    if (!item.trim()) {
-      toast.error("Tell us what you printed");
+  const postsForSelectedDate = useMemo(() => getPostsByDate(selectedDate), [
+    selectedDate,
+    posts,
+  ]);
+  const upcomingPosts = useMemo(() => getUpcomingPosts(30), [posts]);
+
+  const handleAddPost = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!caption.trim()) {
+      toast.error("Caption is required");
       return;
     }
-    await generate({ item: item.trim(), vibe, details });
+
+    if (editingId) {
+      updatePost(editingId, { caption, description, status });
+      toast.success("Post updated");
+      setEditingId(null);
+    } else {
+      addPost({
+        date: selectedDate,
+        caption,
+        description,
+        status,
+      });
+      toast.success("Post added to schedule");
+    }
+
+    setCaption("");
+    setDescription("");
+    setStatus("draft");
   };
 
-  const fullText = result
-    ? `${result.caption}\n\n${result.hashtags.join(" ")}`
-    : "";
+  const handleEditPost = (post: ScheduledPost) => {
+    setEditingId(post.id);
+    setCaption(post.caption);
+    setDescription(post.description || "");
+    setStatus(post.status);
+  };
+
+  const handleDeletePost = (id: string) => {
+    deletePost(id);
+    toast.success("Post deleted");
+    if (editingId === id) {
+      setEditingId(null);
+      setCaption("");
+      setDescription("");
+    }
+  };
+
+  const handleCancel = () => {
+    setEditingId(null);
+    setCaption("");
+    setDescription("");
+    setStatus("draft");
+  };
 
   return (
     <AppShell>
       <PageHeader
-        title="Instagram Captions"
-        subtitle="AI-crafted captions for your latest prints."
+        title="Social Media Tracker"
+        subtitle="Plan and schedule your Instagram posts"
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <form onSubmit={submit} className="pd-card p-5 space-y-4">
-          <div>
-            <label className="pd-label">Printed item</label>
-            <input
-              className="pd-input"
-              value={item}
-              onChange={(e) => setItem(e.target.value)}
-              placeholder="e.g. Articulated dragon"
-            />
-          </div>
-
-          <div>
-            <label className="pd-label">Vibe</label>
-            <div className="grid grid-cols-2 gap-2">
-              {VIBES.map((v) => {
-                const active = vibe === v.id;
-                return (
-                  <button
-                    key={v.id}
-                    type="button"
-                    onClick={() => setVibe(v.id)}
-                    className={[
-                      "text-sm rounded-md border px-3 py-2.5 text-left transition-colors",
-                      active
-                        ? "border-primary bg-primary/10 text-primary"
-                        : "border-border hover:bg-muted",
-                    ].join(" ")}
-                  >
-                    {v.label}
-                  </button>
-                );
-              })}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Post Creator Form */}
+        <div className="lg:col-span-1">
+          <form onSubmit={handleAddPost} className="pd-card p-5 space-y-4">
+            <div>
+              <label className="pd-label">Date</label>
+              <input
+                type="date"
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className="pd-input"
+              />
             </div>
-          </div>
 
-          <div>
-            <label className="pd-label">Extra details</label>
-            <textarea
-              className="pd-input min-h-28 resize-y"
-              value={details}
-              onChange={(e) => setDetails(e.target.value)}
-              placeholder="Material, color, customer story…"
-            />
-          </div>
-
-          <button
-            disabled={loading}
-            className="pd-btn pd-btn-primary w-full disabled:opacity-60"
-          >
-            <Sparkles className="size-4" />
-            {loading ? "Generating…" : "Generate caption"}
-          </button>
-          {error && (
-            <div className="text-xs text-muted-foreground">
-              AI service unavailable — showing a template caption.
+            <div>
+              <label className="pd-label">Caption *</label>
+              <textarea
+                value={caption}
+                onChange={(e) => setCaption(e.target.value)}
+                placeholder="Write your post caption..."
+                className="pd-input min-h-24 resize-y"
+              />
             </div>
-          )}
-        </form>
 
-        <div className="pd-card p-5 flex flex-col">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2 text-sm font-semibold">
-              <Instagram className="size-4 text-primary" />
-              Generated caption
+            <div>
+              <label className="pd-label">Description</label>
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Additional notes or hashtags..."
+                className="pd-input min-h-20 resize-y"
+              />
             </div>
-            <span className="font-mono text-[11px] text-muted-foreground">
-              {fullText.length} chars
-            </span>
-          </div>
 
-          {result ? (
-            <>
-              <div className="text-sm whitespace-pre-wrap leading-relaxed">
-                {result.caption}
-              </div>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {result.hashtags.map((h) => (
-                  <span
-                    key={h}
-                    className="text-xs font-mono px-2 py-1 rounded-md bg-muted text-muted-foreground"
-                  >
-                    {h}
-                  </span>
+            <div>
+              <label className="pd-label">Status</label>
+              <select value={status} onChange={(e) => setStatus(e.target.value as any)} className="pd-input">
+                {STATUSES.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
                 ))}
-              </div>
-              <div className="mt-auto pt-5 flex gap-2">
-                <button
-                  className="pd-btn pd-btn-ghost flex-1"
-                  onClick={() => {
-                    navigator.clipboard.writeText(fullText);
-                    toast.success("Copied to clipboard");
-                  }}
-                >
-                  <Copy className="size-4" /> Copy
-                </button>
-                <button
-                  onClick={() => submit()}
-                  disabled={loading}
-                  className="pd-btn pd-btn-ghost flex-1"
-                >
-                  <RefreshCw className="size-4" /> Regenerate
-                </button>
-              </div>
-            </>
-          ) : (
-            <div className="text-sm text-muted-foreground py-12 text-center flex-1 grid place-items-center">
-              Fill in the details and generate your first caption.
+              </select>
             </div>
-          )}
+
+            <div className="flex gap-2">
+              <button type="submit" className="pd-btn pd-btn-primary flex-1">
+                <Plus className="size-4" />
+                {editingId ? "Update" : "Add"} Post
+              </button>
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={handleCancel}
+                  className="pd-btn flex-1"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
+          </form>
+        </div>
+
+        {/* Posts for Selected Date */}
+        <div className="lg:col-span-1">
+          <div className="pd-card p-5">
+            <h3 className="font-semibold mb-4 flex items-center gap-2">
+              <Calendar className="size-4 text-primary" />
+              Posts for {selectedDate}
+            </h3>
+            <div className="space-y-3">
+              {postsForSelectedDate.length > 0 ? (
+                postsForSelectedDate.map((post) => {
+                  const statusInfo = STATUSES.find((s) => s.id === post.status);
+                  return (
+                    <div
+                      key={post.id}
+                      className="p-3 bg-muted rounded-lg border space-y-2"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className={`text-xs px-2 py-1 rounded ${statusInfo?.color}`}>
+                          {statusInfo?.label}
+                        </span>
+                        <div className="flex gap-1">
+                          <button
+                            onClick={() => handleEditPost(post)}
+                            className="p-1.5 hover:bg-background rounded text-muted-foreground hover:text-foreground"
+                          >
+                            <Edit2 className="size-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDeletePost(post.id)}
+                            className="p-1.5 hover:bg-background rounded text-muted-foreground hover:text-destructive"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                      <p className="text-sm line-clamp-3">{post.caption}</p>
+                      {post.description && (
+                        <p className="text-xs text-muted-foreground line-clamp-2">
+                          {post.description}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="text-sm text-muted-foreground text-center py-6">
+                  No posts scheduled for this date
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Upcoming Posts */}
+        <div className="lg:col-span-1">
+          <div className="pd-card p-5">
+            <h3 className="font-semibold mb-4 flex items-center gap-2">
+              <Clock className="size-4 text-primary" />
+              Upcoming Posts (30 days)
+            </h3>
+            <div className="space-y-3 max-h-96 overflow-y-auto">
+              {upcomingPosts.length > 0 ? (
+                upcomingPosts.map((post) => {
+                  const statusInfo = STATUSES.find((s) => s.id === post.status);
+                  const postDate = new Date(post.date).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    weekday: "short",
+                  });
+                  return (
+                    <div key={post.id} className="p-3 bg-muted rounded-lg border space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="text-xs font-semibold text-primary">
+                            {postDate}
+                          </div>
+                          <span className={`inline-block text-xs px-2 py-1 rounded mt-1 ${statusInfo?.color}`}>
+                            {statusInfo?.label}
+                          </span>
+                        </div>
+                        <div className="flex gap-1">
+                          <button
+                            onClick={() => {
+                              setSelectedDate(post.date);
+                              handleEditPost(post);
+                            }}
+                            className="p-1.5 hover:bg-background rounded text-muted-foreground hover:text-foreground"
+                          >
+                            <Edit2 className="size-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDeletePost(post.id)}
+                            className="p-1.5 hover:bg-background rounded text-muted-foreground hover:text-destructive"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                      <p className="text-sm line-clamp-2">{post.caption}</p>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="text-sm text-muted-foreground text-center py-6">
+                  No upcoming posts scheduled
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </AppShell>
