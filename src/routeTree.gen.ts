@@ -15,6 +15,9 @@ import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as InstagramRouteImport } from './routes/instagram'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiTeamsIndexRouteImport } from './routes/api/teams/index'
+import { Route as ApiTeamsInviteRouteImport } from './routes/api/teams/invite'
+import { Route as ApiTeamsAcceptInviteRouteImport } from './routes/api/teams/accept-invite'
 
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
@@ -46,6 +49,21 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTeamsIndexRoute = ApiTeamsIndexRouteImport.update({
+  id: '/api/teams/',
+  path: '/api/teams/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTeamsInviteRoute = ApiTeamsInviteRouteImport.update({
+  id: '/api/teams/invite',
+  path: '/api/teams/invite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTeamsAcceptInviteRoute = ApiTeamsAcceptInviteRouteImport.update({
+  id: '/api/teams/accept-invite',
+  path: '/api/teams/accept-invite',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +72,9 @@ export interface FileRoutesByFullPath {
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
   '/settings': typeof SettingsRoute
+  '/api/teams/accept-invite': typeof ApiTeamsAcceptInviteRoute
+  '/api/teams/invite': typeof ApiTeamsInviteRoute
+  '/api/teams/': typeof ApiTeamsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +83,9 @@ export interface FileRoutesByTo {
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
   '/settings': typeof SettingsRoute
+  '/api/teams/accept-invite': typeof ApiTeamsAcceptInviteRoute
+  '/api/teams/invite': typeof ApiTeamsInviteRoute
+  '/api/teams': typeof ApiTeamsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,6 +95,9 @@ export interface FileRoutesById {
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
   '/settings': typeof SettingsRoute
+  '/api/teams/accept-invite': typeof ApiTeamsAcceptInviteRoute
+  '/api/teams/invite': typeof ApiTeamsInviteRoute
+  '/api/teams/': typeof ApiTeamsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -81,8 +108,20 @@ export interface FileRouteTypes {
     | '/orders'
     | '/pricing'
     | '/settings'
+    | '/api/teams/accept-invite'
+    | '/api/teams/invite'
+    | '/api/teams/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dashboard' | '/instagram' | '/orders' | '/pricing' | '/settings'
+  to:
+    | '/'
+    | '/dashboard'
+    | '/instagram'
+    | '/orders'
+    | '/pricing'
+    | '/settings'
+    | '/api/teams/accept-invite'
+    | '/api/teams/invite'
+    | '/api/teams'
   id:
     | '__root__'
     | '/'
@@ -91,6 +130,9 @@ export interface FileRouteTypes {
     | '/orders'
     | '/pricing'
     | '/settings'
+    | '/api/teams/accept-invite'
+    | '/api/teams/invite'
+    | '/api/teams/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -100,6 +142,9 @@ export interface RootRouteChildren {
   OrdersRoute: typeof OrdersRoute
   PricingRoute: typeof PricingRoute
   SettingsRoute: typeof SettingsRoute
+  ApiTeamsAcceptInviteRoute: typeof ApiTeamsAcceptInviteRoute
+  ApiTeamsInviteRoute: typeof ApiTeamsInviteRoute
+  ApiTeamsIndexRoute: typeof ApiTeamsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -146,6 +191,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/teams/': {
+      id: '/api/teams/'
+      path: '/api/teams'
+      fullPath: '/api/teams/'
+      preLoaderRoute: typeof ApiTeamsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/teams/invite': {
+      id: '/api/teams/invite'
+      path: '/api/teams/invite'
+      fullPath: '/api/teams/invite'
+      preLoaderRoute: typeof ApiTeamsInviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/teams/accept-invite': {
+      id: '/api/teams/accept-invite'
+      path: '/api/teams/accept-invite'
+      fullPath: '/api/teams/accept-invite'
+      preLoaderRoute: typeof ApiTeamsAcceptInviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -156,6 +222,9 @@ const rootRouteChildren: RootRouteChildren = {
   OrdersRoute: OrdersRoute,
   PricingRoute: PricingRoute,
   SettingsRoute: SettingsRoute,
+  ApiTeamsAcceptInviteRoute: ApiTeamsAcceptInviteRoute,
+  ApiTeamsInviteRoute: ApiTeamsInviteRoute,
+  ApiTeamsIndexRoute: ApiTeamsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

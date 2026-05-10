@@ -1,8 +1,17 @@
 import { useEffect, useState } from "react";
-import { Bell, Users, Info } from "lucide-react";
+import { Bell, Users, Info, Plus } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { CURRENT_USER } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { TeamInviteForm } from "@/components/collaboration/TeamInviteForm";
+import { TeamMembers } from "@/components/collaboration/TeamMembers";
+import { TeamSelector } from "@/components/collaboration/TeamSelector";
+import { createTeam } from "@/lib/team-collaboration";
+import { toast } from "@/lib/toast";
 
 const COLLABORATORS = [
   { name: "Studio Operator", role: "Owner", initials: "SO" },
@@ -14,6 +23,23 @@ const NOTIF_KEY = "printdesk:notifications";
 
 export function SettingsPage() {
   const [notifs, setNotifs] = useState(true);
+  const [selectedTeamId, setSelectedTeamId] = useState("");
+  const [newTeamName, setNewTeamName] = useState("");
+  const queryClient = useQueryClient();
+  const createTeamFn = useServerFn(createTeam);
+
+  const { mutate: handleCreateTeam, isPending: isCreatingTeam } = useMutation({
+    mutationFn: async (name: string) => createTeamFn({ data: { name } }),
+    onSuccess: (result) => {
+      toast.success("Team created successfully");
+      setNewTeamName("");
+      setSelectedTeamId(result.team.id);
+      queryClient.invalidateQueries({ queryKey: ["user-teams"] });
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : "Failed to create team");
+    },
+  });
 
   useEffect(() => {
     const v = localStorage.getItem(NOTIF_KEY);
@@ -34,35 +60,59 @@ export function SettingsPage() {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="pd-card p-5">
-          <div className="flex items-center gap-2 mb-4 text-sm font-semibold">
+        <div className="pd-card p-5 space-y-5">
+          <div className="flex items-center gap-2 text-sm font-semibold">
             <Users className="size-4 text-primary" />
-            Collaborators
+            Team Workspace
           </div>
-          <ul className="divide-y divide-border">
-            {COLLABORATORS.map((c) => (
-              <li
-                key={c.name}
-                className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
+
+          <div className="space-y-3 rounded-xl border border-border/70 bg-muted/20 p-4">
+            <div className="text-sm font-medium">Create a new team</div>
+            <div className="flex gap-2">
+              <Input
+                value={newTeamName}
+                onChange={(e) => setNewTeamName(e.target.value)}
+                placeholder="Design Studio"
+              />
+              <Button
+                onClick={() => handleCreateTeam(newTeamName)}
+                disabled={isCreatingTeam || !newTeamName.trim()}
               >
-                <div className="size-9 rounded-full bg-primary/15 text-primary grid place-items-center font-mono text-sm">
-                  {c.initials}
-                </div>
-                <div className="flex-1">
-                  <div className="text-sm font-medium">{c.name}</div>
-                  <div className="text-xs text-muted-foreground">{c.role}</div>
-                </div>
-                {c.name === CURRENT_USER.name && (
-                  <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md bg-success/15 text-success">
-                    you
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-3 text-xs text-muted-foreground">
-            Auth & invitations coming soon.
+                <Plus className="size-4" />
+                Create
+              </Button>
+            </div>
           </div>
+
+          <div className="space-y-2">
+            <div className="text-sm font-medium">Select team</div>
+            <TeamSelector
+              defaultTeamId={selectedTeamId}
+              onTeamChange={setSelectedTeamId}
+            />
+          </div>
+
+          {selectedTeamId ? (
+            <div className="space-y-4 rounded-xl border border-border/70 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-sm font-medium">Invite collaborators</div>
+                  <div className="text-xs text-muted-foreground">
+                    Send an invitation to join this workspace.
+                  </div>
+                </div>
+                <TeamInviteForm
+                  teamId={selectedTeamId}
+                  onInviteSent={() => queryClient.invalidateQueries({ queryKey: ["team-members", selectedTeamId] })}
+                />
+              </div>
+              <TeamMembers teamId={selectedTeamId} />
+            </div>
+          ) : (
+            <div className="text-sm text-muted-foreground">
+              Create or select a team to manage invitations and members.
+            </div>
+          )}
         </div>
 
         <div className="space-y-6">

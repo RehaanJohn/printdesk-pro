@@ -1,7 +1,41 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "tanstack-start-app",
-  "compatibility_date": "2025-09-24",
-  "compatibility_flags": ["nodejs_compat"],
+  "name": "printdesk-pro",
   "main": "src/server.ts",
+  "compatibility_date": "2025-09-24",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  // Environment variables
+  "vars": {
+    "APP_NAME": "PrintDesk Pro",
+    "NODE_ENV": "production"
+  },
+  // Secrets (set via: wrangler secret put SUPABASE_URL)
+  "env": {
+    "production": {
+      "name": "printdesk-pro-production",
+      "route": "printdesk-pro.com/*",
+      "vars": {
+        "NODE_ENV": "production"
+      },
+      "secrets": [
+        "SUPABASE_URL",
+        "SUPABASE_PUBLISHABLE_KEY",
+        "SUPABASE_SERVICE_ROLE_KEY"
+      ]
+    },
+    "staging": {
+      "name": "printdesk-pro-staging",
+      "route": "staging.printdesk-pro.com/*",
+      "vars": {
+        "NODE_ENV": "staging"
+      },
+      "secrets": [
+        "SUPABASE_URL",
+        "SUPABASE_PUBLISHABLE_KEY",
+        "SUPABASE_SERVICE_ROLE_KEY"
+      ]
+    }
+  }
 }
