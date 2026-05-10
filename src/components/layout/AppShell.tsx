@@ -10,7 +10,7 @@ import {
 import { CURRENT_USER } from "@/lib/types";
 
 const NAV = [
-  { to: "/orders", label: "Orders", icon: LayoutDashboard },
+  { to: "/", label: "Orders", icon: LayoutDashboard },
   { to: "/dashboard", label: "Revenue", icon: TrendingUp },
   { to: "/instagram", label: "Captions", icon: Instagram },
   { to: "/pricing", label: "Pricing", icon: Calculator },
@@ -39,7 +39,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <nav className="flex-1 p-3 space-y-1">
           {NAV.map((item) => {
-            const active = path.startsWith(item.to);
+            const active =
+              item.to === "/" ? path === "/" : path.startsWith(item.to);
             const Icon = item.icon;
             return (
               <Link
@@ -87,7 +88,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile bottom nav */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 bg-sidebar text-sidebar-foreground border-t border-white/10 grid grid-cols-5 z-20">
         {NAV.map((item) => {
-          const active = path.startsWith(item.to);
+          const active =
+            item.to === "/" ? path === "/" : path.startsWith(item.to);
           const Icon = item.icon;
           return (
             <Link
