@@ -14,7 +14,93 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      orders: {
+        Row: {
+          created_at: string
+          customer_name: string
+          due_date: string | null
+          filament_grams: number
+          final_price: number
+          id: string
+          item_description: string
+          notes: string | null
+          print_hours: number
+          status: string
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          customer_name: string
+          due_date?: string | null
+          filament_grams?: number
+          final_price?: number
+          id?: string
+          item_description: string
+          notes?: string | null
+          print_hours?: number
+          status?: string
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          customer_name?: string
+          due_date?: string | null
+          filament_grams?: number
+          final_price?: number
+          id?: string
+          item_description?: string
+          notes?: string | null
+          print_hours?: number
+          status?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      pricing_rates: {
+        Row: {
+          design_pct: number
+          electricity_rate_per_hour: number
+          filament_cost_per_gram: number
+          id: string
+          labour_pct: number
+          machine_rate_per_hour: number
+          maintenance_pct: number
+          packaging_flat: number
+          profit_margin_pct: number
+          risk_pct: number
+          updated_at: string
+        }
+        Insert: {
+          design_pct?: number
+          electricity_rate_per_hour?: number
+          filament_cost_per_gram?: number
+          id?: string
+          labour_pct?: number
+          machine_rate_per_hour?: number
+          maintenance_pct?: number
+          packaging_flat?: number
+          profit_margin_pct?: number
+          risk_pct?: number
+          updated_at?: string
+        }
+        Update: {
+          design_pct?: number
+          electricity_rate_per_hour?: number
+          filament_cost_per_gram?: number
+          id?: string
+          labour_pct?: number
+          machine_rate_per_hour?: number
+          maintenance_pct?: number
+          packaging_flat?: number
+          profit_margin_pct?: number
+          risk_pct?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
