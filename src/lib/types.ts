@@ -1,0 +1,31 @@
+export type OrderStatus = "pending" | "printing" | "done" | "cancelled";
+
+export interface Order {
+  id: string;
+  customer_name: string;
+  item_description: string;
+  type: string;
+  due_date: string | null;
+  notes: string | null;
+  filament_grams: number;
+  print_hours: number;
+  status: OrderStatus;
+  final_price: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MockUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+}
+
+// Mocked current user (replace once auth is added)
+export const CURRENT_USER: MockUser = {
+  id: "mock-user-1",
+  name: "Studio Operator",
+  email: "operator@printdesk.local",
+  role: "owner",
+};
