@@ -31,16 +31,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <div>
             <div className="text-sm font-semibold tracking-tight">PrintDesk</div>
-            <div className="text-[11px] text-sidebar-muted font-mono">
-              CHENNAI · 3D OPS
-            </div>
+            <div className="text-[11px] text-sidebar-muted font-mono">CHENNAI · 3D OPS</div>
           </div>
         </div>
 
         <nav className="flex-1 p-3 space-y-1">
           {NAV.map((item) => {
-            const active =
-              item.to === "/" ? path === "/" : path.startsWith(item.to);
+            const active = item.to === "/" ? path === "/" : path.startsWith(item.to);
             const Icon = item.icon;
             return (
               <Link
@@ -61,9 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="p-4 border-t border-white/5">
-          <div className="text-[11px] uppercase tracking-wider text-sidebar-muted">
-            Operator
-          </div>
+          <div className="text-[11px] uppercase tracking-wider text-sidebar-muted">Operator</div>
           <div className="mt-1 text-sm text-white">{CURRENT_USER.name}</div>
           <div className="text-xs text-sidebar-muted">{CURRENT_USER.email}</div>
         </div>
@@ -75,9 +70,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <header className="md:hidden flex items-center gap-2 px-4 h-14 bg-sidebar text-sidebar-foreground sticky top-0 z-10">
           <Printer className="size-5 text-primary" />
           <span className="text-sm font-semibold">PrintDesk</span>
-          <span className="ml-auto text-[11px] font-mono text-sidebar-muted">
-            CHENNAI
-          </span>
+          <span className="ml-auto text-[11px] font-mono text-sidebar-muted">CHENNAI</span>
         </header>
 
         <main className="flex-1 px-4 sm:px-6 lg:px-10 py-6 lg:py-8 max-w-[1400px] w-full mx-auto">
@@ -88,8 +81,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile bottom nav */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 bg-sidebar text-sidebar-foreground border-t border-white/10 grid grid-cols-5 z-20">
         {NAV.map((item) => {
-          const active =
-            item.to === "/" ? path === "/" : path.startsWith(item.to);
+          const active = item.to === "/" ? path === "/" : path.startsWith(item.to);
           const Icon = item.icon;
           return (
             <Link

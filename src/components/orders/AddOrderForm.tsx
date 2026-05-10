@@ -25,13 +25,9 @@ export function AddOrderForm() {
 
   const grams = parseFloat(form.filament_grams) || 0;
   const hours = parseFloat(form.print_hours) || 0;
-  const preview = calculatePrice(
-    { filament_grams: grams, print_hours: hours },
-    rates
-  );
+  const preview = calculatePrice({ filament_grams: grams, print_hours: hours }, rates);
 
-  const set = <K extends keyof typeof form>(k: K, v: string) =>
-    setForm((f) => ({ ...f, [k]: v }));
+  const set = <K extends keyof typeof form>(k: K, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   const errors = {
     customer_name: !form.customer_name.trim() ? "Required" : "",
@@ -40,10 +36,7 @@ export function AddOrderForm() {
     print_hours: hours < 0 ? "Must be ≥ 0" : "",
   };
   const valid =
-    form.customer_name.trim() &&
-    form.item_description.trim() &&
-    grams >= 0 &&
-    hours >= 0;
+    form.customer_name.trim() && form.item_description.trim() && grams >= 0 && hours >= 0;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,8 +83,7 @@ export function AddOrderForm() {
           <div className="text-left">
             <div className="text-sm font-semibold">New order</div>
             <div className="text-xs text-muted-foreground">
-              Logged by{" "}
-              <span className="font-mono">{CURRENT_USER.name}</span>
+              Logged by <span className="font-mono">{CURRENT_USER.name}</span>
             </div>
           </div>
         </div>
@@ -130,11 +122,7 @@ export function AddOrderForm() {
             </select>
           </Field>
 
-          <Field
-            label="Item description"
-            error={errors.item_description}
-            full
-          >
+          <Field label="Item description" error={errors.item_description} full>
             <input
               className="pd-input"
               value={form.item_description}
@@ -195,11 +183,7 @@ export function AddOrderForm() {
           </Field>
 
           <div className="md:col-span-2 flex flex-wrap items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="pd-btn pd-btn-ghost"
-            >
+            <button type="button" onClick={() => setOpen(false)} className="pd-btn pd-btn-ghost">
               Cancel
             </button>
             <button
@@ -230,9 +214,7 @@ function Field({
     <div className={full ? "md:col-span-2" : ""}>
       <label className="pd-label">{label}</label>
       {children}
-      {error && (
-        <div className="text-xs text-destructive mt-1">{error}</div>
-      )}
+      {error && <div className="text-xs text-destructive mt-1">{error}</div>}
     </div>
   );
 }

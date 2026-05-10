@@ -82,8 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "PrintDesk — 3D Print Operations" },
       {
         property: "og:description",
-        content:
-          "Real-time orders, pricing automation, and AI captions for 3D printing studios.",
+        content: "Real-time orders, pricing automation, and AI captions for 3D printing studios.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

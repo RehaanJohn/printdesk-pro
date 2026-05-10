@@ -122,13 +122,13 @@ npm run format       # Format code with Prettier
 
 ## 📝 Environment Variables
 
-| Variable | Environment | Required |
-|----------|-------------|----------|
-| `VITE_SUPABASE_URL` | Client | Yes |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Client | Yes |
-| `SUPABASE_URL` | Server | Yes |
-| `SUPABASE_PUBLISHABLE_KEY` | Server | Yes |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server | Yes |
+| Variable                        | Environment | Required |
+| ------------------------------- | ----------- | -------- |
+| `VITE_SUPABASE_URL`             | Client      | Yes      |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Client      | Yes      |
+| `SUPABASE_URL`                  | Server      | Yes      |
+| `SUPABASE_PUBLISHABLE_KEY`      | Server      | Yes      |
+| `SUPABASE_SERVICE_ROLE_KEY`     | Server      | Yes      |
 
 ## 🚀 Deployment
 

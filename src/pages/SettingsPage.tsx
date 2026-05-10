@@ -54,10 +54,7 @@ export function SettingsPage() {
 
   return (
     <AppShell>
-      <PageHeader
-        title="Settings"
-        subtitle="Workspace preferences and team."
-      />
+      <PageHeader title="Settings" subtitle="Workspace preferences and team." />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="pd-card p-5 space-y-5">
@@ -86,10 +83,7 @@ export function SettingsPage() {
 
           <div className="space-y-2">
             <div className="text-sm font-medium">Select team</div>
-            <TeamSelector
-              defaultTeamId={selectedTeamId}
-              onTeamChange={setSelectedTeamId}
-            />
+            <TeamSelector defaultTeamId={selectedTeamId} onTeamChange={setSelectedTeamId} />
           </div>
 
           {selectedTeamId ? (
@@ -103,7 +97,9 @@ export function SettingsPage() {
                 </div>
                 <TeamInviteForm
                   teamId={selectedTeamId}
-                  onInviteSent={() => queryClient.invalidateQueries({ queryKey: ["team-members", selectedTeamId] })}
+                  onInviteSent={() =>
+                    queryClient.invalidateQueries({ queryKey: ["team-members", selectedTeamId] })
+                  }
                 />
               </div>
               <TeamMembers teamId={selectedTeamId} />
@@ -124,9 +120,7 @@ export function SettingsPage() {
             <label className="flex items-center justify-between gap-4">
               <div>
                 <div className="text-sm">Realtime order alerts</div>
-                <div className="text-xs text-muted-foreground">
-                  Toast when new orders arrive.
-                </div>
+                <div className="text-xs text-muted-foreground">Toast when new orders arrive.</div>
               </div>
               <button
                 onClick={toggle}
@@ -152,9 +146,9 @@ export function SettingsPage() {
               About
             </div>
             <div className="text-sm text-muted-foreground leading-relaxed">
-              <span className="text-foreground font-medium">PrintDesk</span> —
-              an industrial control panel for 3D printing studios. Built in
-              Chennai for daily print-floor ops, pricing, and content.
+              <span className="text-foreground font-medium">PrintDesk</span> — an industrial control
+              panel for 3D printing studios. Built in Chennai for daily print-floor ops, pricing,
+              and content.
             </div>
             <div className="mt-3 font-mono text-[11px] text-muted-foreground">
               v0.1.0 · pre-auth build
