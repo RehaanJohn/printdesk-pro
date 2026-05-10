@@ -49,37 +49,37 @@
   --radius: 0.75rem;
 
   /* Surfaces */
-  --background: oklch(0.985 0.002 247);          /* #F9FAFB */
-  --foreground: oklch(0.21 0.04 265);            /* near #111827 */
-  --card: oklch(1 0 0);                          /* #FFFFFF */
+  --background: oklch(0.985 0.002 247); /* #F9FAFB */
+  --foreground: oklch(0.21 0.04 265); /* near #111827 */
+  --card: oklch(1 0 0); /* #FFFFFF */
   --card-foreground: oklch(0.21 0.04 265);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.21 0.04 265);
 
   /* Brand: orange accent */
-  --primary: oklch(0.705 0.18 47);               /* #F97316 */
+  --primary: oklch(0.705 0.18 47); /* #F97316 */
   --primary-foreground: oklch(1 0 0);
 
   --secondary: oklch(0.96 0.005 247);
   --secondary-foreground: oklch(0.21 0.04 265);
   --muted: oklch(0.96 0.005 247);
-  --muted-foreground: oklch(0.55 0.02 256);      /* #6B7280 */
+  --muted-foreground: oklch(0.55 0.02 256); /* #6B7280 */
   --accent: oklch(0.96 0.005 247);
   --accent-foreground: oklch(0.21 0.04 265);
 
   --destructive: oklch(0.6 0.22 27);
   --destructive-foreground: oklch(1 0 0);
-  --success: oklch(0.62 0.17 145);               /* #16A34A */
+  --success: oklch(0.62 0.17 145); /* #16A34A */
   --success-foreground: oklch(1 0 0);
   --warning: oklch(0.78 0.16 80);
   --warning-foreground: oklch(0.21 0.04 265);
 
-  --border: oklch(0.92 0.005 256);               /* #E5E7EB */
+  --border: oklch(0.92 0.005 256); /* #E5E7EB */
   --input: oklch(0.92 0.005 256);
   --ring: oklch(0.705 0.18 47);
 
   /* Sidebar (industrial dark) */
-  --sidebar: oklch(0.21 0.04 265);               /* #111827 */
+  --sidebar: oklch(0.21 0.04 265); /* #111827 */
   --sidebar-foreground: oklch(0.985 0.002 247);
   --sidebar-muted: oklch(0.7 0.02 256);
   --sidebar-active: oklch(0.705 0.18 47);
@@ -116,9 +116,12 @@
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
+  * {
+    border-color: var(--color-border);
+  }
 
-  html, body {
+  html,
+  body {
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
@@ -127,14 +130,13 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     /* engineering dot grid */
-    background-image: radial-gradient(
-      oklch(0.21 0.04 265 / 0.06) 1px,
-      transparent 1px
-    );
+    background-image: radial-gradient(oklch(0.21 0.04 265 / 0.06) 1px, transparent 1px);
     background-size: 18px 18px;
   }
 
-  .font-mono { font-family: var(--font-mono); }
+  .font-mono {
+    font-family: var(--font-mono);
+  }
 }
 
 @layer components {
@@ -142,8 +144,9 @@
     background: var(--color-card);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
-    box-shadow: 0 1px 2px oklch(0.21 0.04 265 / 0.04),
-                0 1px 1px oklch(0.21 0.04 265 / 0.02);
+    box-shadow:
+      0 1px 2px oklch(0.21 0.04 265 / 0.04),
+      0 1px 1px oklch(0.21 0.04 265 / 0.02);
   }
   .pd-input {
     width: 100%;
@@ -153,7 +156,9 @@
     padding: 0.55rem 0.75rem;
     font-size: 0.875rem;
     color: var(--color-foreground);
-    transition: border-color 150ms ease, box-shadow 150ms ease;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
   }
   .pd-input:focus {
     outline: none;
@@ -178,7 +183,10 @@
     border-radius: calc(var(--radius) - 4px);
     font-size: 0.875rem;
     font-weight: 500;
-    transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+    transition:
+      background 150ms ease,
+      transform 150ms ease,
+      box-shadow 150ms ease;
     border: 1px solid transparent;
     cursor: pointer;
   }
@@ -186,13 +194,17 @@
     background: var(--color-primary);
     color: var(--color-primary-foreground);
   }
-  .pd-btn-primary:hover { filter: brightness(1.05); }
+  .pd-btn-primary:hover {
+    filter: brightness(1.05);
+  }
   .pd-btn-ghost {
     background: transparent;
     color: var(--color-foreground);
     border-color: var(--color-border);
   }
-  .pd-btn-ghost:hover { background: var(--color-muted); }
+  .pd-btn-ghost:hover {
+    background: var(--color-muted);
+  }
   .pd-btn-danger {
     background: var(--color-destructive);
     color: var(--color-destructive-foreground);
@@ -201,7 +213,11 @@
     animation: pdFlash 1.4s ease-out;
   }
   @keyframes pdFlash {
-    0%   { background-color: oklch(0.705 0.18 47 / 0.18); }
-    100% { background-color: transparent; }
+    0% {
+      background-color: oklch(0.705 0.18 47 / 0.18);
+    }
+    100% {
+      background-color: transparent;
+    }
   }
 }

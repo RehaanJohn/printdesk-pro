@@ -10,11 +10,7 @@ export function usePricingRates() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("pricing_rates")
-      .select("*")
-      .limit(1)
-      .maybeSingle();
+    const { data, error } = await supabase.from("pricing_rates").select("*").limit(1).maybeSingle();
     if (!error && data) {
       setRates({
         id: data.id,
@@ -36,42 +32,35 @@ export function usePricingRates() {
     load();
   }, [load]);
 
-  const save = useCallback(
-    async (next: PricingRates) => {
-      setSaving(true);
-      try {
-        if (next.id) {
-          const { error } = await supabase
-            .from("pricing_rates")
-            .update({
-              filament_cost_per_gram: next.filament_cost_per_gram,
-              machine_rate_per_hour: next.machine_rate_per_hour,
-              electricity_rate_per_hour: next.electricity_rate_per_hour,
-              maintenance_pct: next.maintenance_pct,
-              risk_pct: next.risk_pct,
-              labour_pct: next.labour_pct,
-              design_pct: next.design_pct,
-              packaging_flat: next.packaging_flat,
-              profit_margin_pct: next.profit_margin_pct,
-            })
-            .eq("id", next.id);
-          if (error) throw error;
-        } else {
-          const { data, error } = await supabase
-            .from("pricing_rates")
-            .insert(next)
-            .select()
-            .single();
-          if (error) throw error;
-          next.id = data.id;
-        }
-        setRates(next);
-      } finally {
-        setSaving(false);
+  const save = useCallback(async (next: PricingRates) => {
+    setSaving(true);
+    try {
+      if (next.id) {
+        const { error } = await supabase
+          .from("pricing_rates")
+          .update({
+            filament_cost_per_gram: next.filament_cost_per_gram,
+            machine_rate_per_hour: next.machine_rate_per_hour,
+            electricity_rate_per_hour: next.electricity_rate_per_hour,
+            maintenance_pct: next.maintenance_pct,
+            risk_pct: next.risk_pct,
+            labour_pct: next.labour_pct,
+            design_pct: next.design_pct,
+            packaging_flat: next.packaging_flat,
+            profit_margin_pct: next.profit_margin_pct,
+          })
+          .eq("id", next.id);
+        if (error) throw error;
+      } else {
+        const { data, error } = await supabase.from("pricing_rates").insert(next).select().single();
+        if (error) throw error;
+        next.id = data.id;
       }
-    },
-    []
-  );
+      setRates(next);
+    } finally {
+      setSaving(false);
+    }
+  }, []);
 
   return { rates, setRates, loading, saving, save, reload: load };
 }

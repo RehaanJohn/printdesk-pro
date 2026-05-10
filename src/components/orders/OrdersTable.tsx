@@ -29,9 +29,7 @@ export function OrdersTable({
 
   if (loading) {
     return (
-      <div className="pd-card p-10 text-center text-sm text-muted-foreground">
-        Loading orders…
-      </div>
+      <div className="pd-card p-10 text-center text-sm text-muted-foreground">Loading orders…</div>
     );
   }
 
@@ -68,9 +66,7 @@ export function OrdersTable({
             {orders.map((o) => (
               <tr
                 key={o.id}
-                className={`border-t border-border ${
-                  flashIds.has(o.id) ? "pd-row-flash" : ""
-                }`}
+                className={`border-t border-border ${flashIds.has(o.id) ? "pd-row-flash" : ""}`}
               >
                 <td className="px-4 py-3 font-medium">{o.customer_name}</td>
                 <td className="px-4 py-3 max-w-[260px] truncate">
@@ -79,9 +75,7 @@ export function OrdersTable({
                     {Number(o.filament_grams)}g · {Number(o.print_hours)}h
                   </div>
                 </td>
-                <td className="px-4 py-3 text-muted-foreground capitalize">
-                  {o.type}
-                </td>
+                <td className="px-4 py-3 text-muted-foreground capitalize">{o.type}</td>
                 <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
                   {o.due_date || "—"}
                 </td>
@@ -91,9 +85,7 @@ export function OrdersTable({
                 <td className="px-4 py-3">
                   <select
                     value={o.status}
-                    onChange={(e) =>
-                      onUpdateStatus(o.id, e.target.value as OrderStatus)
-                    }
+                    onChange={(e) => onUpdateStatus(o.id, e.target.value as OrderStatus)}
                     className={`text-xs font-medium border rounded-md px-2 py-1 capitalize cursor-pointer ${
                       statusStyle[o.status as OrderStatus]
                     }`}
@@ -125,19 +117,11 @@ export function OrdersTable({
           className="fixed inset-0 z-30 bg-foreground/40 grid place-items-center p-4"
           onClick={() => setConfirmId(null)}
         >
-          <div
-            className="pd-card max-w-sm w-full p-5"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="pd-card max-w-sm w-full p-5" onClick={(e) => e.stopPropagation()}>
             <div className="font-semibold">Delete this order?</div>
-            <div className="text-sm text-muted-foreground mt-1">
-              This action cannot be undone.
-            </div>
+            <div className="text-sm text-muted-foreground mt-1">This action cannot be undone.</div>
             <div className="mt-4 flex justify-end gap-2">
-              <button
-                className="pd-btn pd-btn-ghost"
-                onClick={() => setConfirmId(null)}
-              >
+              <button className="pd-btn pd-btn-ghost" onClick={() => setConfirmId(null)}>
                 Cancel
               </button>
               <button

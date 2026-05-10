@@ -1,8 +1,12 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Plus, Trash2, Edit2, Calendar, CheckCircle2, Clock } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { useSocialMediaTracker, ScheduledPost } from "@/hooks/useSocialMediaTracker";
+import {
+  useSocialMediaTracker,
+  ScheduledPost,
+  ScheduledPostStatus,
+} from "@/hooks/useSocialMediaTracker";
 import { toast } from "sonner";
 
 const STATUSES = [
@@ -14,19 +18,14 @@ const STATUSES = [
 export function InstagramPage() {
   const { posts, addPost, updatePost, deletePost, getPostsByDate, getUpcomingPosts } =
     useSocialMediaTracker();
-  const [selectedDate, setSelectedDate] = useState(
-    new Date().toISOString().split("T")[0]
-  );
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split("T")[0]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [caption, setCaption] = useState("");
   const [description, setDescription] = useState("");
-  const [status, setStatus] = useState<"draft" | "scheduled" | "posted">("draft");
+  const [status, setStatus] = useState<ScheduledPostStatus>("draft");
 
-  const postsForSelectedDate = useMemo(() => getPostsByDate(selectedDate), [
-    selectedDate,
-    posts,
-  ]);
-  const upcomingPosts = useMemo(() => getUpcomingPosts(30), [posts]);
+  const postsForSelectedDate = getPostsByDate(selectedDate);
+  const upcomingPosts = getUpcomingPosts(30);
 
   const handleAddPost = (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,10 +79,7 @@ export function InstagramPage() {
 
   return (
     <AppShell>
-      <PageHeader
-        title="Social Media Tracker"
-        subtitle="Plan and schedule your Instagram posts"
-      />
+      <PageHeader title="Social Media Tracker" subtitle="Plan and schedule your Instagram posts" />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Post Creator Form */}
@@ -121,7 +117,11 @@ export function InstagramPage() {
 
             <div>
               <label className="pd-label">Status</label>
-              <select value={status} onChange={(e) => setStatus(e.target.value as any)} className="pd-input">
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as ScheduledPostStatus)}
+                className="pd-input"
+              >
                 {STATUSES.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.label}
@@ -136,11 +136,7 @@ export function InstagramPage() {
                 {editingId ? "Update" : "Add"} Post
               </button>
               {editingId && (
-                <button
-                  type="button"
-                  onClick={handleCancel}
-                  className="pd-btn flex-1"
-                >
+                <button type="button" onClick={handleCancel} className="pd-btn flex-1">
                   Cancel
                 </button>
               )}
@@ -160,10 +156,7 @@ export function InstagramPage() {
                 postsForSelectedDate.map((post) => {
                   const statusInfo = STATUSES.find((s) => s.id === post.status);
                   return (
-                    <div
-                      key={post.id}
-                      className="p-3 bg-muted rounded-lg border space-y-2"
-                    >
+                    <div key={post.id} className="p-3 bg-muted rounded-lg border space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <span className={`text-xs px-2 py-1 rounded ${statusInfo?.color}`}>
                           {statusInfo?.label}
@@ -221,10 +214,10 @@ export function InstagramPage() {
                     <div key={post.id} className="p-3 bg-muted rounded-lg border space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <div className="text-xs font-semibold text-primary">
-                            {postDate}
-                          </div>
-                          <span className={`inline-block text-xs px-2 py-1 rounded mt-1 ${statusInfo?.color}`}>
+                          <div className="text-xs font-semibold text-primary">{postDate}</div>
+                          <span
+                            className={`inline-block text-xs px-2 py-1 rounded mt-1 ${statusInfo?.color}`}
+                          >
                             {statusInfo?.label}
                           </span>
                         </div>
