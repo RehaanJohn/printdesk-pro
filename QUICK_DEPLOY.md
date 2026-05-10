@@ -79,22 +79,22 @@ Your Supabase Project: `osllcbpskwaynaiwxaqx`
 
 Get these from <https://app.supabase.com> (Settings → API):
 
-| Variable | Example | Source |
-|----------|---------|--------|
-| `SUPABASE_URL` | `https://osllcbpskwaynaiwxaqx.supabase.co` | Project URL |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | `eyJ...abc123...` | Anon Public Key |
-| `SUPABASE_PUBLISHABLE_KEY` | `eyJ...abc123...` | Anon Public Key |
-| `SUPABASE_SERVICE_ROLE_KEY` | `eyJ...xyz789...` | Service Role Key |
+| Variable                        | Example                                    | Source           |
+| ------------------------------- | ------------------------------------------ | ---------------- |
+| `SUPABASE_URL`                  | `https://osllcbpskwaynaiwxaqx.supabase.co` | Project URL      |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | `eyJ...abc123...`                          | Anon Public Key  |
+| `SUPABASE_PUBLISHABLE_KEY`      | `eyJ...abc123...`                          | Anon Public Key  |
+| `SUPABASE_SERVICE_ROLE_KEY`     | `eyJ...xyz789...`                          | Service Role Key |
 
 ## Common Issues & Fixes
 
-| Issue | Fix |
-|-------|-----|
-| `Command not found: wrangler` | `npm install -g wrangler` |
-| `Unauthorized` when deploying | `wrangler login` |
-| Database not connecting | Check `.env.local` variables |
-| Secrets not found | `wrangler secret list --env production` |
-| 404 on deployment | Clear Cloudflare cache, re-deploy |
+| Issue                         | Fix                                     |
+| ----------------------------- | --------------------------------------- |
+| `Command not found: wrangler` | `npm install -g wrangler`               |
+| `Unauthorized` when deploying | `wrangler login`                        |
+| Database not connecting       | Check `.env.local` variables            |
+| Secrets not found             | `wrangler secret list --env production` |
+| 404 on deployment             | Clear Cloudflare cache, re-deploy       |
 
 ## Health Check URLs
 

@@ -10,10 +10,7 @@ export function OrdersPage() {
 
   return (
     <AppShell>
-      <PageHeader
-        title="Orders Dashboard"
-        subtitle="Live queue for the print floor."
-      />
+      <PageHeader title="Orders Dashboard" subtitle="Live queue for the print floor." />
       <div className="space-y-6">
         <StatsRow orders={orders} />
         <AddOrderForm />

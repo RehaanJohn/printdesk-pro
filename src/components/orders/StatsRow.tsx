@@ -8,7 +8,13 @@ export function StatsRow({ orders }: { orders: Order[] }) {
   const done = orders.filter((o) => o.status === "done").length;
 
   const stats = [
-    { label: "Total Orders", value: total, icon: Activity, color: "text-foreground", dot: "bg-foreground/60" },
+    {
+      label: "Total Orders",
+      value: total,
+      icon: Activity,
+      color: "text-foreground",
+      dot: "bg-foreground/60",
+    },
     { label: "Pending", value: pending, icon: Clock, color: "text-warning", dot: "bg-warning" },
     { label: "Printing", value: printing, icon: Printer, color: "text-primary", dot: "bg-primary" },
     { label: "Done", value: done, icon: CheckCircle2, color: "text-success", dot: "bg-success" },

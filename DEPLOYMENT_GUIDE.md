@@ -147,14 +147,14 @@ curl -X POST http://localhost:5173/api/teams/accept-invite \
 
 ## 📝 Environment Variables Reference
 
-| Variable | Environment | Required | Description |
-|----------|-------------|----------|-------------|
-| `VITE_SUPABASE_URL` | Client | Yes | Supabase project URL |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Client | Yes | Supabase anon key |
-| `SUPABASE_URL` | Server | Yes | Supabase project URL |
-| `SUPABASE_PUBLISHABLE_KEY` | Server | Yes | Supabase anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server | Yes | Supabase service role key |
-| `NODE_ENV` | Both | No | Environment name |
+| Variable                        | Environment | Required | Description               |
+| ------------------------------- | ----------- | -------- | ------------------------- |
+| `VITE_SUPABASE_URL`             | Client      | Yes      | Supabase project URL      |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Client      | Yes      | Supabase anon key         |
+| `SUPABASE_URL`                  | Server      | Yes      | Supabase project URL      |
+| `SUPABASE_PUBLISHABLE_KEY`      | Server      | Yes      | Supabase anon key         |
+| `SUPABASE_SERVICE_ROLE_KEY`     | Server      | Yes      | Supabase service role key |
+| `NODE_ENV`                      | Both        | No       | Environment name          |
 
 ## 🔐 Security Checklist
 

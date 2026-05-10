@@ -30,10 +30,7 @@ export function PricingPage() {
 
   useEffect(() => setForm(rates), [rates]);
 
-  const breakdown = calculatePrice(
-    { filament_grams: grams, print_hours: hours },
-    form
-  );
+  const breakdown = calculatePrice({ filament_grams: grams, print_hours: hours }, form);
 
   const onChange = (k: keyof typeof form, v: string) => {
     const num = parseFloat(v);
@@ -56,17 +53,10 @@ export function PricingPage() {
         subtitle="Tune the manufacturing formula. Changes recalculate instantly."
         actions={
           <>
-            <button
-              className="pd-btn pd-btn-ghost"
-              onClick={() => setForm(rates)}
-            >
+            <button className="pd-btn pd-btn-ghost" onClick={() => setForm(rates)}>
               <RotateCcw className="size-4" /> Reset
             </button>
-            <button
-              className="pd-btn pd-btn-primary"
-              onClick={onSave}
-              disabled={saving || loading}
-            >
+            <button className="pd-btn pd-btn-primary" onClick={onSave} disabled={saving || loading}>
               <Save className="size-4" /> {saving ? "Saving…" : "Save"}
             </button>
           </>
@@ -129,11 +119,7 @@ export function PricingPage() {
             <Row label="Buffers" value={breakdown.buffer_amount} />
             <Row label="Packaging" value={breakdown.packaging} />
             <Divider />
-            <Row
-              label="Manufacturing"
-              value={breakdown.manufacturing_cost}
-              bold
-            />
+            <Row label="Manufacturing" value={breakdown.manufacturing_cost} bold />
             <div className="mt-3 p-3 rounded-md bg-primary/10 border border-primary/30 flex items-center justify-between">
               <span className="text-xs font-mono uppercase tracking-wider text-primary">
                 Final price
@@ -149,23 +135,11 @@ export function PricingPage() {
   );
 }
 
-function Row({
-  label,
-  value,
-  bold,
-}: {
-  label: string;
-  value: number;
-  bold?: boolean;
-}) {
+function Row({ label, value, bold }: { label: string; value: number; bold?: boolean }) {
   return (
     <div className="flex items-center justify-between">
-      <span className={bold ? "font-medium" : "text-muted-foreground"}>
-        {label}
-      </span>
-      <span className={`font-mono ${bold ? "font-medium" : ""}`}>
-        {formatINR(value)}
-      </span>
+      <span className={bold ? "font-medium" : "text-muted-foreground"}>{label}</span>
+      <span className={`font-mono ${bold ? "font-medium" : ""}`}>{formatINR(value)}</span>
     </div>
   );
 }

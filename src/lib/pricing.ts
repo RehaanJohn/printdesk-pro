@@ -27,26 +27,17 @@ export interface PricingBreakdown {
   final_price: number;
 }
 
-export function calculatePrice(
-  input: PricingInput,
-  rates: PricingRates
-): PricingBreakdown {
+export function calculatePrice(input: PricingInput, rates: PricingRates): PricingBreakdown {
   const filament_cost = input.filament_grams * rates.filament_cost_per_gram;
   const machine_cost = input.print_hours * rates.machine_rate_per_hour;
   const electricity_cost = input.print_hours * rates.electricity_rate_per_hour;
   const subtotal = filament_cost + machine_cost + electricity_cost;
 
-  const buffers =
-    rates.maintenance_pct +
-    rates.risk_pct +
-    rates.labour_pct +
-    rates.design_pct;
+  const buffers = rates.maintenance_pct + rates.risk_pct + rates.labour_pct + rates.design_pct;
 
   const buffer_amount = subtotal * (buffers / 100);
   const manufacturing_cost = subtotal + buffer_amount + rates.packaging_flat;
-  const final_price = Math.ceil(
-    manufacturing_cost * (1 + rates.profit_margin_pct / 100)
-  );
+  const final_price = Math.ceil(manufacturing_cost * (1 + rates.profit_margin_pct / 100));
 
   return {
     filament_cost,
