@@ -10,12 +10,27 @@ export function useOrders() {
   const isFirst = useRef(true);
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase
-      .from("orders")
-      .select("*")
-      .order("created_at", { ascending: false });
-    if (!error && data) setOrders(data as unknown as Order[]);
-    setLoading(false);
+    try {
+      const { data, error } = await supabase
+        .from("orders")
+        .select("*")
+        .order("created_at", { ascending: false });
+        
+      if (error) {
+        console.error("Failed to load orders:", error);
+        toast.error("Failed to load orders.");
+        setOrders([]);
+      } else if (data) {
+        setOrders(data as unknown as Order[]);
+      } else {
+        setOrders([]);
+      }
+    } catch (err) {
+      console.error("Unexpected error loading orders:", err);
+      setOrders([]);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {

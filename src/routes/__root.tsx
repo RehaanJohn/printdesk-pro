@@ -8,6 +8,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { Toaster } from "sonner";
+import { ErrorBoundary } from "@/components/layout/ErrorBoundary";
 
 import appCss from "../styles.css?url";
 
@@ -126,7 +127,9 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
+      <ErrorBoundary>
+        <Outlet />
+      </ErrorBoundary>
       <Toaster
         position="top-right"
         toastOptions={{

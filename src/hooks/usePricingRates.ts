@@ -10,22 +10,30 @@ export function usePricingRates() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await supabase.from("pricing_rates").select("*").limit(1).maybeSingle();
-    if (!error && data) {
-      setRates({
-        id: data.id,
-        filament_cost_per_gram: Number(data.filament_cost_per_gram),
-        machine_rate_per_hour: Number(data.machine_rate_per_hour),
-        electricity_rate_per_hour: Number(data.electricity_rate_per_hour),
-        maintenance_pct: Number(data.maintenance_pct),
-        risk_pct: Number(data.risk_pct),
-        labour_pct: Number(data.labour_pct),
-        design_pct: Number(data.design_pct),
-        packaging_flat: Number(data.packaging_flat),
-        profit_margin_pct: Number(data.profit_margin_pct),
-      });
+    try {
+      const { data, error } = await supabase.from("pricing_rates").select("*").limit(1).maybeSingle();
+      if (error) {
+        console.error("Failed to load pricing rates:", error);
+        // keep DEFAULT_RATES
+      } else if (data) {
+        setRates({
+          id: data.id,
+          filament_cost_per_gram: Number(data.filament_cost_per_gram),
+          machine_rate_per_hour: Number(data.machine_rate_per_hour),
+          electricity_rate_per_hour: Number(data.electricity_rate_per_hour),
+          maintenance_pct: Number(data.maintenance_pct),
+          risk_pct: Number(data.risk_pct),
+          labour_pct: Number(data.labour_pct),
+          design_pct: Number(data.design_pct),
+          packaging_flat: Number(data.packaging_flat),
+          profit_margin_pct: Number(data.profit_margin_pct),
+        });
+      }
+    } catch (err) {
+      console.error("Unexpected error loading pricing rates:", err);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }, []);
 
   useEffect(() => {
