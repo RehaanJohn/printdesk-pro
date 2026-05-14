@@ -1,4 +1,4 @@
-export type OrderStatus = "pending" | "printing" | "done" | "cancelled";
+export type OrderStatus = "pending" | "printing" | "ready_for_delivery" | "delivered" | "cancelled";
 
 export interface Order {
   id: string;

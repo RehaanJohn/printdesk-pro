@@ -8,6 +8,7 @@ export function useOrders() {
   const [loading, setLoading] = useState(true);
   const [flashIds, setFlashIds] = useState<Set<string>>(new Set());
   const isFirst = useRef(true);
+  const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -15,7 +16,7 @@ export function useOrders() {
         .from("orders")
         .select("*")
         .order("created_at", { ascending: false });
-        
+
       if (error) {
         console.error("Failed to load orders:", error);
         toast.error("Failed to load orders.");
@@ -33,39 +34,6 @@ export function useOrders() {
     }
   }, []);
 
-  useEffect(() => {
-    load();
-    const channel = supabase
-      .channel(`orders-realtime-${Date.now()}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (payload) => {
-        if (payload.eventType === "INSERT") {
-          const row = payload.new as unknown as Order;
-          setOrders((prev) => (prev.some((o) => o.id === row.id) ? prev : [row, ...prev]));
-          if (!isFirst.current) {
-            flash(row.id);
-            toast.success(`New order from ${row.customer_name}`);
-          }
-        } else if (payload.eventType === "UPDATE") {
-          const row = payload.new as unknown as Order;
-          setOrders((prev) => prev.map((o) => (o.id === row.id ? row : o)));
-          flash(row.id);
-        } else if (payload.eventType === "DELETE") {
-          const oldRow = payload.old as { id: string };
-          setOrders((prev) => prev.filter((o) => o.id !== oldRow.id));
-        }
-      })
-      .subscribe((status, err) => {
-        if (err) {
-          console.error("Realtime subscription error:", err);
-          toast.error("Realtime updates failed. Refresh to see new orders.");
-        }
-      });
-    isFirst.current = false;
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [load]);
-
   const flash = (id: string) => {
     setFlashIds((prev) => new Set(prev).add(id));
     setTimeout(() => {
@@ -77,22 +45,85 @@ export function useOrders() {
     }, 1500);
   };
 
-  const create = useCallback(async (input: Omit<Order, "id" | "created_at" | "updated_at">) => {
-    const { data, error } = await supabase.from("orders").insert(input).select().single();
-    if (error) {
-      toast.error(error.message);
-      throw error;
+  useEffect(() => {
+    // Clean up any existing channel first
+    if (channelRef.current) {
+      supabase.removeChannel(channelRef.current);
+      channelRef.current = null;
     }
-    toast.success("Order created");
-    return data as unknown as Order;
-  }, []);
 
-  const updateStatus = useCallback(async (id: string, status: OrderStatus) => {
-    // optimistic
-    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
-    const { error } = await supabase.from("orders").update({ status }).eq("id", id);
-    if (error) toast.error(error.message);
-  }, []);
+    const channelName = `orders-realtime-${Math.random().toString(36).substring(7)}`;
+    const channel = supabase.channel(channelName);
+
+    channel
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "orders" },
+        (payload) => {
+          if (payload.eventType === "INSERT") {
+            const row = payload.new as unknown as Order;
+            setOrders((prev) =>
+              prev.some((o) => o.id === row.id) ? prev : [row, ...prev]
+            );
+            if (!isFirst.current) {
+              flash(row.id);
+              toast.success(`New order from ${row.customer_name}`);
+            }
+          } else if (payload.eventType === "UPDATE") {
+            const row = payload.new as unknown as Order;
+            setOrders((prev) => prev.map((o) => (o.id === row.id ? row : o)));
+            flash(row.id);
+          } else if (payload.eventType === "DELETE") {
+            const oldRow = payload.old as { id: string };
+            setOrders((prev) => prev.filter((o) => o.id !== oldRow.id));
+          }
+        }
+      )
+      .subscribe((status, err) => {
+        if (err) {
+          console.error("Realtime subscription error:", err);
+          toast.error("Realtime updates failed. Refresh to see new orders.");
+        }
+      });
+
+    channelRef.current = channel;
+    load();
+    isFirst.current = false;
+
+    return () => {
+      supabase.removeChannel(channel);
+      channelRef.current = null;
+    };
+  }, [load]);
+
+  const create = useCallback(
+    async (input: Omit<Order, "id" | "created_at" | "updated_at">) => {
+      const { data, error } = await supabase
+        .from("orders")
+        .insert(input)
+        .select()
+        .single();
+      if (error) {
+        toast.error(error.message);
+        throw error;
+      }
+      toast.success("Order created");
+      return data as unknown as Order;
+    },
+    []
+  );
+
+  const updateStatus = useCallback(
+    async (id: string, status: OrderStatus) => {
+      setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
+      const { error } = await supabase
+        .from("orders")
+        .update({ status })
+        .eq("id", id);
+      if (error) toast.error(error.message);
+    },
+    []
+  );
 
   const remove = useCallback(
     async (id: string) => {
@@ -106,8 +137,39 @@ export function useOrders() {
         toast.success("Order deleted");
       }
     },
-    [orders],
+    [orders]
   );
 
-  return { orders, loading, create, updateStatus, remove, flashIds };
+  const markDelivered = useCallback(
+    async (order: Order) => {
+      // Add to completed_orders
+      const { error: insertError } = await supabase.from("completed_orders").insert({
+        original_order_id: order.id,
+        customer_name: order.customer_name,
+        item_description: order.item_description,
+        type: order.type,
+        filament_grams: order.filament_grams,
+        print_hours: order.print_hours,
+        final_price: order.final_price,
+      });
+
+      if (insertError) {
+        toast.error("Failed to save to revenue.");
+        throw insertError;
+      }
+
+      // Remove from orders
+      const { error: deleteError } = await supabase.from("orders").delete().eq("id", order.id);
+      if (deleteError) {
+        toast.error("Failed to remove order.");
+        throw deleteError;
+      }
+
+      setOrders((prev) => prev.filter((o) => o.id !== order.id));
+      toast.success(`Order delivered! $${order.final_price.toFixed(2)} added to revenue.`);
+    },
+    []
+  );
+
+  return { orders, loading, create, updateStatus, remove, markDelivered, flashIds };
 }

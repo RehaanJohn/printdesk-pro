@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as QueueRouteImport } from './routes/queue'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as InstagramRouteImport } from './routes/instagram'
@@ -22,6 +23,11 @@ import { Route as ApiTeamsAcceptInviteRouteImport } from './routes/api/teams/acc
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QueueRoute = QueueRouteImport.update({
+  id: '/queue',
+  path: '/queue',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/instagram': typeof InstagramRoute
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
+  '/queue': typeof QueueRoute
   '/settings': typeof SettingsRoute
   '/api/teams/accept-invite': typeof ApiTeamsAcceptInviteRoute
   '/api/teams/invite': typeof ApiTeamsInviteRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/instagram': typeof InstagramRoute
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
+  '/queue': typeof QueueRoute
   '/settings': typeof SettingsRoute
   '/api/teams/accept-invite': typeof ApiTeamsAcceptInviteRoute
   '/api/teams/invite': typeof ApiTeamsInviteRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/instagram': typeof InstagramRoute
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
+  '/queue': typeof QueueRoute
   '/settings': typeof SettingsRoute
   '/api/teams/accept-invite': typeof ApiTeamsAcceptInviteRoute
   '/api/teams/invite': typeof ApiTeamsInviteRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/instagram'
     | '/orders'
     | '/pricing'
+    | '/queue'
     | '/settings'
     | '/api/teams/accept-invite'
     | '/api/teams/invite'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/instagram'
     | '/orders'
     | '/pricing'
+    | '/queue'
     | '/settings'
     | '/api/teams/accept-invite'
     | '/api/teams/invite'
@@ -129,6 +140,7 @@ export interface FileRouteTypes {
     | '/instagram'
     | '/orders'
     | '/pricing'
+    | '/queue'
     | '/settings'
     | '/api/teams/accept-invite'
     | '/api/teams/invite'
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   InstagramRoute: typeof InstagramRoute
   OrdersRoute: typeof OrdersRoute
   PricingRoute: typeof PricingRoute
+  QueueRoute: typeof QueueRoute
   SettingsRoute: typeof SettingsRoute
   ApiTeamsAcceptInviteRoute: typeof ApiTeamsAcceptInviteRoute
   ApiTeamsInviteRoute: typeof ApiTeamsInviteRoute
@@ -154,6 +167,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/queue': {
+      id: '/queue'
+      path: '/queue'
+      fullPath: '/queue'
+      preLoaderRoute: typeof QueueRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -221,6 +241,7 @@ const rootRouteChildren: RootRouteChildren = {
   InstagramRoute: InstagramRoute,
   OrdersRoute: OrdersRoute,
   PricingRoute: PricingRoute,
+  QueueRoute: QueueRoute,
   SettingsRoute: SettingsRoute,
   ApiTeamsAcceptInviteRoute: ApiTeamsAcceptInviteRoute,
   ApiTeamsInviteRoute: ApiTeamsInviteRoute,
