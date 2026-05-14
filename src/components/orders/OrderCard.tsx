@@ -10,7 +10,7 @@ interface OrderCardProps {
   order: Order;
   flash?: boolean;
   onUpdateStatus: (id: string, status: OrderStatus) => Promise<void>;
-  onComplete: (order: Order) => Promise<void>;
+  onDeliver: (id: string) => Promise<void>;
   showDeliverButton: boolean;
 }
 
@@ -26,7 +26,7 @@ export function OrderCard({
   order,
   flash,
   onUpdateStatus,
-  onComplete,
+  onDeliver,
   showDeliverButton,
 }: OrderCardProps) {
   const { remove } = useOrders();
@@ -37,7 +37,7 @@ export function OrderCard({
   };
 
   const handleDeliver = async () => {
-    await onComplete(order);
+    await onDeliver(order.id);
   };
 
   const handleDelete = async () => {

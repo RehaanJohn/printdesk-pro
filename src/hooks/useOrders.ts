@@ -141,35 +141,30 @@ export function useOrders() {
   );
 
   const markDelivered = useCallback(
-    async (order: Order) => {
-      // Add to completed_orders
-      const { error: insertError } = await supabase.from("completed_orders").insert({
-        original_order_id: order.id,
-        customer_name: order.customer_name,
-        item_description: order.item_description,
-        type: order.type,
-        filament_grams: order.filament_grams,
-        print_hours: order.print_hours,
-        final_price: order.final_price,
-      });
-
-      if (insertError) {
-        toast.error("Failed to save to revenue.");
-        throw insertError;
+    async (id: string) => {
+      setOrders((prev) => prev.filter((o) => o.id !== id));
+      const { error } = await supabase
+        .from("orders")
+        .update({ status: "delivered" })
+        .eq("id", id);
+      if (error) {
+        toast.error("Failed to mark as delivered.");
+        throw error;
       }
-
-      // Remove from orders
-      const { error: deleteError } = await supabase.from("orders").delete().eq("id", order.id);
-      if (deleteError) {
-        toast.error("Failed to remove order.");
-        throw deleteError;
-      }
-
-      setOrders((prev) => prev.filter((o) => o.id !== order.id));
-      toast.success(`Order delivered! $${order.final_price.toFixed(2)} added to revenue.`);
+      toast.success("Order delivered!");
     },
     []
   );
 
-  return { orders, loading, create, updateStatus, remove, markDelivered, flashIds };
+  const getDeliveredOrders = useCallback(async () => {
+    const { data, error } = await supabase
+      .from("orders")
+      .select("*")
+      .eq("status", "delivered")
+      .order("updated_at", { ascending: false });
+    if (error) throw error;
+    return data as unknown as Order[];
+  }, []);
+
+  return { orders, loading, create, updateStatus, remove, markDelivered, getDeliveredOrders, flashIds };
 }

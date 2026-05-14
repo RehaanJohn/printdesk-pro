@@ -57,7 +57,7 @@ export function QueuePage() {
                   order={order}
                   flash={flashIds.has(order.id)}
                   onUpdateStatus={updateStatus}
-                  onComplete={markDelivered}
+                  onDeliver={markDelivered}
                   showDeliverButton={false}
                 />
               ))
@@ -88,7 +88,7 @@ export function QueuePage() {
                   order={order}
                   flash={flashIds.has(order.id)}
                   onUpdateStatus={updateStatus}
-                  onComplete={markDelivered}
+                  onDeliver={markDelivered}
                   showDeliverButton={true}
                 />
               ))
