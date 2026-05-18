@@ -16,7 +16,7 @@ export default function HomePage() {
       <div className="max-w-4xl w-full space-y-8">
         <div className="text-center">
           <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-5xl">
-            PrintDesk Pro
+            DREAMFORGE3DPRINT
           </h1>
           <p className="mt-4 text-xl text-gray-500 dark:text-gray-400">
             Welcome to the central hub. Select a module to get started.
