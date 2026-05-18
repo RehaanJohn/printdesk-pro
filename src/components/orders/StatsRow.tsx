@@ -5,7 +5,7 @@ export function StatsRow({ orders }: { orders: Order[] }) {
   const total = orders.length;
   const pending = orders.filter((o) => o.status === "pending").length;
   const printing = orders.filter((o) => o.status === "printing").length;
-  const done = orders.filter((o) => o.status === "done").length;
+  const ready = orders.filter((o) => o.status === "ready_for_delivery").length;
 
   const stats = [
     {
@@ -17,7 +17,13 @@ export function StatsRow({ orders }: { orders: Order[] }) {
     },
     { label: "Pending", value: pending, icon: Clock, color: "text-warning", dot: "bg-warning" },
     { label: "Printing", value: printing, icon: Printer, color: "text-primary", dot: "bg-primary" },
-    { label: "Done", value: done, icon: CheckCircle2, color: "text-success", dot: "bg-success" },
+    {
+      label: "Ready",
+      value: ready,
+      icon: CheckCircle2,
+      color: "text-success",
+      dot: "bg-success",
+    },
   ];
 
   return (

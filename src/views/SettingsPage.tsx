@@ -1,7 +1,8 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { Bell, Users, Info, Plus } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { CURRENT_USER } from "@/lib/types";
@@ -26,10 +27,9 @@ export function SettingsPage() {
   const [selectedTeamId, setSelectedTeamId] = useState("");
   const [newTeamName, setNewTeamName] = useState("");
   const queryClient = useQueryClient();
-  const createTeamFn = useServerFn(createTeam);
 
   const { mutate: handleCreateTeam, isPending: isCreatingTeam } = useMutation({
-    mutationFn: async (name: string) => createTeamFn({ data: { name } }),
+    mutationFn: async (name: string) => createTeam({ name }),
     onSuccess: (result) => {
       toast.success("Team created successfully");
       setNewTeamName("");

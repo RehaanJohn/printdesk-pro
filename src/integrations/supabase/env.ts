@@ -1,7 +1,9 @@
 type RuntimeEnv = Record<string, string | undefined>;
 
-const SUPABASE_URL_KEYS = ["VITE_SUPABASE_URL", "SUPABASE_URL"] as const;
+const SUPABASE_URL_KEYS = ["NEXT_PUBLIC_SUPABASE_URL", "VITE_SUPABASE_URL", "SUPABASE_URL"] as const;
 const SUPABASE_PUBLISHABLE_KEY_KEYS = [
+  "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "NEXT_PUBLIC_SUPABASE_ANON_KEY",
   "VITE_SUPABASE_PUBLISHABLE_KEY",
   "VITE_SUPABASE_ANON_KEY",
   "SUPABASE_PUBLISHABLE_KEY",
@@ -14,16 +16,11 @@ function readProcessEnv(): RuntimeEnv {
   return runtimeProcess?.env ?? {};
 }
 
-function readViteEnv(): RuntimeEnv {
-  return import.meta.env as RuntimeEnv;
-}
-
 function firstEnvValue(keys: readonly string[]): string | undefined {
-  const viteEnv = readViteEnv();
   const processEnv = readProcessEnv();
 
   for (const key of keys) {
-    const value = viteEnv[key] ?? processEnv[key];
+    const value = processEnv[key];
     if (value) return value;
   }
 

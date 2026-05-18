@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { Save, RotateCcw } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";

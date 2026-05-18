@@ -1,4 +1,7 @@
-import { Link, useLocation } from "@tanstack/react-router";
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   TrendingUp,
@@ -19,8 +22,7 @@ const NAV = [
 ] as const;
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const location = useLocation();
-  const path = location.pathname;
+  const path = usePathname();
 
   return (
     <div className="min-h-screen flex">
@@ -43,7 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             return (
               <Link
                 key={item.to}
-                to={item.to}
+                href={item.to}
                 className={[
                   "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm transition-colors",
                   active
@@ -87,7 +89,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           return (
             <Link
               key={item.to}
-              to={item.to}
+              href={item.to}
               className={[
                 "flex flex-col items-center justify-center py-2.5 text-[11px] gap-1 transition-colors",
                 active ? "text-primary" : "text-sidebar-muted",

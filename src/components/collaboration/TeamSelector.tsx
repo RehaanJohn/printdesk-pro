@@ -2,7 +2,6 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import {
   Select,
   SelectContent,
@@ -26,12 +25,11 @@ interface TeamSelectorProps {
 
 export function TeamSelector({ onTeamChange, defaultTeamId }: TeamSelectorProps) {
   const [selectedTeam, setSelectedTeam] = useState<string>(defaultTeamId || "");
-  const getMyTeamsFn = useServerFn(getMyTeams);
 
   const { data, isLoading } = useQuery({
     queryKey: ["user-teams"],
     queryFn: async () => {
-      return getMyTeamsFn() as Promise<{ teams: Team[] }>;
+      return getMyTeams() as Promise<{ teams: Team[] }>;
     },
   });
 

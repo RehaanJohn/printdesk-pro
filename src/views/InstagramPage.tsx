@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { Plus, Trash2, Edit2, Calendar, CheckCircle2, Clock } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
