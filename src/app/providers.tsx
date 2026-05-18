@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { Toaster } from "sonner";
+import { ThemeProvider } from "next-themes";
 import { ErrorBoundary } from "@/components/layout/ErrorBoundary";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -10,17 +11,18 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ErrorBoundary>{children}</ErrorBoundary>
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          style: {
-            fontFamily: "DM Sans, sans-serif",
-            borderRadius: "10px",
-          },
-        }}
-      />
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <ErrorBoundary>{children}</ErrorBoundary>
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            style: {
+              fontFamily: "DM Sans, sans-serif",
+              borderRadius: "10px",
+            },
+          }}
+        />
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }
-
