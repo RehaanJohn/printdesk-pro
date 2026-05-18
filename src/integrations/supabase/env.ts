@@ -11,22 +11,6 @@ const SUPABASE_PUBLISHABLE_KEY_KEYS = [
 ] as const;
 const SUPABASE_SERVICE_ROLE_KEY_KEYS = ["SUPABASE_SERVICE_ROLE_KEY"] as const;
 
-function readProcessEnv(): RuntimeEnv {
-  const runtimeProcess = globalThis.process as { env?: RuntimeEnv } | undefined;
-  return runtimeProcess?.env ?? {};
-}
-
-function firstEnvValue(keys: readonly string[]): string | undefined {
-  const processEnv = readProcessEnv();
-
-  for (const key of keys) {
-    const value = processEnv[key];
-    if (value) return value;
-  }
-
-  return undefined;
-}
-
 function missingSupabaseEnvError(keys: readonly string[]): Error {
   return new Error(
     `Missing Supabase environment variable(s): ${keys.join(
@@ -36,8 +20,14 @@ function missingSupabaseEnvError(keys: readonly string[]): Error {
 }
 
 export function getSupabasePublicConfig() {
-  const url = firstEnvValue(SUPABASE_URL_KEYS);
-  const publishableKey = firstEnvValue(SUPABASE_PUBLISHABLE_KEY_KEYS);
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+  const publishableKey = 
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 
+    process.env.VITE_SUPABASE_ANON_KEY || 
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY || 
+    process.env.SUPABASE_ANON_KEY || 
+    process.env.SUPABASE_PUBLISHABLE_KEY;
 
   if (!url) {
     throw missingSupabaseEnvError(SUPABASE_URL_KEYS);
@@ -51,8 +41,8 @@ export function getSupabasePublicConfig() {
 }
 
 export function getSupabaseAdminConfig() {
-  const url = firstEnvValue(SUPABASE_URL_KEYS);
-  const serviceRoleKey = firstEnvValue(SUPABASE_SERVICE_ROLE_KEY_KEYS);
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!url) {
     throw missingSupabaseEnvError(SUPABASE_URL_KEYS);
