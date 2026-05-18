@@ -1,0 +1,14 @@
+{
+  "/api/teams/invite/route": "/api/teams/invite",
+  "/api/teams/accept-invite/route": "/api/teams/accept-invite",
+  "/_not-found/page": "/_not-found",
+  "/api/teams/[teamId]/members/route": "/api/teams/[teamId]/members",
+  "/api/teams/route": "/api/teams",
+  "/instagram/page": "/instagram",
+  "/dashboard/page": "/dashboard",
+  "/page": "/",
+  "/orders/page": "/orders",
+  "/pricing/page": "/pricing",
+  "/queue/page": "/queue",
+  "/settings/page": "/settings"
+}
