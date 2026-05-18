@@ -1,14 +1,7 @@
 {
-  "/api/teams/[teamId]/members/route": "app/api/teams/[teamId]/members/route.js",
-  "/api/teams/accept-invite/route": "app/api/teams/accept-invite/route.js",
-  "/_not-found/page": "app/_not-found/page.js",
-  "/api/teams/invite/route": "app/api/teams/invite/route.js",
-  "/api/teams/route": "app/api/teams/route.js",
-  "/instagram/page": "app/instagram/page.js",
   "/dashboard/page": "app/dashboard/page.js",
-  "/pricing/page": "app/pricing/page.js",
-  "/page": "app/page.js",
-  "/settings/page": "app/settings/page.js",
+  "/queue/page": "app/queue/page.js",
   "/orders/page": "app/orders/page.js",
-  "/queue/page": "app/queue/page.js"
+  "/settings/page": "app/settings/page.js",
+  "/pricing/page": "app/pricing/page.js"
 }

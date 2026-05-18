@@ -1,8 +1,8 @@
 @echo off
-REM PrintDesk Pro - Setup Script for Windows
+REM DreamForge 3D Print - Setup Script for Windows
 
 echo.
-echo 🚀 PrintDesk Pro Setup
+echo 🚀 DreamForge 3D Print Setup
 echo ====================
 echo.
 

@@ -1,4 +1,4 @@
--- PrintDesk Pro Database Schema
+-- DreamForge 3D Print Database Schema
 
 -- Create Orders Table
 CREATE TABLE public.orders (

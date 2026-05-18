@@ -3,7 +3,7 @@ import { LayoutDashboard, ShoppingCart, Instagram, CreditCard, ListOrdered, Sett
 
 export default function HomePage() {
   const pages = [
-    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, description: 'Overview of your PrintDesk Pro metrics and activities.' },
+    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, description: 'Overview of your DreamForge metrics and activities.' },
     { name: 'Orders', path: '/orders', icon: ShoppingCart, description: 'Manage and track all customer print orders.' },
     { name: 'Instagram', path: '/instagram', icon: Instagram, description: 'Connect and manage Instagram interactions and orders.' },
     { name: 'Pricing', path: '/pricing', icon: CreditCard, description: 'Configure pricing models for different print services.' },

@@ -33,7 +33,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Printer className="size-5" />
           </div>
           <div>
-            <div className="text-sm font-semibold tracking-tight">PrintDesk</div>
+            <div className="text-sm font-semibold tracking-tight">DreamForge</div>
             <div className="text-[11px] text-sidebar-muted font-mono">CHENNAI · 3D OPS</div>
           </div>
         </div>
@@ -72,7 +72,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* mobile top bar */}
         <header className="md:hidden flex items-center gap-2 px-4 h-14 bg-sidebar text-sidebar-foreground sticky top-0 z-10">
           <Printer className="size-5 text-primary" />
-          <span className="text-sm font-semibold">PrintDesk</span>
+          <span className="text-sm font-semibold">DreamForge</span>
           <span className="ml-auto text-[11px] font-mono text-sidebar-muted">CHENNAI</span>
         </header>
 

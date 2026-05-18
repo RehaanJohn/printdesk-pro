@@ -26,6 +26,6 @@ export interface MockUser {
 export const CURRENT_USER: MockUser = {
   id: "mock-user-1",
   name: "Studio Operator",
-  email: "operator@printdesk.local",
+  email: "operator@dreamforge.local",
   role: "owner",
 };

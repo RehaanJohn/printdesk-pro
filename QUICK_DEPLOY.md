@@ -62,8 +62,8 @@ wrangler rollback
 # First time
 git init
 git add .
-git commit -m "Initial commit: PrintDesk Pro"
-git remote add origin https://github.com/YOUR_USERNAME/printdesk-pro.git
+git commit -m "Initial commit: DreamForge 3D Print"
+git remote add origin https://github.com/YOUR_USERNAME/dreamforge3dprint.git
 git branch -M main
 git push -u origin main
 
