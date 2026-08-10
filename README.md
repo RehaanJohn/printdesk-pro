@@ -1,4 +1,4 @@
-# 🖨️ PrintDesk Pro - 3D Print Management System
+# 🖨️ DreamForge 3D Print - 3D Print Management System
 
 A full-stack web application for managing 3D print orders, pricing calculations, social media tracking, and team collaboration built with TanStack Start, React, Supabase, and Cloudflare Workers.
 

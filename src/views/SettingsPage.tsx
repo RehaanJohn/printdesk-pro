@@ -30,7 +30,7 @@ export function SettingsPage() {
               <div>
                 <div className="text-sm">Theme preference</div>
                 <div className="text-xs text-muted-foreground">
-                  Choose how PrintDesk looks to you.
+                  Choose how DreamForge looks to you.
                 </div>
               </div>
               
@@ -81,7 +81,7 @@ export function SettingsPage() {
               About
             </div>
             <div className="text-sm text-muted-foreground leading-relaxed">
-              <span className="text-foreground font-medium">PrintDesk</span> — an industrial control
+              <span className="text-foreground font-medium">DreamForge</span> — an industrial control
               panel for 3D printing studios. Built in Chennai for daily print-floor ops, pricing,
               and content.
             </div>

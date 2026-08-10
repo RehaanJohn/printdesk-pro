@@ -5,7 +5,7 @@ import { usePricingRates } from "@/hooks/usePricingRates";
 import { calculatePrice, formatINR } from "@/lib/pricing";
 import { CURRENT_USER } from "@/lib/types";
 
-const TYPES = ["general", "miniature", "prototype", "functional", "decor"];
+const TYPES = ["General","Keychains","Figurines","Custom"];
 
 export function AddOrderForm() {
   const { create } = useOrders();
@@ -16,7 +16,7 @@ export function AddOrderForm() {
   const [form, setForm] = useState({
     customer_name: "",
     item_description: "",
-    type: "general",
+    type: "General",
     due_date: "",
     notes: "",
     filament_grams: "",
@@ -57,7 +57,7 @@ export function AddOrderForm() {
       setForm({
         customer_name: "",
         item_description: "",
-        type: "general",
+        type: "General",
         due_date: "",
         notes: "",
         filament_grams: "",

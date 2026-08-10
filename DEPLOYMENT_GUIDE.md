@@ -1,4 +1,4 @@
-# PrintDesk Pro - Deployment Guide
+# DreamForge 3D Print - Deployment Guide
 
 ## 📋 Prerequisites
 
@@ -89,7 +89,7 @@ npx wrangler deploy --env staging
 ### 4. Configure Custom Domain (Optional)
 
 ```bash
-npx wrangler route create --pattern printdesk-pro.com/* --zone-name printdesk-pro.com
+npx wrangler route create --pattern dreamforge3dprint.com/* --zone-name dreamforge3dprint.com
 ```
 
 ## 🔗 Database Connection Verification

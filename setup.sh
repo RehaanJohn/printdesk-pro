@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# PrintDesk Pro - Setup Script
+# DreamForge 3D Print - Setup Script
 
-echo "🚀 PrintDesk Pro Setup"
+echo "🚀 DreamForge 3D Print Setup"
 echo "===================="
 echo ""
 

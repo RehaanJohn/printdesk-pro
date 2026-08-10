@@ -3,7 +3,7 @@ import "../styles.css";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: "PrintDesk — 3D Print Operations",
+  title: "DreamForge — 3D Print Operations",
   description:
     "Industrial dashboard for managing 3D print orders, pricing, and Instagram content for a Chennai 3D printing studio.",
 };
