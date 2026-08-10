@@ -1,35 +1,162 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2, Edit2, Calendar, CheckCircle2, Clock } from "lucide-react";
+import {
+  Plus,
+  Trash2,
+  Edit2,
+  Calendar,
+  Clock,
+  TrendingUp,
+  RefreshCw,
+  ExternalLink,
+  CloudLightning,
+  Sparkles,
+  X,
+  Link as LinkIcon,
+  Check,
+  Layers,
+  Share2,
+} from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import {
   useSocialMediaTracker,
   ScheduledPost,
   ScheduledPostStatus,
 } from "@/hooks/useSocialMediaTracker";
 import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
-const STATUSES = [
-  { id: "draft", label: "Draft", color: "bg-gray-100 text-gray-800" },
-  { id: "scheduled", label: "Scheduled", color: "bg-blue-100 text-blue-800" },
-  { id: "posted", label: "Posted", color: "bg-green-100 text-green-800" },
+const STATUSES: { id: ScheduledPostStatus; label: string; color: string }[] = [
+  { id: "draft", label: "Draft", color: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200 border-gray-300" },
+  { id: "scheduled", label: "Scheduled", color: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200 border-blue-300" },
+  { id: "posted", label: "Posted", color: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200 border-green-300" },
 ];
 
 export function InstagramPage() {
   const { posts, addPost, updatePost, deletePost, getPostsByDate, getUpcomingPosts } =
     useSocialMediaTracker();
+  
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split("T")[0]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [caption, setCaption] = useState("");
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<ScheduledPostStatus>("draft");
+  const [linkedModels, setLinkedModels] = useState<
+    { id: string; title: string; url: string; platform: string; creator?: string }[]
+  >([]);
+
+  // Custom link sub-form state
+  const [customTitle, setCustomTitle] = useState("");
+  const [customUrl, setCustomUrl] = useState("");
+  const [showCustomLinkInput, setShowCustomLinkInput] = useState(false);
+
+  // Trending models scraper search
+  const [isScraping, setIsScraping] = useState(false);
+  const [topic, setTopic] = useState("");
+  const [activeTopic, setActiveTopic] = useState("");
+  const [selectedModels, setSelectedModels] = useState<any[]>([]);
+
+  const {
+    data: trendingModels = [],
+    isLoading: isLoadingTrending,
+    refetch: refetchTrending,
+    isRefetching,
+  } = useQuery({
+    queryKey: ["trending_models", activeTopic],
+    queryFn: async () => {
+      let query = supabase
+        .from("trending_models")
+        .select("*")
+        .eq("posted_to_ig", false)
+        .order("likes_count", { ascending: false })
+        .limit(20);
+
+      if (activeTopic) {
+        query = query.eq("topic", activeTopic);
+      }
+
+      const { data, error } = await query;
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const handleTriggerScraper = async (forcedTopic?: string | React.MouseEvent) => {
+    const currentTopic = typeof forcedTopic === "string" ? forcedTopic : topic;
+    setIsScraping(true);
+    const toastId = toast.loading(
+      currentTopic ? `Scraping "${currentTopic}" models...` : "Scraping trending models..."
+    );
+    try {
+      const url = currentTopic
+        ? `/api/scraper?topic=${encodeURIComponent(currentTopic)}`
+        : "/api/scraper";
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Failed to run scraper");
+      const data = await res.json();
+      setActiveTopic(currentTopic);
+      await refetchTrending();
+      toast.success(data.message || "Successfully synced trending models!", { id: toastId });
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || "Failed to trigger scraper", { id: toastId });
+    } finally {
+      setIsScraping(false);
+    }
+  };
+
+  const handleSurpriseMe = () => {
+    const topics = [
+      "Batman",
+      "Dragon",
+      "Flexi",
+      "Star Wars",
+      "Vase",
+      "Organizer",
+      "Pokemon",
+      "Cosplay",
+      "Tools",
+    ];
+    const random = topics[Math.floor(Math.random() * topics.length)];
+    setTopic(random);
+    handleTriggerScraper(random);
+  };
 
   const postsForSelectedDate = getPostsByDate(selectedDate);
   const upcomingPosts = getUpcomingPosts(30);
 
-  const handleAddPost = (e: React.FormEvent) => {
+  // Modal Handlers
+  const handleOpenNewPost = () => {
+    setEditingId(null);
+    setCaption("");
+    setDescription("");
+    setStatus("draft");
+    setLinkedModels([]);
+    setIsModalOpen(true);
+  };
+
+  const handleEditPost = (post: ScheduledPost) => {
+    setEditingId(post.id);
+    setSelectedDate(post.date);
+    setCaption(post.caption);
+    setDescription(post.description || "");
+    setStatus(post.status);
+    setLinkedModels(post.linkedModels || []);
+    setIsModalOpen(true);
+  };
+
+  const handleSavePost = (e: React.FormEvent) => {
     e.preventDefault();
     if (!caption.trim()) {
       toast.error("Caption is required");
@@ -37,223 +164,672 @@ export function InstagramPage() {
     }
 
     if (editingId) {
-      updatePost(editingId, { caption, description, status });
-      toast.success("Post updated");
-      setEditingId(null);
+      updatePost(editingId, { date: selectedDate, caption, description, status, linkedModels });
+      toast.success("Post updated successfully");
     } else {
       addPost({
         date: selectedDate,
         caption,
         description,
         status,
+        linkedModels,
       });
       toast.success("Post added to schedule");
     }
 
+    setIsModalOpen(false);
+    setEditingId(null);
     setCaption("");
     setDescription("");
     setStatus("draft");
-  };
-
-  const handleEditPost = (post: ScheduledPost) => {
-    setEditingId(post.id);
-    setCaption(post.caption);
-    setDescription(post.description || "");
-    setStatus(post.status);
+    setLinkedModels([]);
+    setSelectedModels([]);
   };
 
   const handleDeletePost = (id: string) => {
     deletePost(id);
     toast.success("Post deleted");
     if (editingId === id) {
+      setIsModalOpen(false);
       setEditingId(null);
-      setCaption("");
-      setDescription("");
     }
   };
 
-  const handleCancel = () => {
+  const toggleModelSelection = (model: any) => {
+    setSelectedModels((prev) => {
+      const isSelected = prev.some((m) => m.id === model.id);
+      if (isSelected) {
+        return prev.filter((m) => m.id !== model.id);
+      } else {
+        return [...prev, model];
+      }
+    });
+  };
+
+  const handleCreatePostWithSelected = () => {
+    if (selectedModels.length === 0) return;
     setEditingId(null);
     setCaption("");
     setDescription("");
     setStatus("draft");
+    setLinkedModels(
+      selectedModels.map((m) => ({
+        id: m.id,
+        title: m.title,
+        url: m.model_url,
+        platform: m.platform || "Platform",
+        creator: m.creator || "Unknown",
+      }))
+    );
+    setIsModalOpen(true);
+  };
+
+  const handleAddCustomLink = () => {
+    if (!customUrl.trim()) {
+      toast.error("URL is required");
+      return;
+    }
+
+    let formattedUrl = customUrl.trim();
+    if (!/^https?:\/\//i.test(formattedUrl)) {
+      formattedUrl = `https://${formattedUrl}`;
+    }
+
+    let titleToUse = customTitle.trim();
+    if (!titleToUse) {
+      try {
+        titleToUse = new URL(formattedUrl).hostname;
+      } catch {
+        titleToUse = "Custom Link";
+      }
+    }
+
+    setLinkedModels((prev) => [
+      ...prev,
+      {
+        id: `custom-${Date.now()}`,
+        title: titleToUse,
+        url: formattedUrl,
+        platform: "Custom Link",
+        creator: "Manual",
+      },
+    ]);
+
+    setCustomTitle("");
+    setCustomUrl("");
+    setShowCustomLinkInput(false);
+    toast.success("Custom link added!");
   };
 
   return (
     <AppShell>
-      <PageHeader title="Social Media Tracker" subtitle="Plan and schedule your Instagram posts" />
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <PageHeader
+          title="Captions & Social Scheduler"
+          subtitle="Discover trending 3D models, craft captions, and plan your social posts"
+        />
+        <button
+          onClick={handleOpenNewPost}
+          className="pd-btn pd-btn-primary px-4 py-2.5 shadow-md flex items-center gap-2 self-start sm:self-auto shrink-0 transition-transform active:scale-95"
+        >
+          <Plus className="size-4" />
+          <span>Create New Post</span>
+        </button>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Post Creator Form */}
-        <div className="lg:col-span-1">
-          <form onSubmit={handleAddPost} className="pd-card p-5 space-y-4">
-            <div>
-              <label className="pd-label">Date</label>
-              <input
-                type="date"
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="pd-input"
-              />
+      {/* Main Grid Layout - Spacious 12-col grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        {/* Left Column: Scheduled Posts & Feed (7 cols) */}
+        <div className="lg:col-span-7 space-y-6">
+          
+          {/* Calendar & Date Filter Card */}
+          <div className="pd-card p-6 shadow-sm border border-border/60 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/50">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 bg-primary/10 rounded-xl text-primary">
+                  <Calendar className="size-5" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-base">Posts Schedule</h3>
+                  <p className="text-xs text-muted-foreground">Select a date to manage posts</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  className="pd-input text-sm px-3 py-1.5 font-medium border-border"
+                />
+              </div>
             </div>
 
+            {/* Posts List for Selected Date */}
             <div>
-              <label className="pd-label">Caption *</label>
-              <textarea
-                value={caption}
-                onChange={(e) => setCaption(e.target.value)}
-                placeholder="Write your post caption..."
-                className="pd-input min-h-24 resize-y"
-              />
-            </div>
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  For {new Date(selectedDate + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                </span>
+                <span className="text-xs font-medium bg-muted px-2 py-0.5 rounded-full text-muted-foreground">
+                  {postsForSelectedDate.length} {postsForSelectedDate.length === 1 ? "post" : "posts"}
+                </span>
+              </div>
 
-            <div>
-              <label className="pd-label">Description</label>
-              <textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Additional notes or hashtags..."
-                className="pd-input min-h-20 resize-y"
-              />
-            </div>
+              {postsForSelectedDate.length > 0 ? (
+                <div className="space-y-4">
+                  {postsForSelectedDate.map((post) => {
+                    const statusInfo = STATUSES.find((s) => s.id === post.status);
+                    return (
+                      <div
+                        key={post.id}
+                        className="p-4 bg-card rounded-xl border border-border/80 shadow-xs space-y-3 hover:border-primary/40 transition-all"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <span className={`text-xs px-2.5 py-0.5 rounded-full border font-medium ${statusInfo?.color}`}>
+                            {statusInfo?.label}
+                          </span>
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => handleEditPost(post)}
+                              className="p-1.5 hover:bg-muted rounded-md text-muted-foreground hover:text-foreground transition-colors"
+                              title="Edit Post"
+                            >
+                              <Edit2 className="size-4" />
+                            </button>
+                            <button
+                              onClick={() => handleDeletePost(post.id)}
+                              className="p-1.5 hover:bg-muted rounded-md text-muted-foreground hover:text-destructive transition-colors"
+                              title="Delete Post"
+                            >
+                              <Trash2 className="size-4" />
+                            </button>
+                          </div>
+                        </div>
 
-            <div>
-              <label className="pd-label">Status</label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as ScheduledPostStatus)}
-                className="pd-input"
-              >
-                {STATUSES.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+                        <p className="text-sm font-normal leading-relaxed whitespace-pre-wrap">
+                          {post.caption}
+                        </p>
 
-            <div className="flex gap-2">
-              <button type="submit" className="pd-btn pd-btn-primary flex-1">
-                <Plus className="size-4" />
-                {editingId ? "Update" : "Add"} Post
-              </button>
-              {editingId && (
-                <button type="button" onClick={handleCancel} className="pd-btn flex-1">
-                  Cancel
-                </button>
+                        {post.description && (
+                          <p className="text-xs text-muted-foreground bg-muted/50 p-2.5 rounded-lg border border-border/30 whitespace-pre-wrap">
+                            {post.description}
+                          </p>
+                        )}
+
+                        {post.linkedModels && post.linkedModels.length > 0 && (
+                          <div className="pt-2 border-t border-border/40">
+                            <div className="text-[11px] font-medium text-muted-foreground mb-1.5 flex items-center gap-1">
+                              <Layers className="size-3 text-primary" />
+                              <span>Attached Models & Links ({post.linkedModels.length})</span>
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {post.linkedModels.map((lm) => (
+                                <a
+                                  key={lm.id}
+                                  href={lm.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="text-xs bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition-all max-w-xs truncate"
+                                  title={`${lm.title} (${lm.platform})`}
+                                >
+                                  <ExternalLink className="size-3 shrink-0" />
+                                  <span className="truncate">{lm.title}</span>
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-10 px-4 bg-muted/20 border border-dashed border-border rounded-xl space-y-3">
+                  <div className="size-10 rounded-full bg-muted flex items-center justify-center mx-auto text-muted-foreground">
+                    <Calendar className="size-5" />
+                  </div>
+                  <div className="text-sm font-medium">No posts scheduled for this date</div>
+                  <p className="text-xs text-muted-foreground max-w-xs mx-auto">
+                    Select models from trending list or click &quot;Create New Post&quot; to plan your content.
+                  </p>
+                  <button
+                    onClick={handleOpenNewPost}
+                    className="pd-btn pd-btn-outline text-xs px-3 py-1.5 inline-flex items-center gap-1.5"
+                  >
+                    <Plus className="size-3.5" />
+                    <span>Schedule Post for {selectedDate}</span>
+                  </button>
+                </div>
               )}
             </div>
-          </form>
-        </div>
+          </div>
 
-        {/* Posts for Selected Date */}
-        <div className="lg:col-span-1">
-          <div className="pd-card p-5">
-            <h3 className="font-semibold mb-4 flex items-center gap-2">
-              <Calendar className="size-4 text-primary" />
-              Posts for {selectedDate}
-            </h3>
-            <div className="space-y-3">
-              {postsForSelectedDate.length > 0 ? (
-                postsForSelectedDate.map((post) => {
+          {/* Upcoming Posts Feed (30 days) */}
+          <div className="pd-card p-6 shadow-sm border border-border/60 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-border/50">
+              <h3 className="font-semibold text-base flex items-center gap-2">
+                <Clock className="size-4 text-primary" />
+                Upcoming Feed (Next 30 Days)
+              </h3>
+              <span className="text-xs text-muted-foreground font-medium">
+                {upcomingPosts.length} scheduled
+              </span>
+            </div>
+
+            <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+              {upcomingPosts.length > 0 ? (
+                upcomingPosts.map((post) => {
                   const statusInfo = STATUSES.find((s) => s.id === post.status);
+                  const formattedDate = new Date(post.date + "T00:00:00").toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    weekday: "short",
+                  });
                   return (
-                    <div key={post.id} className="p-3 bg-muted rounded-lg border space-y-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <span className={`text-xs px-2 py-1 rounded ${statusInfo?.color}`}>
-                          {statusInfo?.label}
-                        </span>
-                        <div className="flex gap-1">
-                          <button
-                            onClick={() => handleEditPost(post)}
-                            className="p-1.5 hover:bg-background rounded text-muted-foreground hover:text-foreground"
-                          >
-                            <Edit2 className="size-3.5" />
-                          </button>
-                          <button
-                            onClick={() => handleDeletePost(post.id)}
-                            className="p-1.5 hover:bg-background rounded text-muted-foreground hover:text-destructive"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </button>
+                    <div
+                      key={post.id}
+                      className="p-3.5 bg-muted/40 hover:bg-muted/80 rounded-xl border border-border/50 space-y-2 transition-all flex items-start justify-between gap-3"
+                    >
+                      <div className="space-y-1 min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-semibold text-primary">{formattedDate}</span>
+                          <span className={`text-[10px] px-2 py-0.5 rounded-full border font-medium ${statusInfo?.color}`}>
+                            {statusInfo?.label}
+                          </span>
                         </div>
-                      </div>
-                      <p className="text-sm line-clamp-3">{post.caption}</p>
-                      {post.description && (
-                        <p className="text-xs text-muted-foreground line-clamp-2">
-                          {post.description}
+                        <p className="text-xs text-foreground line-clamp-2 leading-relaxed">
+                          {post.caption}
                         </p>
-                      )}
+                        {post.linkedModels && post.linkedModels.length > 0 && (
+                          <div className="flex flex-wrap gap-1 pt-1">
+                            {post.linkedModels.map((lm) => (
+                              <span
+                                key={lm.id}
+                                className="text-[10px] bg-background border border-border px-2 py-0.5 rounded text-muted-foreground truncate max-w-[140px]"
+                              >
+                                {lm.title}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          onClick={() => handleEditPost(post)}
+                          className="p-1.5 hover:bg-background rounded-md text-muted-foreground hover:text-foreground transition-colors"
+                          title="Edit"
+                        >
+                          <Edit2 className="size-3.5" />
+                        </button>
+                        <button
+                          onClick={() => handleDeletePost(post.id)}
+                          className="p-1.5 hover:bg-background rounded-md text-muted-foreground hover:text-destructive transition-colors"
+                          title="Delete"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </div>
                     </div>
                   );
                 })
               ) : (
-                <div className="text-sm text-muted-foreground text-center py-6">
-                  No posts scheduled for this date
+                <div className="text-xs text-muted-foreground text-center py-8">
+                  No upcoming posts in the next 30 days.
                 </div>
               )}
             </div>
           </div>
         </div>
 
-        {/* Upcoming Posts */}
-        <div className="lg:col-span-1">
-          <div className="pd-card p-5">
-            <h3 className="font-semibold mb-4 flex items-center gap-2">
-              <Clock className="size-4 text-primary" />
-              Upcoming Posts (30 days)
-            </h3>
-            <div className="space-y-3 max-h-96 overflow-y-auto">
-              {upcomingPosts.length > 0 ? (
-                upcomingPosts.map((post) => {
-                  const statusInfo = STATUSES.find((s) => s.id === post.status);
-                  const postDate = new Date(post.date).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    weekday: "short",
-                  });
+        {/* Right Column: Trending Models Explorer (5 cols) */}
+        <div className="lg:col-span-5 space-y-6">
+          <div className="pd-card p-6 shadow-sm border border-border/60 space-y-4">
+            <div className="flex flex-col space-y-3 pb-3 border-b border-border/50">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold text-base flex items-center gap-2">
+                  <TrendingUp className="size-4 text-primary" />
+                  <span>Trending 3D Models</span>
+                  {activeTopic && (
+                    <span className="flex items-center gap-1 text-xs font-medium bg-primary text-primary-foreground px-2 py-0.5 rounded-full">
+                      {activeTopic}
+                      <button
+                        onClick={() => setActiveTopic("")}
+                        className="ml-0.5 hover:opacity-70"
+                        title="Clear topic filter"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  )}
+                </h3>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => handleTriggerScraper()}
+                    disabled={isScraping}
+                    className="p-2 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 rounded-lg disabled:opacity-50 transition-all"
+                    title="Sync latest models from Printables & MakerWorld"
+                  >
+                    <CloudLightning className={`size-4 ${isScraping ? "animate-bounce" : ""}`} />
+                  </button>
+                  <button
+                    onClick={() => refetchTrending()}
+                    disabled={isRefetching}
+                    className="p-2 bg-muted hover:bg-muted/80 text-muted-foreground border border-border rounded-lg disabled:opacity-50 transition-all"
+                    title="Reload from database"
+                  >
+                    <RefreshCw className={`size-4 ${isRefetching ? "animate-spin" : ""}`} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Topic Search & Surprise Me */}
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  placeholder="Enter keyword (e.g. Star Wars, Organizer)..."
+                  className="flex-1 px-3 py-2 text-sm bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  onKeyDown={(e) => e.key === "Enter" && handleTriggerScraper()}
+                />
+                <button
+                  onClick={handleSurpriseMe}
+                  disabled={isScraping}
+                  className="px-3 py-2 text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/20 rounded-lg transition-all flex items-center gap-1.5 shrink-0"
+                  title="Random trending topic"
+                >
+                  <Sparkles className="size-3.5 text-amber-500" />
+                  <span>Surprise Me</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Selection Banner */}
+            {selectedModels.length > 0 && (
+              <div className="p-3 bg-primary/10 border border-primary/30 rounded-xl flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2">
+                <div className="text-xs font-medium text-primary flex items-center gap-1.5">
+                  <Check className="size-4" />
+                  <span>{selectedModels.length} models selected</span>
+                </div>
+                <button
+                  onClick={handleCreatePostWithSelected}
+                  className="pd-btn pd-btn-primary px-3 py-1.5 text-xs shadow-sm flex items-center gap-1.5"
+                >
+                  <Plus className="size-3.5" />
+                  <span>Form Post</span>
+                </button>
+              </div>
+            )}
+
+            {/* Trending Models List */}
+            <div className="space-y-3 max-h-[580px] overflow-y-auto pr-1">
+              {isLoadingTrending ? (
+                <div className="text-sm text-muted-foreground text-center py-10">
+                  Loading trending models...
+                </div>
+              ) : trendingModels.length > 0 ? (
+                trendingModels.map((model) => {
+                  const isSelected = selectedModels.some((m) => m.id === model.id);
                   return (
-                    <div key={post.id} className="p-3 bg-muted rounded-lg border space-y-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="text-xs font-semibold text-primary">{postDate}</div>
-                          <span
-                            className={`inline-block text-xs px-2 py-1 rounded mt-1 ${statusInfo?.color}`}
-                          >
-                            {statusInfo?.label}
-                          </span>
-                        </div>
-                        <div className="flex gap-1">
-                          <button
-                            onClick={() => {
-                              setSelectedDate(post.date);
-                              handleEditPost(post);
-                            }}
-                            className="p-1.5 hover:bg-background rounded text-muted-foreground hover:text-foreground"
-                          >
-                            <Edit2 className="size-3.5" />
-                          </button>
-                          <button
-                            onClick={() => handleDeletePost(post.id)}
-                            className="p-1.5 hover:bg-background rounded text-muted-foreground hover:text-destructive"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </button>
+                    <div
+                      key={model.id}
+                      onClick={() => toggleModelSelection(model)}
+                      className={`p-3.5 rounded-xl border space-y-2 cursor-pointer transition-all ${
+                        isSelected
+                          ? "bg-primary/5 border-primary ring-1 ring-primary/50 shadow-xs"
+                          : "bg-card hover:bg-muted/60 border-border/70"
+                      }`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => {}} // handled by parent div onClick
+                          className="mt-1 size-4 rounded text-primary focus:ring-primary cursor-pointer"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex justify-between items-start gap-2">
+                            <h4
+                              className="text-sm font-medium leading-snug line-clamp-2"
+                              title={model.title}
+                            >
+                              {model.title}
+                            </h4>
+                            <a
+                              href={model.model_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="text-muted-foreground hover:text-primary shrink-0 p-1"
+                              title={`View on ${model.platform}`}
+                            >
+                              <ExternalLink className="size-3.5" />
+                            </a>
+                          </div>
+
+                          <div className="flex items-center justify-between text-xs text-muted-foreground mt-1.5">
+                            <span className="truncate">by {model.creator || "Unknown"}</span>
+                            <span className="text-[10px] font-semibold bg-muted px-2 py-0.5 rounded border border-border shrink-0">
+                              {model.platform}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-3 text-xs text-muted-foreground mt-2">
+                            <span className="flex items-center gap-1 font-medium text-xs">
+                              ❤️ {model.likes_count?.toLocaleString() || 0}
+                            </span>
+                            <span className="flex items-center gap-1 font-medium text-xs">
+                              ⬇️ {model.downloads_count?.toLocaleString() || 0}
+                            </span>
+                          </div>
                         </div>
                       </div>
-                      <p className="text-sm line-clamp-2">{post.caption}</p>
                     </div>
                   );
                 })
               ) : (
-                <div className="text-sm text-muted-foreground text-center py-6">
-                  No upcoming posts scheduled
+                <div className="text-sm text-muted-foreground text-center py-10 space-y-3">
+                  <p>No unposted trending models found.</p>
+                  <button
+                    onClick={() => handleTriggerScraper()}
+                    disabled={isScraping}
+                    className="pd-btn pd-btn-outline text-xs px-3 py-2 mx-auto flex items-center gap-1.5 justify-center hover:bg-primary/10 hover:text-primary"
+                  >
+                    <CloudLightning className={`size-3.5 ${isScraping ? "animate-bounce" : ""}`} />
+                    Sync Models Now
+                  </button>
                 </div>
               )}
             </div>
           </div>
         </div>
       </div>
+
+      {/* POP-UP POST EDITOR MODAL */}
+      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-6">
+          <DialogHeader className="pb-3 border-b border-border/50">
+            <DialogTitle className="text-lg font-semibold flex items-center gap-2">
+              <Share2 className="size-5 text-primary" />
+              <span>{editingId ? "Edit Scheduled Post" : "Create New Post"}</span>
+            </DialogTitle>
+          </DialogHeader>
+
+          <form onSubmit={handleSavePost} className="space-y-5 pt-2">
+            {/* Date & Status Row */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="pd-label">Target Date *</label>
+                <input
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  className="pd-input"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="pd-label">Status *</label>
+                <select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value as ScheduledPostStatus)}
+                  className="pd-input font-medium"
+                >
+                  {STATUSES.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Caption Textarea */}
+            <div>
+              <label className="pd-label flex items-center justify-between">
+                <span>Caption & Hashtags *</span>
+                <span className="text-xs text-muted-foreground font-normal">
+                  {caption.length} characters
+                </span>
+              </label>
+              <textarea
+                value={caption}
+                onChange={(e) => setCaption(e.target.value)}
+                placeholder="Write your post caption, call to action, and hashtags here..."
+                className="pd-input min-h-32 resize-y leading-relaxed"
+                required
+              />
+            </div>
+
+            {/* Additional Description / Notes */}
+            <div>
+              <label className="pd-label">Additional Description / Notes</label>
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Internal notes, image ideas, or extra links..."
+                className="pd-input min-h-20 resize-y"
+              />
+            </div>
+
+            {/* Linked Models & Links Section */}
+            <div className="space-y-3 pt-2 border-t border-border/50">
+              <div className="flex items-center justify-between">
+                <label className="pd-label mb-0 flex items-center gap-1.5">
+                  <Layers className="size-4 text-primary" />
+                  <span>Linked Models & Resources ({linkedModels.length})</span>
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() => setShowCustomLinkInput(!showCustomLinkInput)}
+                  className="text-xs text-primary hover:underline font-medium flex items-center gap-1"
+                >
+                  <LinkIcon className="size-3.5" />
+                  <span>{showCustomLinkInput ? "Hide Custom Link" : "+ Add Custom Link"}</span>
+                </button>
+              </div>
+
+              {/* Custom Link Input Sub-form */}
+              {showCustomLinkInput && (
+                <div className="p-3 bg-muted/60 rounded-xl border border-border/70 space-y-3 animate-in fade-in">
+                  <div className="text-xs font-semibold text-foreground">Add Custom Model or Resource Link</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      placeholder="Title (e.g. Flexible Dragon)"
+                      value={customTitle}
+                      onChange={(e) => setCustomTitle(e.target.value)}
+                      className="pd-input text-xs"
+                    />
+                    <input
+                      type="text"
+                      placeholder="URL (e.g. https://...)"
+                      value={customUrl}
+                      onChange={(e) => setCustomUrl(e.target.value)}
+                      className="pd-input text-xs"
+                    />
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowCustomLinkInput(false)}
+                      className="px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleAddCustomLink}
+                      className="pd-btn pd-btn-primary px-3 py-1 text-xs"
+                    >
+                      Add Link
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* List of Attached Links */}
+              {linkedModels.length > 0 ? (
+                <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
+                  {linkedModels.map((lm) => (
+                    <div
+                      key={lm.id}
+                      className="flex items-center justify-between p-2.5 bg-card rounded-lg border border-border text-xs"
+                    >
+                      <div className="flex items-center gap-2 min-w-0 pr-2">
+                        <span className="px-1.5 py-0.5 rounded bg-muted text-[10px] font-semibold shrink-0">
+                          {lm.platform || "Link"}
+                        </span>
+                        <a
+                          href={lm.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-medium text-foreground hover:text-primary truncate"
+                        >
+                          {lm.title}
+                        </a>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setLinkedModels((prev) => prev.filter((m) => m.id !== lm.id))}
+                        className="text-muted-foreground hover:text-destructive shrink-0 p-1"
+                        title="Remove link"
+                      >
+                        <X className="size-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground italic">
+                  No models attached. Select models from trending explorer or add a custom link above.
+                </p>
+              )}
+            </div>
+
+            <DialogFooter className="pt-4 border-t border-border/50 gap-2">
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="pd-btn pd-btn-outline px-4 py-2 text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="pd-btn pd-btn-primary px-5 py-2 text-sm shadow-md"
+              >
+                {editingId ? "Update Post" : "Save & Schedule Post"}
+              </button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 }

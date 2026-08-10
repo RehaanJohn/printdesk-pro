@@ -62,3 +62,28 @@ FOR EACH ROW EXECUTE PROCEDURE update_modified_column();
 CREATE TRIGGER update_pricing_rates_modtime
 BEFORE UPDATE ON public.pricing_rates
 FOR EACH ROW EXECUTE PROCEDURE update_modified_column();
+
+-- Create table for curated 3D models
+CREATE TABLE public.trending_models (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    platform TEXT NOT NULL,                    -- 'Printables' or 'MakerWorld'
+    external_id TEXT NOT NULL,                 -- Original model ID
+    title TEXT NOT NULL,
+    creator TEXT,
+    model_url TEXT NOT NULL UNIQUE,
+    image_url TEXT,
+    likes_count INTEGER DEFAULT 0,
+    downloads_count INTEGER DEFAULT 0,
+    posted_to_ig BOOLEAN DEFAULT false,        -- Track Instagram status
+    scraped_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
+    topic TEXT                                 -- Track which topic was scraped
+);
+
+-- Index for fast status querying
+CREATE INDEX idx_trending_models_posted ON public.trending_models(posted_to_ig);
+
+-- Set up Row Level Security (RLS) for Trending Models
+ALTER TABLE public.trending_models ENABLE ROW LEVEL SECURITY;
+
+-- Create policies for public access (development mode)
+CREATE POLICY "Allow public access for trending_models" ON public.trending_models FOR ALL USING (true) WITH CHECK (true);

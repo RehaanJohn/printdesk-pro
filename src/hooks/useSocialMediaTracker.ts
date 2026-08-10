@@ -8,6 +8,7 @@ export interface ScheduledPost {
   caption: string;
   description?: string;
   imageUrl?: string;
+  linkedModels?: { id: string; title: string; url: string; platform: string; creator?: string }[];
   status: ScheduledPostStatus;
   createdAt: string;
 }

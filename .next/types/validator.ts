@@ -110,6 +110,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../src/app/api/scraper/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/scraper">> = Specific
+  const handler = {} as typeof import("../../src/app/api/scraper/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../src/app/api/teams/[teamId]/members/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/teams/[teamId]/members">> = Specific

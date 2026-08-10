@@ -188,6 +188,51 @@ export type Database = {
         };
         Relationships: [];
       };
+      trending_models: {
+        Row: {
+          creator: string | null;
+          downloads_count: number | null;
+          external_id: string;
+          id: string;
+          image_url: string | null;
+          likes_count: number | null;
+          model_url: string;
+          platform: string;
+          posted_to_ig: boolean | null;
+          scraped_at: string;
+          title: string;
+          topic: string | null;
+        };
+        Insert: {
+          creator?: string | null;
+          downloads_count?: number | null;
+          external_id: string;
+          id?: string;
+          image_url?: string | null;
+          likes_count?: number | null;
+          model_url: string;
+          platform: string;
+          posted_to_ig?: boolean | null;
+          scraped_at?: string;
+          title: string;
+          topic?: string | null;
+        };
+        Update: {
+          creator?: string | null;
+          downloads_count?: number | null;
+          external_id?: string;
+          id?: string;
+          image_url?: string | null;
+          likes_count?: number | null;
+          model_url?: string;
+          platform?: string;
+          posted_to_ig?: boolean | null;
+          scraped_at?: string;
+          title?: string;
+          topic?: string | null;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
