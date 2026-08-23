@@ -13,6 +13,7 @@ export type Database = {
           created_at: string;
           customer_name: string;
           due_date: string | null;
+          failed_prints: any[];
           filament_grams: number;
           production_cost: number;
           quoted_price: number;
@@ -28,6 +29,7 @@ export type Database = {
           created_at?: string;
           customer_name: string;
           due_date?: string | null;
+          failed_prints?: any[];
           filament_grams?: number;
           production_cost?: number;
           quoted_price?: number;
@@ -43,6 +45,7 @@ export type Database = {
           created_at?: string;
           customer_name?: string;
           due_date?: string | null;
+          failed_prints?: any[];
           filament_grams?: number;
           production_cost?: number;
           quoted_price?: number;

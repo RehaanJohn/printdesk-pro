@@ -12,6 +12,7 @@ export interface Order {
   status: OrderStatus;
   production_cost: number;
   quoted_price: number;
+  failed_prints: { date: string; filament_wasted: number; hours_wasted: number; cost: number }[];
   created_at: string;
   updated_at: string;
 }

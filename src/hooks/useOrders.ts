@@ -166,5 +166,35 @@ export function useOrders() {
     return data as unknown as Order[];
   }, []);
 
-  return { orders, loading, create, updateStatus, remove, markDelivered, getDeliveredOrders, flashIds };
+  const logFailedPrint = useCallback(async (orderId: string, filamentWasted: number, hoursWasted: number, costOfFailure: number) => {
+    const order = orders.find((o) => o.id === orderId);
+    if (!order) return;
+
+    const newFailure = {
+      date: new Date().toISOString(),
+      filament_wasted: filamentWasted,
+      hours_wasted: hoursWasted,
+      cost: costOfFailure
+    };
+
+    const newFailedPrints = [...(order.failed_prints || []), newFailure];
+    const newProductionCost = order.production_cost + costOfFailure;
+
+    setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, failed_prints: newFailedPrints, production_cost: newProductionCost } : o)));
+
+    const { error } = await supabase
+      .from("orders")
+      .update({ failed_prints: newFailedPrints, production_cost: newProductionCost })
+      .eq("id", orderId);
+      
+    if (error) {
+      toast.error(error.message);
+      // Revert optimistic update
+      setOrders([...orders]);
+    } else {
+      toast.success(`Logged ${filamentWasted}g wasted. Profit margin updated.`);
+    }
+  }, [orders]);
+
+  return { orders, loading, create, updateStatus, remove, markDelivered, getDeliveredOrders, logFailedPrint, flashIds };
 }

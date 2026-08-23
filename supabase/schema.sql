@@ -14,7 +14,8 @@ CREATE TABLE public.orders (
     print_hours NUMERIC DEFAULT 0 NOT NULL,
     status TEXT DEFAULT 'pending' NOT NULL,
     production_cost NUMERIC DEFAULT 0 NOT NULL,
-    quoted_price NUMERIC DEFAULT 0 NOT NULL
+    quoted_price NUMERIC DEFAULT 0 NOT NULL,
+    failed_prints JSONB DEFAULT '[]'::jsonb NOT NULL
 );
 
 -- Set up Row Level Security (RLS) for Orders
