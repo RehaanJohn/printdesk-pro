@@ -16,7 +16,7 @@ export function useRevenueMetrics(orders: Order[]): RevenueMetrics {
   let totalManufacturingCost = 0;
 
   orders.forEach((order) => {
-    totalIncome += order.final_price;
+    totalIncome += order.quoted_price;
 
     // Calculate manufacturing cost for this order
     const pricing = calculatePrice(

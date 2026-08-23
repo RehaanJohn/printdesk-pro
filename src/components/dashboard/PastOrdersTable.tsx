@@ -36,15 +36,8 @@ export function PastOrdersTable({ orders }: { orders: Order[] }) {
           </thead>
           <tbody>
             {orders.map((o) => {
-              const pricing = calculatePrice(
-                {
-                  filament_grams: o.filament_grams,
-                  print_hours: o.print_hours,
-                },
-                rates,
-              );
-              const profit = o.final_price - pricing.manufacturing_cost;
-              const margin = ((profit / o.final_price) * 100).toFixed(1);
+              const profit = o.quoted_price - o.production_cost;
+              const margin = o.quoted_price > 0 ? ((profit / o.quoted_price) * 100).toFixed(1) : "0.0";
 
               return (
                 <tr key={o.id} className="border-t border-border">
@@ -56,10 +49,10 @@ export function PastOrdersTable({ orders }: { orders: Order[] }) {
                     </div>
                   </td>
                   <td className="px-4 py-3 text-right font-mono font-semibold text-success">
-                    {formatINR(Number(o.final_price))}
+                    {formatINR(Number(o.quoted_price))}
                   </td>
                   <td className="px-4 py-3 text-right font-mono text-muted-foreground">
-                    {formatINR(pricing.manufacturing_cost)}
+                    {formatINR(Number(o.production_cost))}
                   </td>
                   <td className="px-4 py-3 text-right font-mono font-semibold text-primary">
                     {formatINR(profit)}

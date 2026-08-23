@@ -21,6 +21,7 @@ export interface PricingBreakdown {
   machine_cost: number;
   electricity_cost: number;
   subtotal: number;
+  production_cost: number; // Strictly filament + machine + electricity
   buffer_amount: number;
   packaging: number;
   manufacturing_cost: number;
@@ -44,6 +45,7 @@ export function calculatePrice(input: PricingInput, rates: PricingRates): Pricin
     machine_cost,
     electricity_cost,
     subtotal,
+    production_cost: subtotal,
     buffer_amount,
     packaging: rates.packaging_flat,
     manufacturing_cost,

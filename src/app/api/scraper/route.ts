@@ -72,18 +72,11 @@ export async function GET(request: Request) {
     if (allModels.length === 0) {
       return NextResponse.json({ message: "No live records retrieved." });
     }
-
-    const { error } = await supabase
-      .from("trending_models")
-      .upsert(allModels, { onConflict: "model_url" });
-      
-    if (error) {
-      throw error;
-    }
     
     return NextResponse.json({
-      message: `Successfully synced ${allModels.length} models to Supabase!`,
+      message: `Successfully scraped ${allModels.length} models!`,
       count: allModels.length,
+      models: allModels,
     });
   } catch (error: any) {
     console.error("Scraper API Error:", error);

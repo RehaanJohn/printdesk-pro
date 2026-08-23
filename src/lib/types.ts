@@ -10,7 +10,8 @@ export interface Order {
   filament_grams: number;
   print_hours: number;
   status: OrderStatus;
-  final_price: number;
+  production_cost: number;
+  quoted_price: number;
   created_at: string;
   updated_at: string;
 }

@@ -20,8 +20,6 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import {
   useSocialMediaTracker,
   ScheduledPost,
@@ -66,31 +64,10 @@ export function InstagramPage() {
   const [topic, setTopic] = useState("");
   const [activeTopic, setActiveTopic] = useState("");
   const [selectedModels, setSelectedModels] = useState<any[]>([]);
-
-  const {
-    data: trendingModels = [],
-    isLoading: isLoadingTrending,
-    refetch: refetchTrending,
-    isRefetching,
-  } = useQuery({
-    queryKey: ["trending_models", activeTopic],
-    queryFn: async () => {
-      let query = supabase
-        .from("trending_models")
-        .select("*")
-        .eq("posted_to_ig", false)
-        .order("likes_count", { ascending: false })
-        .limit(20);
-
-      if (activeTopic) {
-        query = query.eq("topic", activeTopic);
-      }
-
-      const { data, error } = await query;
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
+  const [trendingModels, setTrendingModels] = useState<any[]>([]);
+  
+  const isLoadingTrending = isScraping;
+  const isRefetching = isScraping;
 
   const handleTriggerScraper = async (forcedTopic?: string | React.MouseEvent) => {
     const currentTopic = typeof forcedTopic === "string" ? forcedTopic : topic;
@@ -106,8 +83,12 @@ export function InstagramPage() {
       if (!res.ok) throw new Error("Failed to run scraper");
       const data = await res.json();
       setActiveTopic(currentTopic);
-      await refetchTrending();
-      toast.success(data.message || "Successfully synced trending models!", { id: toastId });
+      
+      if (data.models) {
+        setTrendingModels(data.models);
+      }
+      
+      toast.success(data.message || "Successfully scraped models!", { id: toastId });
     } catch (err: any) {
       console.error(err);
       toast.error(err.message || "Failed to trigger scraper", { id: toastId });
@@ -515,10 +496,10 @@ export function InstagramPage() {
                     <CloudLightning className={`size-4 ${isScraping ? "animate-bounce" : ""}`} />
                   </button>
                   <button
-                    onClick={() => refetchTrending()}
+                    onClick={() => handleTriggerScraper(activeTopic)}
                     disabled={isRefetching}
                     className="p-2 bg-muted hover:bg-muted/80 text-muted-foreground border border-border rounded-lg disabled:opacity-50 transition-all"
-                    title="Reload from database"
+                    title="Reload from scraper"
                   >
                     <RefreshCw className={`size-4 ${isRefetching ? "animate-spin" : ""}`} />
                   </button>

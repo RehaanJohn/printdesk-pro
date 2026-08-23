@@ -62,7 +62,7 @@ export function OrderCard({
           </div>
           <div className="text-right">
             <span className="text-lg font-bold text-green-600">
-              ${order.final_price.toFixed(2)}
+              ${order.quoted_price.toFixed(2)}
             </span>
           </div>
         </div>

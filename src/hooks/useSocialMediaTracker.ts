@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 export type ScheduledPostStatus = "draft" | "scheduled" | "posted";
 
@@ -17,38 +18,95 @@ export function useSocialMediaTracker() {
   const [posts, setPosts] = useState<ScheduledPost[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Load posts from localStorage on mount
+  // Load posts from Supabase on mount
   useEffect(() => {
-    const savedPosts = localStorage.getItem("socialMediaPosts");
-    if (savedPosts) {
-      setPosts(JSON.parse(savedPosts));
-    }
-    setLoading(false);
+    const fetchPosts = async () => {
+      const { data, error } = await supabase
+        .from("social_posts")
+        .select("*")
+        .order("date", { ascending: true });
+        
+      if (!error && data) {
+        const formatted = data.map((d: any) => ({
+          id: d.id,
+          date: d.date,
+          caption: d.caption,
+          description: d.description,
+          imageUrl: d.image_url,
+          linkedModels: d.linked_models,
+          status: d.status,
+          createdAt: d.created_at
+        }));
+        setPosts(formatted);
+      } else if (error) {
+        console.error("Failed to load posts:", error);
+      }
+      setLoading(false);
+    };
+    fetchPosts();
   }, []);
 
-  // Save posts to localStorage whenever they change
-  useEffect(() => {
-    if (!loading) {
-      localStorage.setItem("socialMediaPosts", JSON.stringify(posts));
-    }
-  }, [posts, loading]);
-
-  const addPost = (post: Omit<ScheduledPost, "id" | "createdAt">) => {
+  const addPost = async (post: Omit<ScheduledPost, "id" | "createdAt">) => {
+    // Generate a temporary ID for optimistic UI
+    const tempId = `temp-${Date.now()}`;
     const newPost: ScheduledPost = {
       ...post,
-      id: Date.now().toString(),
+      id: tempId,
       createdAt: new Date().toISOString(),
     };
     setPosts((prev) => [...prev, newPost]);
+    
+    // Save to DB
+    const { data, error } = await supabase.from("social_posts").insert({
+      date: post.date,
+      caption: post.caption,
+      description: post.description,
+      image_url: post.imageUrl,
+      linked_models: post.linkedModels || [],
+      status: post.status
+    }).select().single();
+    
+    if (data && !error) {
+       // update with real ID
+       setPosts((prev) => prev.map(p => p.id === tempId ? {
+          ...p,
+          id: data.id,
+          createdAt: data.created_at
+       } : p));
+    } else {
+      console.error("Failed to save post:", error);
+      // rollback UI on failure
+      setPosts((prev) => prev.filter(p => p.id !== tempId));
+    }
     return newPost;
   };
 
-  const updatePost = (id: string, updates: Partial<ScheduledPost>) => {
+  const updatePost = async (id: string, updates: Partial<ScheduledPost>) => {
+    // Optimistic UI update
     setPosts((prev) => prev.map((post) => (post.id === id ? { ...post, ...updates } : post)));
+    
+    if (id.startsWith("temp-")) return;
+
+    // Save to DB
+    const dbUpdates: any = {};
+    if (updates.date !== undefined) dbUpdates.date = updates.date;
+    if (updates.caption !== undefined) dbUpdates.caption = updates.caption;
+    if (updates.description !== undefined) dbUpdates.description = updates.description;
+    if (updates.imageUrl !== undefined) dbUpdates.image_url = updates.imageUrl;
+    if (updates.linkedModels !== undefined) dbUpdates.linked_models = updates.linkedModels;
+    if (updates.status !== undefined) dbUpdates.status = updates.status;
+
+    await supabase.from("social_posts").update(dbUpdates).eq("id", id);
   };
 
-  const deletePost = (id: string) => {
+  const deletePost = async (id: string) => {
+    // Optimistic UI update
     setPosts((prev) => prev.filter((post) => post.id !== id));
+    
+    if (id.startsWith("temp-")) return;
+
+    // Delete from DB
+    await supabase.from("social_posts").delete().eq("id", id);
   };
 
   const getPostsByDate = (date: string) => {

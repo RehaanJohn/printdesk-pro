@@ -13,7 +13,8 @@ CREATE TABLE public.orders (
     filament_grams NUMERIC DEFAULT 0 NOT NULL,
     print_hours NUMERIC DEFAULT 0 NOT NULL,
     status TEXT DEFAULT 'pending' NOT NULL,
-    final_price NUMERIC DEFAULT 0 NOT NULL
+    production_cost NUMERIC DEFAULT 0 NOT NULL,
+    quoted_price NUMERIC DEFAULT 0 NOT NULL
 );
 
 -- Set up Row Level Security (RLS) for Orders
@@ -87,3 +88,21 @@ ALTER TABLE public.trending_models ENABLE ROW LEVEL SECURITY;
 
 -- Create policies for public access (development mode)
 CREATE POLICY "Allow public access for trending_models" ON public.trending_models FOR ALL USING (true) WITH CHECK (true);
+
+-- Create Social Posts Table
+CREATE TABLE public.social_posts (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    date DATE NOT NULL,
+    caption TEXT NOT NULL,
+    description TEXT,
+    image_url TEXT,
+    linked_models JSONB DEFAULT '[]'::jsonb,
+    status TEXT DEFAULT 'draft' NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL
+);
+
+-- Set up Row Level Security (RLS) for Social Posts
+ALTER TABLE public.social_posts ENABLE ROW LEVEL SECURITY;
+
+-- Create policy to allow public access (for development)
+CREATE POLICY "Allow public access for social_posts" ON public.social_posts FOR ALL USING (true) WITH CHECK (true);
