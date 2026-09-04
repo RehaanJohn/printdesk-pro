@@ -1,0 +1,16 @@
+{
+  "/_not-found/page": "/_not-found",
+  "/api/teams/invite/route": "/api/teams/invite",
+  "/api/teams/accept-invite/route": "/api/teams/accept-invite",
+  "/api/teams/route": "/api/teams",
+  "/api/teams/[teamId]/members/route": "/api/teams/[teamId]/members",
+  "/api/keep-alive/route": "/api/keep-alive",
+  "/api/scraper/route": "/api/scraper",
+  "/dashboard/page": "/dashboard",
+  "/orders/page": "/orders",
+  "/pricing/page": "/pricing",
+  "/page": "/",
+  "/settings/page": "/settings",
+  "/instagram/page": "/instagram",
+  "/queue/page": "/queue"
+}

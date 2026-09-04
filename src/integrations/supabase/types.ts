@@ -194,6 +194,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      social_posts: {
+        Row: {
+          caption: string;
+          created_at: string;
+          date: string;
+          description: string | null;
+          id: string;
+          image_url: string | null;
+          linked_models: Json;
+          status: string;
+        };
+        Insert: {
+          caption: string;
+          created_at?: string;
+          date: string;
+          description?: string | null;
+          id?: string;
+          image_url?: string | null;
+          linked_models?: Json;
+          status?: string;
+        };
+        Update: {
+          caption?: string;
+          created_at?: string;
+          date?: string;
+          description?: string | null;
+          id?: string;
+          image_url?: string | null;
+          linked_models?: Json;
+          status?: string;
+        };
+        Relationships: [];
+      };
       trending_models: {
         Row: {
           creator: string | null;

@@ -78,6 +78,7 @@ export function AddOrderForm() {
         status: "pending",
         production_cost: productionCost,
         quoted_price: quotedPrice,
+        failed_prints: [],
       });
       setForm({
         customer_name: "",
