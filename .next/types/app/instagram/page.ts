@@ -1,8 +1,8 @@
-// File: C:\Users\Gaming\Pictures\Coding_Projects\DreamForge\printdesk-pro\src\app\queue\page.tsx
-import * as entry from '../../../../src/app/queue/page.js'
+// File: C:\Users\karan\Downloads\CLG PROJECTS\printdesk-pro\src\app\instagram\page.tsx
+import * as entry from '../../../../src/app/instagram/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
-type TEntry = typeof import('../../../../src/app/queue/page.js')
+type TEntry = typeof import('../../../../src/app/instagram/page.js')
 
 type SegmentParams<T extends Object = any> = T extends Record<string, any>
   ? { [K in keyof T]: T[K] extends string ? string | string[] | undefined : never }
