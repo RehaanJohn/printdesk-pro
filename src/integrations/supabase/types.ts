@@ -293,6 +293,7 @@ export type Database = {
         };
         Relationships: [];
       };
+
       trending_models: {
         Row: {
           creator: string | null;
