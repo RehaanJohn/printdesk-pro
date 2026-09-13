@@ -9,6 +9,7 @@ import {
   Calculator,
   Settings as SettingsIcon,
   Printer,
+  Globe,
 } from "lucide-react";
 import { CURRENT_USER } from "@/lib/types";
 
@@ -18,6 +19,7 @@ const NAV = [
   { to: "/dashboard", label: "Revenue", icon: TrendingUp },
   { to: "/instagram", label: "Captions", icon: Instagram },
   { to: "/pricing", label: "Pricing", icon: Calculator },
+  { to: "/cms", label: "Website CMS", icon: Globe },
   { to: "/settings", label: "Settings", icon: SettingsIcon },
 ] as const;
 

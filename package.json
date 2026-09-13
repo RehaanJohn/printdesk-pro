@@ -29,7 +29,8 @@
     "react-dom": "^19.2.0",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.5.0",
-    "tailwindcss": "^4.2.1"
+    "tailwindcss": "^4.2.1",
+    "vercel": "^59.11.2"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.5",

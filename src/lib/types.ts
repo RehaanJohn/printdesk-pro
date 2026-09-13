@@ -13,6 +13,28 @@ export interface Order {
   production_cost: number;
   quoted_price: number;
   failed_prints: { date: string; filament_wasted: number; hours_wasted: number; cost: number }[];
+  is_outsourced?: boolean;
+  outsourced_vendor?: string | null;
+  customer_phone?: string | null;
+  customer_email?: string | null;
+  delivery_address?: string | null;
+  order_mode?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Product {
+  id: string;
+  title: string;
+  category: "Gaming & Anime" | "Pop Culture & Sports" | "Desk & Functional" | "Sculptures & Decor" | "Custom Gifts & Wearables";
+  image_url: string | null;
+  base_price: number;
+  dimensions: string | null;
+  description: string | null;
+  span_class: string;
+  featured: boolean;
+  sort_order: number;
+  is_available: boolean;
   created_at: string;
   updated_at: string;
 }

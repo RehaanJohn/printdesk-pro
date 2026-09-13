@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 
 export type ScheduledPostStatus = "draft" | "scheduled" | "posted";
 
@@ -56,15 +57,19 @@ export function useSocialMediaTracker() {
     };
     setPosts((prev) => [...prev, newPost]);
     
-    // Save to DB
-    const { data, error } = await supabase.from("social_posts").insert({
-      date: post.date,
-      caption: post.caption,
-      description: post.description,
-      image_url: post.imageUrl,
-      linked_models: post.linkedModels || [],
-      status: post.status
-    }).select().single();
+    // Save to DB (use generated Database types so returned `data` is typed)
+    const { data, error } = await supabase
+      .from("social_posts")
+      .insert({
+        date: post.date,
+        caption: post.caption,
+        description: post.description,
+        image_url: post.imageUrl,
+        linked_models: (post.linkedModels as Json[]) || [],
+        status: post.status,
+      })
+      .select()
+      .single();
     
     if (data && !error) {
        // update with real ID

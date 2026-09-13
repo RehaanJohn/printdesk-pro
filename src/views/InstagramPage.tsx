@@ -556,7 +556,7 @@ export function InstagramPage() {
                   const isSelected = selectedModels.some((m) => m.id === model.id);
                   return (
                     <div
-                      key={model.id}
+                      key={`${model.platform ?? "unknown"}-${model.external_id ?? model.id ?? Math.random()}`}
                       onClick={() => toggleModelSelection(model)}
                       className={`p-3.5 rounded-xl border space-y-2 cursor-pointer transition-all ${
                         isSelected

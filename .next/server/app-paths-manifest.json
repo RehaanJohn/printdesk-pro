@@ -1,5 +1,3 @@
 {
-  "/queue/page": "app/queue/page.js",
-  "/dashboard/page": "app/dashboard/page.js",
-  "/orders/page": "app/orders/page.js"
+  "/cms/page": "app/cms/page.js"
 }

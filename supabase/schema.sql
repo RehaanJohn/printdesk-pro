@@ -15,7 +15,9 @@ CREATE TABLE public.orders (
     status TEXT DEFAULT 'pending' NOT NULL,
     production_cost NUMERIC DEFAULT 0 NOT NULL,
     quoted_price NUMERIC DEFAULT 0 NOT NULL,
-    failed_prints JSONB DEFAULT '[]'::jsonb NOT NULL
+    failed_prints JSONB DEFAULT '[]'::jsonb NOT NULL,
+    is_outsourced BOOLEAN DEFAULT false NOT NULL,
+    outsourced_vendor TEXT
 );
 
 -- Set up Row Level Security (RLS) for Orders

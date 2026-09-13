@@ -1,15 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OrderCard } from "@/components/orders/OrderCard";
 import { useOrders } from "@/hooks/useOrders";
 import type { OrderStatus } from "@/lib/types";
-import { Package, Truck, Printer, Sparkles, CheckCircle2 } from "lucide-react";
+import { Package, Truck, Printer, Minimize2, Maximize2 } from "lucide-react";
 import { DragDropContext, Droppable, DropResult } from "@hello-pangea/dnd";
 
 export function QueuePage() {
   const { orders, loading, updateStatus, flashIds } = useOrders();
+  const [allCollapsed, setAllCollapsed] = useState(false);
 
   const pendingQueue = orders.filter((o) => o.status === "pending");
   const printingQueue = orders.filter((o) => o.status === "printing");
@@ -45,10 +47,31 @@ export function QueuePage() {
 
   return (
     <AppShell>
-      <PageHeader
-        title="Print & Delivery Queue"
-        subtitle="Organize print runs, track active prints, log failures, and complete deliveries."
-      />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <PageHeader
+          title="Print & Delivery Queue"
+          subtitle="Organize print runs, track active prints, log failures, and complete deliveries."
+        />
+        
+        {/* Global Collapse Toggle */}
+        <button
+          type="button"
+          onClick={() => setAllCollapsed(!allCollapsed)}
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-xs font-medium text-foreground transition-colors self-start sm:self-auto shadow-xs"
+        >
+          {allCollapsed ? (
+            <>
+              <Maximize2 className="size-3.5 text-primary" />
+              Expand All Cards
+            </>
+          ) : (
+            <>
+              <Minimize2 className="size-3.5 text-muted-foreground" />
+              Compact View
+            </>
+          )}
+        </button>
+      </div>
 
       <DragDropContext onDragEnd={onDragEnd}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -95,6 +118,7 @@ export function QueuePage() {
                       order={order}
                       index={index}
                       flash={flashIds.has(order.id)}
+                      forceCollapsed={allCollapsed}
                     />
                   ))}
                   {provided.placeholder}
@@ -148,6 +172,7 @@ export function QueuePage() {
                       order={order}
                       index={index}
                       flash={flashIds.has(order.id)}
+                      forceCollapsed={allCollapsed}
                     />
                   ))}
                   {provided.placeholder}
@@ -198,6 +223,7 @@ export function QueuePage() {
                       order={order}
                       index={index}
                       flash={flashIds.has(order.id)}
+                      forceCollapsed={allCollapsed}
                     />
                   ))}
                   {provided.placeholder}

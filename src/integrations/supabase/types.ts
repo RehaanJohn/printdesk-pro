@@ -8,6 +8,87 @@ export type Database = {
   };
   public: {
     Tables: {
+      social_posts: {
+        Row: {
+          id: string;
+          date: string;
+          caption: string;
+          description: string | null;
+          image_url: string | null;
+          linked_models: Json[] | null;
+          status: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          date: string;
+          caption: string;
+          description?: string | null;
+          image_url?: string | null;
+          linked_models?: Json[] | null;
+          status?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          date?: string;
+          caption?: string;
+          description?: string | null;
+          image_url?: string | null;
+          linked_models?: Json[] | null;
+          status?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      dreamforge_products: {
+        Row: {
+          base_price: number;
+          category: string;
+          created_at: string;
+          description: string | null;
+          dimensions: string | null;
+          featured: boolean;
+          id: string;
+          image_url: string | null;
+          is_available: boolean;
+          sort_order: number;
+          span_class: string;
+          title: string;
+          updated_at: string;
+        };
+        Insert: {
+          base_price?: number;
+          category: string;
+          created_at?: string;
+          description?: string | null;
+          dimensions?: string | null;
+          featured?: boolean;
+          id?: string;
+          image_url?: string | null;
+          is_available?: boolean;
+          sort_order?: number;
+          span_class?: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          base_price?: number;
+          category?: string;
+          created_at?: string;
+          description?: string | null;
+          dimensions?: string | null;
+          featured?: boolean;
+          id?: string;
+          image_url?: string | null;
+          is_available?: boolean;
+          sort_order?: number;
+          span_class?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       orders: {
         Row: {
           created_at: string;
@@ -18,6 +99,12 @@ export type Database = {
           production_cost: number;
           quoted_price: number;
           id: string;
+          is_outsourced?: boolean;
+          outsourced_vendor?: string | null;
+          customer_phone?: string | null;
+          customer_email?: string | null;
+          delivery_address?: string | null;
+          order_mode?: string | null;
           item_description: string;
           notes: string | null;
           print_hours: number;
@@ -34,6 +121,12 @@ export type Database = {
           production_cost?: number;
           quoted_price?: number;
           id?: string;
+          is_outsourced?: boolean;
+          outsourced_vendor?: string | null;
+          customer_phone?: string | null;
+          customer_email?: string | null;
+          delivery_address?: string | null;
+          order_mode?: string | null;
           item_description: string;
           notes?: string | null;
           print_hours?: number;
@@ -50,6 +143,12 @@ export type Database = {
           production_cost?: number;
           quoted_price?: number;
           id?: string;
+          is_outsourced?: boolean;
+          outsourced_vendor?: string | null;
+          customer_phone?: string | null;
+          customer_email?: string | null;
+          delivery_address?: string | null;
+          order_mode?: string | null;
           item_description?: string;
           notes?: string | null;
           print_hours?: number;

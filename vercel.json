@@ -4,5 +4,16 @@
       "path": "/api/keep-alive",
       "schedule": "0 9 */5 * *"
     }
+  ],
+  "build": {
+    "env": {
+      "NODE_OPTIONS": "--max-old-space-size=4096"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/scraper",
+      "destination": "/api/scraper.py"
+    }
   ]
 }
