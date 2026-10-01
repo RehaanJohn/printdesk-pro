@@ -1,3 +1,7 @@
 {
-  "/cms/page": "app/cms/page.js"
+  "/page": "app/page.js",
+  "/login/page": "app/login/page.js",
+  "/dashboard/page": "app/dashboard/page.js",
+  "/instagram/page": "app/instagram/page.js",
+  "/pricing/page": "app/pricing/page.js"
 }

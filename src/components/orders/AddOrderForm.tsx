@@ -3,13 +3,16 @@ import { ChevronDown, Plus, TrendingUp, TrendingDown, Target, Building2 } from "
 import { useOrders } from "@/hooks/useOrders";
 import { usePricingRates } from "@/hooks/usePricingRates";
 import { calculatePrice, formatINR } from "@/lib/pricing";
-import { CURRENT_USER } from "@/lib/types";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 const TYPES = ["General", "Keychains", "Figurines", "Custom"];
 
 export function AddOrderForm() {
   const { create } = useOrders();
   const { rates } = usePricingRates();
+  const { session } = useAuth();
+  const userName = session?.user?.email?.split('@')[0].toUpperCase() || "OPERATOR";
+
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -122,7 +125,7 @@ export function AddOrderForm() {
           <div className="text-left">
             <div className="text-[15px] font-semibold text-foreground">Create New Order</div>
             <div className="text-xs text-muted-foreground">
-              Logged by <span className="font-mono">{CURRENT_USER.name}</span>
+              Logged by <span className="font-mono">{userName}</span>
             </div>
           </div>
         </div>

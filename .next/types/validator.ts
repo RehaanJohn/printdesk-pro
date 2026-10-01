@@ -74,6 +74,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../src/app/login/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/login">> = Specific
+  const handler = {} as typeof import("../../src/app/login/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../src/app/orders/page.tsx
 {
   type __IsExpected<Specific extends AppPageConfig<"/orders">> = Specific
@@ -132,42 +141,6 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/scraper">> = Specific
   const handler = {} as typeof import("../../src/app/api/scraper/route.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../src/app/api/teams/[teamId]/members/route.ts
-{
-  type __IsExpected<Specific extends RouteHandlerConfig<"/api/teams/[teamId]/members">> = Specific
-  const handler = {} as typeof import("../../src/app/api/teams/[teamId]/members/route.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../src/app/api/teams/accept-invite/route.ts
-{
-  type __IsExpected<Specific extends RouteHandlerConfig<"/api/teams/accept-invite">> = Specific
-  const handler = {} as typeof import("../../src/app/api/teams/accept-invite/route.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../src/app/api/teams/invite/route.ts
-{
-  type __IsExpected<Specific extends RouteHandlerConfig<"/api/teams/invite">> = Specific
-  const handler = {} as typeof import("../../src/app/api/teams/invite/route.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../src/app/api/teams/route.ts
-{
-  type __IsExpected<Specific extends RouteHandlerConfig<"/api/teams">> = Specific
-  const handler = {} as typeof import("../../src/app/api/teams/route.js")
   type __Check = __IsExpected<typeof handler>
   // @ts-ignore
   type __Unused = __Check
