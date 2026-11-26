@@ -36,6 +36,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Draggable } from "@hello-pangea/dnd";
+import Link from "next/link";
+import { Cpu } from "lucide-react";
 
 interface OrderCardProps {
   order: Order;
@@ -263,6 +265,14 @@ export function OrderCard({
 
                   {/* Action Buttons */}
                   <div className="flex items-center gap-2 pt-2 border-t border-border/40">
+                    {order.status === "pending" && (
+                      <Button asChild size="sm" variant="outline" className="text-xs h-7" title="Add the model files: Batsy slices, prices and queues it">
+                        <Link href={`/slicer/link?id=${order.id}`}>
+                          <Cpu className="h-3 w-3 mr-1" />
+                          Slice with Batsy
+                        </Link>
+                      </Button>
+                    )}
                     {order.status === "pending" && (
                       <Button 
                         size="sm" 

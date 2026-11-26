@@ -12,12 +12,18 @@ import {
   Globe,
   Hexagon,
   LogOut,
+  Cpu,
+  Printer,
+  Brain,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 
 const NAV = [
   { to: "/orders", label: "New Order", icon: PlusSquare },
   { to: "/queue", label: "Queue", icon: Layers },
+  { to: "/slicer", label: "Virtual Slicer", icon: Cpu },
+  { to: "/printer", label: "Printer", icon: Printer },
+  { to: "/brain", label: "Ask Batsy", icon: Brain },
   { to: "/dashboard", label: "Revenue", icon: BarChart3 },
   { to: "/instagram", label: "Captions", icon: Instagram },
   { to: "/pricing", label: "Pricing", icon: Banknote },
@@ -98,7 +104,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Mobile bottom nav */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 bg-black/50 backdrop-blur-xl text-sidebar-foreground border-t border-white/10 grid grid-cols-5 z-20">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 bg-black/50 backdrop-blur-xl text-sidebar-foreground border-t border-white/10 flex overflow-x-auto z-20 [&>a]:min-w-[72px] [&>a]:flex-1">
         {NAV.map((item) => {
           const active = (item.to as string) === "/" ? path === "/" : path.startsWith(item.to);
           const Icon = item.icon;

@@ -4,11 +4,13 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
+    "dev": "node server.mjs",
     "build": "next build",
-    "start": "next start",
+    "start": "NODE_ENV=production node server.mjs",
     "lint": "next lint",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "dev:next": "next dev",
+    "start:next": "next start"
   },
   "dependencies": {
     "@hello-pangea/dnd": "^18.0.1",

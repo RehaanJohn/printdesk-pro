@@ -1,0 +1,154 @@
+// Talking to Batsy's shop API through this server's /api/batsy proxy (server.mjs, on the workstation).
+// Batsy owns the printing side: model files, the virtual slicer, the print queue, every run's real cost and
+// failures, and the business brain. It writes status, costs and failures back to the site's Supabase orders.
+"use client";
+
+export type Role = "admin" | "staff";
+export interface Me { login: string; name: string; role: Role; device?: string }
+
+export interface Options {
+  material?: string; color?: string; process?: string; layer_height?: number; infill?: number; walls?: number;
+  supports?: "auto" | "on" | "off"; brim?: "auto" | "on" | "off"; scale_pct?: number; orient?: "as_sent" | "auto";
+  per_plate?: number; design_hours?: number; notes?: string;
+}
+export interface Estimate {
+  size_mm?: [number, number, number]; volume_cm3?: number | null; grams_each?: number; hours_each?: number;
+  fits?: boolean; fits_turned?: boolean; watertight?: boolean; warnings?: string[]; how?: string; error?: string;
+}
+export interface SliceInfo {
+  time?: string; grams_each?: number; hours_each?: number; metres?: number; process?: string; decided?: string[];
+  key?: string; layer_height?: number;
+}
+export interface CostLine {
+  per_gram: number; material: number; machine: number; power: number; buffers: number; design: number;
+  each: number; manufacturing: number; grams: number; hours: number; qty: number;
+}
+export interface Part {
+  id: number; order_id: number; name: string; file_name: string; qty: number; options: Options;
+  estimate?: Estimate; slice?: SliceInfo; slice_key?: string; status: string; error?: string | null;
+  numbers: { grams: number; hours: number; how: string }; has_preview: boolean; cost?: CostLine;
+}
+export interface Job {
+  id: number; part_id: number; order_id: number; position: number; status: string; copies: number;
+  per_plate: number; done_copies: number; note?: string | null; part: string; options: Options;
+  order_code: string; order_title: string; due?: string | null; customer: string; plate: number;
+  plate_hours: number; plate_grams: number; left_hours: number; sliced: boolean; has_preview: boolean;
+  starts_in_h?: number; part_status?: string;
+}
+export interface Quote {
+  lines: CostLine[]; packaging: number; manufacturing: number; margin_pct: number; rush: boolean;
+  discount: number; price: number; profit: number;
+}
+export interface Customer { id: number; name: string; phone?: string; email?: string; notes?: string }
+export interface ShopOrder {
+  id: number; code: string; title: string; kind: string; status: string; due?: string | null; notes?: string | null;
+  price: number; price_override?: number | null; discount?: number; paid?: number; charge: number;
+  created_by?: string; created: number; updated: number; external_id?: string | null;
+  customer?: Customer | null; parts: Part[]; jobs: Job[]; quote?: Quote | null; spent?: number; lost?: number;
+}
+export interface Printer {
+  connected: boolean; hotend: number | null; hotend_target: number; bed: number | null; bed_target: number;
+  printing: boolean; paused: boolean; progress: number | null; job: string | null; started: number | null;
+  remaining_s: number | null; done: boolean; streaming: boolean; uploading: number | null; error?: string | null;
+}
+export interface Run {
+  id: number; job_id: number; order_id: number; plate_copies: number; started: number; ended?: number | null;
+  outcome: string; progress?: number | null; grams?: number | null; hours?: number | null; cost?: number | null;
+  loss?: number | null; reason?: string | null; stopped_by?: string | null; code?: string; part?: string;
+}
+export interface Pnl {
+  revenue: number; print_cost: number; failure_loss: number; expenses: number; profit: number; runs: number;
+  failed_runs: number; failure_rate: number; grams_used: number; grams_wasted: number; print_hours: number;
+  utilisation: number; owed: number; orders_delivered: number;
+}
+export interface Spool {
+  id: number; material: string; color?: string; brand?: string; price: number; weight_g: number; used_g: number;
+  left_g: number; active: number;
+}
+export interface ShopEvent { id: number; t: number; who: string; kind: string; ref?: string; text: string }
+export interface Overview {
+  me: Me; queue: Job[]; printer: Printer | null; today: string; events: ShopEvent[]; running: Run | null;
+  counts: Record<string, number>; month?: Pnl; spools?: Spool[];
+}
+export interface BrainAction { type: "reorder" | "price" | "rate" | "note"; [k: string]: unknown }
+
+export class BatsyError extends Error {
+  status: number;
+  login?: string;
+  constructor(msg: string, status: number, login?: string) {
+    super(msg);
+    this.status = status;
+    this.login = login;
+  }
+}
+
+export async function api<T = unknown>(path: string, body?: unknown, timeoutMs = 20000): Promise<T> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const r = await fetch(`/api/batsy/${path.replace(/^\//, "")}`, {
+      method: body === undefined ? "GET" : "POST",
+      headers: body === undefined ? {} : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: ctl.signal,
+      cache: "no-store",
+    });
+    const j = await r.json().catch(() => ({ error: r.status === 404 ? "Batsy isn't connected to this site (it only works on the workstation)." : `HTTP ${r.status}` }));
+    if (!r.ok || (j && typeof j === "object" && "error" in j && j.error)) {
+      throw new BatsyError(j.error || j.say || `HTTP ${r.status}`, r.status, j.login);
+    }
+    return j as T;
+  } catch (e) {
+    if ((e as Error).name === "AbortError") throw new BatsyError("Batsy took too long to answer.", 504);
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** A model file to a Batsy order, with an upload progress bar (fetch can't report upload progress). */
+export function uploadModel(orderId: number, file: File, qty: number, options: Options,
+                            onProgress?: (pct: number) => void): Promise<{ part: Part }> {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    const q = new URLSearchParams({ order: String(orderId), name: file.name, qty: String(qty),
+                                    options: JSON.stringify(options) });
+    x.open("POST", `/api/batsy/upload?${q}`);
+    x.setRequestHeader("Content-Type", "application/octet-stream");
+    x.upload.onprogress = (e) => e.lengthComputable && onProgress?.(Math.round((100 * e.loaded) / e.total));
+    x.onload = () => {
+      let j: { error?: string; part?: Part } = {};
+      try { j = JSON.parse(x.responseText); } catch { /* not JSON */ }
+      if (x.status >= 200 && x.status < 300 && j.part) resolve(j as { part: Part });
+      else reject(new BatsyError(j.error || `Upload failed (${x.status})`, x.status));
+    };
+    x.onerror = () => reject(new BatsyError("Upload failed: lost the connection.", 0));
+    x.send(file);
+  });
+}
+
+export const inr = (n: number | null | undefined) => "₹" + Math.round(n || 0).toLocaleString("en-IN");
+export const hrs = (h: number | null | undefined) => {
+  const m = Math.round((h || 0) * 60);
+  return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
+};
+export const grams = (g: number | null | undefined) => `${Math.round(g || 0)} g`;
+export const ago = (t: number) => {
+  const s = Date.now() / 1000 - t;
+  return s < 60 ? "just now" : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago`
+    : new Date(t * 1000).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+};
+
+export const STATUS_LABEL: Record<string, string> = {
+  quote: "Quote", confirmed: "Confirmed", printing: "Printing", ready: "Ready", delivered: "Delivered",
+  cancelled: "Cancelled", waiting: "Waiting", slicing: "Slicing", failed: "Needs reprint", done: "Done",
+  new: "New", estimating: "Reading", estimated: "Estimated", sliced: "Sliced", manual: "Manual",
+};
+export const STATUS_TONE: Record<string, string> = {
+  quote: "bg-muted text-muted-foreground", confirmed: "bg-sky-500/15 text-sky-300", printing: "bg-blue-500/15 text-blue-300",
+  ready: "bg-purple-500/15 text-purple-300", delivered: "bg-emerald-500/15 text-emerald-300", cancelled: "bg-rose-500/15 text-rose-300",
+  waiting: "bg-amber-500/15 text-amber-300", slicing: "bg-violet-500/15 text-violet-300", failed: "bg-rose-500/15 text-rose-300",
+  done: "bg-emerald-500/15 text-emerald-300", sliced: "bg-emerald-500/15 text-emerald-300",
+  estimated: "bg-muted text-muted-foreground", estimating: "bg-violet-500/15 text-violet-300", new: "bg-muted text-muted-foreground",
+  manual: "bg-muted text-muted-foreground",
+};
