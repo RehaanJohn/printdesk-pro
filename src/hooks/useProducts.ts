@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, subscribeTable, publicFileUrl } from "@/integrations/supabase/client";
 import type { Product } from "@/lib/types";
 import { toast } from "sonner";
 
@@ -8,7 +8,6 @@ export function useProducts() {
   const [loading, setLoading] = useState(true);
   const [flashIds, setFlashIds] = useState<Set<string>>(new Set());
   const isFirst = useRef(true);
-  const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -47,51 +46,28 @@ export function useProducts() {
   };
 
   useEffect(() => {
-    if (channelRef.current) {
-      supabase.removeChannel(channelRef.current);
-      channelRef.current = null;
-    }
-
-    const channelName = `products-realtime-${Math.random().toString(36).substring(7)}`;
-    const channel = supabase.channel(channelName);
-
-    channel
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "dreamforge_products" },
-        (payload) => {
-          if (payload.eventType === "INSERT") {
-            const row = payload.new as unknown as Product;
-            setProducts((prev) =>
-              prev.some((p) => p.id === row.id) ? prev : [...prev, row]
-            );
-            if (!isFirst.current) {
-              flash(row.id);
-            }
-          } else if (payload.eventType === "UPDATE") {
-            const row = payload.new as unknown as Product;
-            setProducts((prev) => prev.map((p) => (p.id === row.id ? row : p)));
-            flash(row.id);
-          } else if (payload.eventType === "DELETE") {
-            const oldRow = payload.old as { id: string };
-            setProducts((prev) => prev.filter((p) => p.id !== oldRow.id));
-          }
+    const stop = subscribeTable("dreamforge_products", (payload) => {
+      if (payload.eventType === "INSERT") {
+        const row = payload.new as unknown as Product;
+        setProducts((prev) =>
+          prev.some((p) => p.id === row.id) ? prev : [...prev, row]
+        );
+        if (!isFirst.current) {
+          flash(row.id);
         }
-      )
-      .subscribe((status, err) => {
-        if (err) {
-          console.error("Realtime subscription error:", err);
-        }
-      });
-
-    channelRef.current = channel;
+      } else if (payload.eventType === "UPDATE") {
+        const row = payload.new as unknown as Product;
+        setProducts((prev) => prev.map((p) => (p.id === row.id ? row : p)));
+        flash(row.id);
+      } else if (payload.eventType === "DELETE") {
+        const oldRow = payload.old as { id: string };
+        setProducts((prev) => prev.filter((p) => p.id !== oldRow.id));
+      }
+    });
     load();
     isFirst.current = false;
 
-    return () => {
-      supabase.removeChannel(channel);
-      channelRef.current = null;
-    };
+    return stop;
   }, [load]);
 
   const createProduct = useCallback(
@@ -155,11 +131,7 @@ export function useProducts() {
       throw uploadError;
     }
 
-    const { data } = supabase.storage
-      .from("Website_Showcase_pics")
-      .getPublicUrl(filePath);
-
-    return data.publicUrl;
+    return publicFileUrl("Website_Showcase_pics", filePath);
   }, []);
 
   return { products, loading, createProduct, updateProduct, removeProduct, uploadImage, flashIds };

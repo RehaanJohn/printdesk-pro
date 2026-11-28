@@ -7,12 +7,19 @@
 //
 //   npm run dev                       development (hot reload)        npm run dev:next   plain `next dev`, no Batsy
 //   npm run build && npm start        production
-// Env: PORT (3000), HOST (0.0.0.0), BATSY_URL (http://127.0.0.1:8765), BATSY_SHOP_KEY (else read from the file)
+// /api/db/* is the site's database (db-gateway.mjs): Supabase through this server, with a local cache that keeps
+// the data readable, and writable, when Supabase or the internet is down.
+//
+// Env: SUPABASE_SERVICE_ROLE_KEY (.env.local, required: .env is committed), PORT (3000), HOST (0.0.0.0), BATSY_URL (http://127.0.0.1:8765), BATSY_SHOP_KEY (else read from the file)
 import http from "node:http";
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import next from "next";
+import nextEnv from "@next/env";
+
+nextEnv.loadEnvConfig(process.cwd(), process.env.NODE_ENV !== "production"); // .env, before the gateway reads it
+const gateway = await import("./db-gateway.mjs");
 
 const dev = process.env.NODE_ENV !== "production";
 const port = Number(process.env.PORT || 3000);
@@ -33,6 +40,43 @@ function clientIp(req) {
   let ip = req.socket.remoteAddress || "";
   if (ip.startsWith("::ffff:")) ip = ip.slice(7); // IPv4 over an IPv6 socket
   return ip;
+}
+
+/** Who Batsy says this address is: { status, me }. Throws when Batsy can't be reached. */
+function askBatsy(ip) {
+  return new Promise((resolve, reject) => {
+    const r = http.request(
+      { hostname: batsy.hostname, port: batsy.port || 80, path: "/api/shop/me", headers: { "x-shop-proxy": shopKey(), "x-shop-client-ip": ip } },
+      (up) => {
+        let b = "";
+        up.on("data", (c) => (b += c));
+        up.on("end", () => {
+          let j = {};
+          try { j = JSON.parse(b); } catch { /* not JSON */ }
+          if (up.statusCode >= 500) return reject(new Error(`Batsy ${up.statusCode}`));
+          resolve({ status: up.statusCode, me: j, body: b });
+        });
+      },
+    );
+    r.setTimeout(5000, () => r.destroy(new Error("Batsy took too long")));
+    r.on("error", reject);
+    r.end();
+  });
+}
+
+/** /api/batsy/me, remembered: if Batsy is down the site still knows you (and keeps showing cached data). */
+async function me(req, res) {
+  const ip = clientIp(req);
+  try {
+    const r = await askBatsy(ip);
+    gateway.rememberMe(ip, r.status === 200 ? r.me : null);
+    res.writeHead(r.status, { "content-type": "application/json", "cache-control": "no-store" });
+    return res.end(r.body);
+  } catch (e) {
+    const known = gateway.knownMe(ip);
+    res.writeHead(known ? 200 : 502, { "content-type": "application/json", "cache-control": "no-store" });
+    res.end(JSON.stringify(known ? { ...known, offline: true } : { error: `Batsy isn't answering (${e.message}). Is it running on the workstation?` }));
+  }
 }
 
 function proxy(req, res) {
@@ -69,9 +113,12 @@ http
   .createServer((req, res) => {
     delete req.headers["x-shop-client-ip"];
     delete req.headers["x-shop-proxy"];
+    if (req.url.startsWith("/api/db/")) return gateway.handle(req, res, clientIp(req), askBatsy);
+    if (req.method === "GET" && req.url.split("?")[0] === "/api/batsy/me") return me(req, res);
     if (req.url.startsWith("/api/batsy/")) return proxy(req, res);
     handle(req, res);
   })
   .listen(port, host, () => {
+    gateway.start();
     console.log(`DreamForge on http://${host}:${port}  ->  Batsy ${batsy.origin}${shopKey() ? "" : "  (no proxy key yet: start Batsy once)"}`);
   });

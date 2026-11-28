@@ -23,3 +23,13 @@ cp deploy/dreamforge.service ~/.config/systemd/user/ && systemctl --user daemon-
 systemctl --user enable --now dreamforge
 ```
 `npm run dev` runs it with hot reload (and Batsy); `npm run dev:next` is plain `next dev` without Batsy.
+
+## The database goes through the workstation
+No logins: Batsy knows you by Tailscale address, and the browser never talks to Supabase. `/api/db/*` on the
+workstation (`db-gateway.mjs`) checks who you are, then talks to Supabase with `SUPABASE_SERVICE_ROLE_KEY`
+(put it in `.env.local`, which git ignores; `.env` is committed). It caches everything in `~/.local/share/dreamforge/db.sqlite`:
+- a full copy of every table, kept live by Supabase Realtime, that answers reads when Supabase is down;
+- writes made while Supabase is down are applied locally at once and replayed in order when it's back;
+- product pictures, and who each address is (so a Batsy restart doesn't lock anyone out).
+The browser also keeps the last pages and data it saw (`public/df-sw.js`), so it still shows them read-only
+if the workstation itself is unreachable. Health: `curl http://workstation:3000/api/db/_status`.
