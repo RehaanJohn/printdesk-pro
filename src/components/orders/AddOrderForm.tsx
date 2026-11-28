@@ -10,8 +10,8 @@ const TYPES = ["General", "Keychains", "Figurines", "Custom"];
 export function AddOrderForm() {
   const { create } = useOrders();
   const { rates } = usePricingRates();
-  const { session } = useAuth();
-  const userName = session?.user?.email?.split('@')[0].toUpperCase() || "OPERATOR";
+  const { me } = useAuth();
+  const userName = (me?.name || me?.login?.split('@')[0] || "OPERATOR").toUpperCase();
 
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);

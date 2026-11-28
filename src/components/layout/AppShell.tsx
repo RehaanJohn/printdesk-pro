@@ -11,7 +11,6 @@ import {
   Layers,
   Globe,
   Hexagon,
-  LogOut,
   Cpu,
   Printer,
   Brain,
@@ -33,9 +32,9 @@ const NAV = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const { session, signOut } = useAuth();
-  const userEmail = session?.user?.email || "operator@dreamforge.in";
-  const userName = userEmail.split('@')[0].charAt(0).toUpperCase() + userEmail.split('@')[0].slice(1);
+  const { me } = useAuth();
+  const userName = me?.name || "Operator";
+  const userLogin = me?.login || "";
 
   return (
     <div className="min-h-screen flex">
@@ -73,19 +72,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="p-4 border-t border-white/5 flex items-center justify-between">
-          <div>
-            <div className="text-[11px] uppercase tracking-wider text-sidebar-muted">Operator</div>
-            <div className="mt-1 text-sm text-white">{userName}</div>
-            <div className="text-xs text-sidebar-muted">{userEmail}</div>
-          </div>
-          <button 
-            onClick={() => signOut()}
-            className="p-2 text-sidebar-muted hover:text-white hover:bg-white/10 rounded-md transition-colors"
-            title="Sign Out"
-          >
-            <LogOut className="size-4" />
-          </button>
+        <div className="p-4 border-t border-white/5">
+          <div className="text-[11px] uppercase tracking-wider text-sidebar-muted">{me?.role === "admin" ? "Admin" : "Operator"}</div>
+          <div className="mt-1 text-sm text-white">{userName}</div>
+          <div className="text-xs text-sidebar-muted truncate">{userLogin}</div>
         </div>
       </aside>
 

@@ -63,12 +63,12 @@ export function Bar({ pct, tone = "bg-primary" }: { pct: number | null | undefin
 }
 
 /** Batsy's pages need Batsy: on the workstation's copy of the site, over Tailscale. Otherwise say why. */
-export function BatsyGate({ children }: { children: React.ReactNode }) {
+export function BatsyGate({ children, fullScreen = false }: { children: React.ReactNode; fullScreen?: boolean }) {
   const { me, error, loading } = useBatsyMe();
-  if (loading) return <Loading />;
+  if (loading) return fullScreen ? <div className="min-h-screen grid place-items-center"><Loading /></div> : <Loading />;
   if (me) return <>{children}</>;
   const offline = !error || [404, 502, 504].includes(error.status);
-  return (
+  const panel = (
     <Panel className="max-w-xl mx-auto text-center py-10">
       <div className="size-11 mx-auto rounded-lg bg-amber-500/10 text-amber-400 grid place-items-center mb-3">
         {offline ? <Cpu className="size-5" /> : <ShieldAlert className="size-5" />}
@@ -83,6 +83,7 @@ export function BatsyGate({ children }: { children: React.ReactNode }) {
       <button className="pd-btn pd-btn-ghost mt-5" onClick={() => location.reload()}>Try again</button>
     </Panel>
   );
+  return fullScreen ? <div className="min-h-screen grid place-items-center px-4">{panel}</div> : panel;
 }
 
 /** The printer, live: what it's doing, temperatures, and (admin) pause / resume / stop with a reason. */
