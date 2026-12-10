@@ -10,6 +10,9 @@
 // /api/db/* is the site's database (db-gateway.mjs): Supabase through this server, with a local cache that keeps
 // the data readable, and writable, when Supabase or the internet is down.
 //
+// Reachable from the Vercel copy of the site through `tailscale serve --bg --https=443 3000` (see BATSY.md): ALLOWED_ORIGINS
+// (default https://printdesk-pro.vercel.app) are the websites whose browsers may call /api/db and /api/batsy.
+//
 // Env: SUPABASE_SERVICE_ROLE_KEY (.env.local, required: .env is committed), PORT (3000), HOST (0.0.0.0), BATSY_URL (http://127.0.0.1:8765), BATSY_SHOP_KEY (else read from the file)
 import http from "node:http";
 import { readFileSync } from "node:fs";
@@ -17,6 +20,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import next from "next";
 import nextEnv from "@next/env";
+import { clientKey, identityHeaders, corsHeaders } from "./edge.mjs";
 
 nextEnv.loadEnvConfig(process.cwd(), process.env.NODE_ENV !== "production"); // .env, before the gateway reads it
 const gateway = await import("./db-gateway.mjs");
@@ -36,17 +40,14 @@ function shopKey() {
   }
 }
 
-function clientIp(req) {
-  let ip = req.socket.remoteAddress || "";
-  if (ip.startsWith("::ffff:")) ip = ip.slice(7); // IPv4 over an IPv6 socket
-  return ip;
-}
+// Who is asking: their Tailscale IP, or (through `tailscale serve`) their Tailscale login. See edge.mjs.
+const clientIp = clientKey;
 
 /** Who Batsy says this address is: { status, me }. Throws when Batsy can't be reached. */
 function askBatsy(ip) {
   return new Promise((resolve, reject) => {
     const r = http.request(
-      { hostname: batsy.hostname, port: batsy.port || 80, path: "/api/shop/me", headers: { "x-shop-proxy": shopKey(), "x-shop-client-ip": ip } },
+      { hostname: batsy.hostname, port: batsy.port || 80, path: "/api/shop/me", headers: { "x-shop-proxy": shopKey(), ...identityHeaders(ip) } },
       (up) => {
         let b = "";
         up.on("data", (c) => (b += c));
@@ -86,7 +87,7 @@ function proxy(req, res) {
     if (req.headers[h]) headers[h] = req.headers[h];
   }
   headers["x-shop-proxy"] = shopKey();
-  headers["x-shop-client-ip"] = clientIp(req);
+  Object.assign(headers, identityHeaders(clientIp(req)));
   const up = http.request(
     { hostname: batsy.hostname, port: batsy.port || 80, path, method: req.method, headers },
     (r) => {
@@ -112,7 +113,17 @@ await app.prepare();
 http
   .createServer((req, res) => {
     delete req.headers["x-shop-client-ip"];
+    delete req.headers["x-shop-client-login"];
     delete req.headers["x-shop-proxy"];
+    if (req.url.startsWith("/api/db/") || req.url.startsWith("/api/batsy/")) {
+      // The Vercel copy of the site calls this server from the visitor's browser (over Tailscale HTTPS): exact origins only.
+      const cors = corsHeaders(req);
+      if (cors) for (const [k, v] of Object.entries(cors)) res.setHeader(k, v);
+      if (req.method === "OPTIONS") {
+        res.writeHead(cors ? 204 : 403);
+        return res.end();
+      }
+    }
     if (req.url.startsWith("/api/db/")) return gateway.handle(req, res, clientIp(req), askBatsy);
     if (req.method === "GET" && req.url.split("?")[0] === "/api/batsy/me") return me(req, res);
     if (req.url.startsWith("/api/batsy/")) return proxy(req, res);

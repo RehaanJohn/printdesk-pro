@@ -1,5 +1,6 @@
 "use client";
 
+import { configuredBase, isRemoteCopy, setWorkstationBase } from "@/lib/workstation";
 import { Cpu, Flame, Pause, Play, ShieldAlert, Square, Thermometer, Wifi, WifiOff } from "lucide-react";
 import { useState } from "react";
 import { STATUS_LABEL, STATUS_TONE, hrs, type Printer, type Run } from "@/lib/batsy";
@@ -63,22 +64,45 @@ export function Bar({ pct, tone = "bg-primary" }: { pct: number | null | undefin
 }
 
 /** Batsy's pages need Batsy: on the workstation's copy of the site, over Tailscale. Otherwise say why. */
+/** Online copy only: where the workstation is (its Tailscale HTTPS address), kept in this browser. */
+function WorkstationAddress() {
+  const [v, setV] = useState(configuredBase());
+  const [err, setErr] = useState("");
+  return (
+    <form
+      className="mt-4 flex flex-col sm:flex-row gap-2 text-left"
+      onSubmit={(e) => {
+        e.preventDefault();
+        try { setWorkstationBase(v); location.reload(); } catch (x) { setErr(x instanceof Error ? x.message : "Not an address"); }
+      }}
+    >
+      <input value={v} onChange={(e) => setV(e.target.value)} placeholder="https://workstation.your-tailnet.ts.net" className="flex-1 px-3 py-2 rounded-md border border-border bg-background text-sm font-mono" />
+      <button className="pd-btn pd-btn-primary" type="submit">Save &amp; retry</button>
+      {err && <p className="text-xs text-rose-400 sm:basis-full">{err}</p>}
+    </form>
+  );
+}
+
 export function BatsyGate({ children, fullScreen = false }: { children: React.ReactNode; fullScreen?: boolean }) {
   const { me, error, loading } = useBatsyMe();
   if (loading) return fullScreen ? <div className="min-h-screen grid place-items-center"><Loading /></div> : <Loading />;
   if (me) return <>{children}</>;
-  const offline = !error || [404, 502, 504].includes(error.status);
+  const offline = !error || [0, 404, 502, 504].includes(error.status);
+  const remote = isRemoteCopy();
   const panel = (
     <Panel className="max-w-xl mx-auto text-center py-10">
       <div className="size-11 mx-auto rounded-lg bg-amber-500/10 text-amber-400 grid place-items-center mb-3">
         {offline ? <Cpu className="size-5" /> : <ShieldAlert className="size-5" />}
       </div>
-      <h2 className="text-lg font-semibold">{offline ? "Batsy isn't reachable from here" : "Batsy doesn't know you yet"}</h2>
+      <h2 className="text-lg font-semibold">{offline ? "Can't reach the workstation from here" : "Batsy doesn't know you yet"}</h2>
       <p className="text-sm text-muted-foreground mt-2">
-        {offline
-          ? "The slicer, printer and Batsy's brain live on the workstation. Open this site from the workstation's address over Tailscale (http://workstation:3000)."
-          : error?.message}
+        {!offline
+          ? error?.message
+          : remote
+            ? "Orders, the slicer and the printer live on the workstation. This copy reaches it over Tailscale, and Batsy works out who you are from your Tailscale connection. Check this device is connected to Tailscale (signed in to the right account), that the workstation is on, and that its address below is right."
+            : "The slicer, printer and Batsy's brain live on the workstation. Open this site from the workstation's address over Tailscale (http://workstation:3000)."}
       </p>
+      {offline && remote && <WorkstationAddress />}
       {error?.login && <p className="text-xs text-muted-foreground mt-3">Your Tailscale login: <span className="font-mono text-foreground">{error.login}</span> — ask the admin to add it in Batsy.</p>}
       <button className="pd-btn pd-btn-ghost mt-5" onClick={() => location.reload()}>Try again</button>
     </Panel>

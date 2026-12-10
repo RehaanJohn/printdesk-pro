@@ -3,9 +3,10 @@
 // all so the data is still there when Supabase or the internet is down.
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
+import { workstationBase, wsUrl } from "@/lib/workstation";
 
 function createSupabaseClient() {
-  const url = typeof window !== "undefined" ? `${window.location.origin}/api/db` : "http://localhost/api/db";
+  const url = typeof window !== "undefined" ? `${workstationBase() || window.location.origin}/api/db` : "http://localhost/api/db";
   // supabase-js insists on a key; the gateway throws this one away and uses its own.
   return createClient<Database>(url, "gateway", {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
@@ -38,7 +39,7 @@ export function subscribeTable<T = Record<string, unknown>>(table: string, cb: (
   const fn = (c: Change) => c.table === table && cb(c as Change<T>);
   subs.add(fn);
   if (!source && typeof window !== "undefined") {
-    source = new EventSource("/api/db/changes");
+    source = new EventSource(wsUrl("/api/db/changes"));
     source.onmessage = (e) => {
       try {
         const c = JSON.parse(e.data) as Change;

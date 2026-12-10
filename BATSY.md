@@ -24,6 +24,24 @@ systemctl --user enable --now dreamforge
 ```
 `npm run dev` runs it with hot reload (and Batsy); `npm run dev:next` is plain `next dev` without Batsy.
 
+## The Vercel copy (printdesk-pro.vercel.app)
+Vercel serves only the app. It has no database access and no Batsy: every visitor's *browser* calls the workstation over Tailscale
+HTTPS, and Batsy identifies them there (Tailscale tells it who they are). Off Tailscale, or not on the team list, the page says why
+and shows nothing from the ERP.
+```sh
+# on the workstation, once (also enable "HTTPS Certificates" under DNS in the Tailscale admin console)
+tailscale serve --bg --https=443 3000          # -> https://<workstation>.<tailnet>.ts.net  (tailnet only; do NOT use `funnel`)
+systemctl --user restart dreamforge            # picks up ALLOWED_ORIGINS from the service file
+# in Vercel (Project -> Settings -> Environment Variables), then redeploy:
+#   NEXT_PUBLIC_WORKSTATION_URL = https://<workstation>.<tailnet>.ts.net
+```
+Each browser can also be pointed at the workstation from the "can't reach" screen (saved in that browser).
+- Who is it: `tailscale serve` adds `Tailscale-User-Login`; server.mjs believes it only on a loopback connection (edge.mjs), Batsy only
+  with the proxy key. A loopback request that came through any other proxy (Funnel, a tunnel) is refused, not treated as you.
+- Which sites may call the workstation: `ALLOWED_ORIGINS` (exact origins; default the Vercel site). No cookies, never `*`.
+- Devices shared into the tailnet from another account, or tagged devices, don't get a `Tailscale-User-Login`: use the direct address.
+- The offline cache (`df-sw.js`) also covers the Vercel copy's calls; the page shell itself comes from Vercel.
+
 ## The database goes through the workstation
 No logins: Batsy knows you by Tailscale address, and the browser never talks to Supabase. `/api/db/*` on the
 workstation (`db-gateway.mjs`) checks who you are, then talks to Supabase with `SUPABASE_SERVICE_ROLE_KEY`

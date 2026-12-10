@@ -70,7 +70,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return; // writes go to the workstation, which queues them if Supabase is down
   const u = new URL(req.url);
 
-  if (u.origin === self.location.origin) {
+  if (u.origin === self.location.origin || /^\/api\/(db|batsy)\//.test(u.pathname)) { // (the Vercel copy calls the workstation cross-origin)
     if (u.pathname === "/api/db/changes" || u.pathname.startsWith("/_next/webpack-hmr")) return; // live streams
     if (u.pathname.startsWith("/_next/static/")) return e.respondWith(cacheFirst(req, SHELL)); // content-hashed
     if (u.pathname.startsWith("/api/db/storage/")) return e.respondWith(staleWhileRevalidate(req, FILES));

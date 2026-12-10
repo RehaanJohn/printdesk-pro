@@ -3,6 +3,8 @@
 // failures, and the business brain. It writes status, costs and failures back to the site's Supabase orders.
 "use client";
 
+import { wsUrl } from "./workstation";
+
 export type Role = "admin" | "staff";
 export interface Me { login: string; name: string; role: Role; device?: string }
 
@@ -86,7 +88,7 @@ export async function api<T = unknown>(path: string, body?: unknown, timeoutMs =
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
-    const r = await fetch(`/api/batsy/${path.replace(/^\//, "")}`, {
+    const r = await fetch(wsUrl(`/api/batsy/${path.replace(/^\//, "")}`), {
       method: body === undefined ? "GET" : "POST",
       headers: body === undefined ? {} : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -100,6 +102,8 @@ export async function api<T = unknown>(path: string, body?: unknown, timeoutMs =
     return j as T;
   } catch (e) {
     if ((e as Error).name === "AbortError") throw new BatsyError("Batsy took too long to answer.", 504);
+    // fetch itself failed: no route to the workstation (not on Tailscale, it's off, or HTTPS isn't set up), or CORS refused
+    if (e instanceof TypeError) throw new BatsyError("Can't reach the workstation from this device.", 0);
     throw e;
   } finally {
     clearTimeout(timer);
@@ -113,7 +117,7 @@ export function uploadModel(orderId: number, file: File, qty: number, options: O
     const x = new XMLHttpRequest();
     const q = new URLSearchParams({ order: String(orderId), name: file.name, qty: String(qty),
                                     options: JSON.stringify(options) });
-    x.open("POST", `/api/batsy/upload?${q}`);
+    x.open("POST", wsUrl(`/api/batsy/upload?${q}`));
     x.setRequestHeader("Content-Type", "application/octet-stream");
     x.upload.onprogress = (e) => e.lengthComputable && onProgress?.(Math.round((100 * e.loaded) / e.total));
     x.onload = () => {

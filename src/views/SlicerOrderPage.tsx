@@ -1,5 +1,6 @@
 "use client";
 
+import { wsUrl } from "@/lib/workstation";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { AlertTriangle, ArrowLeft, Box, CheckCircle2, Cpu, Link2, RefreshCw, Trash2, Truck, Upload, Wand2, XCircle } from "lucide-react";
@@ -229,7 +230,7 @@ function PartCard({ part: p, presets, editable }: { part: Part; presets?: Preset
         <div className="sm:w-52 h-44 sm:h-auto bg-black/60 grid place-items-center shrink-0 relative">
           {p.has_preview ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/api/batsy/part/preview?id=${p.id}&k=${p.slice_key}`} alt={`${p.name} sliced`} className="w-full h-full object-cover" />
+            <img src={wsUrl(`/api/batsy/part/preview?id=${p.id}&k=${p.slice_key}`)} alt={`${p.name} sliced`} className="w-full h-full object-cover" />
           ) : busy ? (
             <div className="flex flex-col items-center gap-2 text-xs text-violet-300"><Spinner />{p.status === "slicing" ? "Slicing…" : "Reading…"}</div>
           ) : <Box className="size-9 text-muted-foreground/40" />}

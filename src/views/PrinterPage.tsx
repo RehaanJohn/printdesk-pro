@@ -1,5 +1,6 @@
 "use client";
 
+import { wsUrl } from "@/lib/workstation";
 import Link from "next/link";
 import { ArrowDownToLine, ArrowUpToLine, Box, GripVertical, ListOrdered, Play, RotateCcw, X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -144,7 +145,7 @@ function JobLine({ j }: { j: Job }) {
     <div className="flex gap-3 items-center">
       {j.has_preview ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/api/batsy/part/preview?id=${j.part_id}`} alt="" className="size-12 rounded-md object-cover bg-black shrink-0" />
+        <img src={wsUrl(`/api/batsy/part/preview?id=${j.part_id}`)} alt="" className="size-12 rounded-md object-cover bg-black shrink-0" />
       ) : <div className="size-12 rounded-md bg-muted grid place-items-center shrink-0"><Box className="size-4 text-muted-foreground" /></div>}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 flex-wrap">
