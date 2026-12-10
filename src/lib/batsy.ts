@@ -152,3 +152,15 @@ export const STATUS_TONE: Record<string, string> = {
   estimated: "bg-muted text-muted-foreground", estimating: "bg-violet-500/15 text-violet-300", new: "bg-muted text-muted-foreground",
   manual: "bg-muted text-muted-foreground",
 };
+
+// --- the ERP intents (Batsy's batsy/shop/ops.py): the same door the voice tools use. Every answer is a Receipt. ---
+export type ReceiptState = "drafted" | "awaiting_approval" | "queued" | "accepted" | "completed" | "failed";
+export interface Receipt<T = unknown> {
+  state: ReceiptState; say: string; record: T | null; source: string; issues: string[]; cid: string;
+  confirm_token?: string; confirm?: string; duplicate?: boolean;
+}
+/** groups: orders | quote | production | reports | admin | cms | social | supply. A step that needs approval comes back as
+ *  `awaiting_approval` with a `confirm_token`; send the SAME args again plus `confirm_token` to approve exactly that. */
+export function erp<T = unknown>(group: string, action: string, args: Record<string, unknown> = {}): Promise<Receipt<T>> {
+  return api<Receipt<T>>("erp", { group, action, args });
+}

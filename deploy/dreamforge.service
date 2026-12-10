@@ -1,7 +1,10 @@
-# DreamForge (PrintDesk Pro) on the workstation, next to Batsy: a user service (same user, so it can read Batsy's
-# proxy key). The Vercel copy keeps working for the site's own pages; the Batsy pages need this one.
+# DreamForge (PrintDesk Pro) on the workstation, next to Batsy: THE server for the site. It serves the pages, the
+# Batsy pages, and the database gateway (/api/db, cached in ~/.local/share/dreamforge/db.sqlite). The Vercel copy
+# can't reach the database any more. A user service (same user, so it can read Batsy's proxy key).
 #   cp deploy/dreamforge.service ~/.config/systemd/user/ && systemctl --user daemon-reload
 #   systemctl --user enable --now dreamforge
+#   sudo loginctl enable-linger $USER     # keep it running when nobody's logged in, and start it at boot
+# Needs Node 22.5+ (node:sqlite) and SUPABASE_SERVICE_ROLE_KEY in .env.local.
 [Unit]
 Description=DreamForge / PrintDesk Pro with Batsy
 After=network-online.target
@@ -10,7 +13,7 @@ After=network-online.target
 WorkingDirectory=%h/elco/printdesk-pro
 Environment=NODE_ENV=production PORT=3000 HOST=0.0.0.0 BATSY_URL=http://127.0.0.1:8765
 ExecStart=/usr/bin/env node server.mjs
-Restart=on-failure
+Restart=always
 RestartSec=5
 
 [Install]

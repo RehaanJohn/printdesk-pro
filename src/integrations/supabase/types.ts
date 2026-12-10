@@ -18,6 +18,24 @@ export type Database = {
           linked_models: Json[] | null;
           status: string;
           created_at: string;
+          format?: string;
+          media?: Json[] | null;
+          hashtags?: string | null;
+          account_id?: string | null;
+          scheduled_at?: string | null;
+          tz?: string;
+          rights_confirmed?: boolean;
+          approval_digest?: string | null;
+          approved_by?: string | null;
+          approved_at?: string | null;
+          publish_state?: string;
+          ig_container_id?: string | null;
+          ig_media_id?: string | null;
+          ig_permalink?: string | null;
+          attempts?: number;
+          last_error?: string | null;
+          last_attempt_at?: string | null;
+          published_at?: string | null;
         };
         Insert: {
           id?: string;

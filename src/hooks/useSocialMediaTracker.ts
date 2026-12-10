@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 
-export type ScheduledPostStatus = "draft" | "scheduled" | "posted";
+// "approved", "published", "failed", "cancelled" are set by Batsy's Instagram publisher (batsy/shop/social.py).
+export type ScheduledPostStatus = "draft" | "scheduled" | "posted" | "approved" | "published" | "failed" | "cancelled";
 
 export interface ScheduledPost {
   id: string;
@@ -13,6 +14,11 @@ export interface ScheduledPost {
   linkedModels?: { id: string; title: string; url: string; platform: string; creator?: string }[];
   status: ScheduledPostStatus;
   createdAt: string;
+  // Instagram publishing (read-only here: Batsy approves, schedules and publishes)
+  publishState?: string;
+  permalink?: string | null;
+  lastError?: string | null;
+  scheduledAt?: string | null;
 }
 
 export function useSocialMediaTracker() {
@@ -36,7 +42,11 @@ export function useSocialMediaTracker() {
           imageUrl: d.image_url,
           linkedModels: d.linked_models,
           status: d.status,
-          createdAt: d.created_at
+          createdAt: d.created_at,
+          publishState: d.publish_state || "",
+          permalink: d.ig_permalink ?? null,
+          lastError: d.last_error ?? null,
+          scheduledAt: d.scheduled_at ?? null,
         }));
         setPosts(formatted);
       } else if (error) {

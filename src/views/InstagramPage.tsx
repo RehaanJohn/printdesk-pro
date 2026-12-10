@@ -26,6 +26,7 @@ import {
   ScheduledPostStatus,
 } from "@/hooks/useSocialMediaTracker";
 import { toast } from "sonner";
+import { erp, type Receipt } from "@/lib/batsy";
 import {
   Dialog,
   DialogContent,
@@ -39,6 +40,78 @@ const STATUSES: { id: ScheduledPostStatus; label: string; color: string }[] = [
   { id: "scheduled", label: "Scheduled", color: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200 border-blue-300" },
   { id: "posted", label: "Posted", color: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200 border-green-300" },
 ];
+
+const PUBLISH_LABEL: Record<string, { text: string; cls: string }> = {
+  queued: { text: "Approved · waiting for its time", cls: "bg-blue-500/10 text-blue-400 border-blue-500/30" },
+  processing: { text: "Instagram is processing the media", cls: "bg-yellow-500/10 text-yellow-400 border-yellow-500/30" },
+  publishing: { text: "Sending to Instagram…", cls: "bg-orange-500/10 text-orange-400 border-orange-500/30" },
+  uncertain: { text: "Sent, awaiting confirmation from Instagram", cls: "bg-purple-500/10 text-purple-400 border-purple-500/30" },
+  published: { text: "Published", cls: "bg-green-500/10 text-green-400 border-green-500/30" },
+  failed: { text: "Publishing failed", cls: "bg-rose-500/10 text-rose-400 border-rose-500/30" },
+};
+
+/** Where a post is in Batsy's Instagram publishing. "Published" only appears once Instagram confirmed it. */
+function PublishBadge({ post }: { post: { publishState?: string; permalink?: string | null; lastError?: string | null } }) {
+  const info = post.publishState ? PUBLISH_LABEL[post.publishState] : undefined;
+  if (!info) return null;
+  return (
+    <span className="inline-flex items-center gap-1.5 flex-wrap">
+      <span className={`text-[10px] px-2 py-0.5 rounded-full border font-medium ${info.cls}`}>{info.text}</span>
+      {post.permalink && (
+        <a href={post.permalink} target="_blank" rel="noreferrer" className="text-[10px] underline text-primary">
+          View on Instagram
+        </a>
+      )}
+      {post.lastError && post.publishState !== "published" && (
+        <span className="text-[10px] text-rose-400" title={post.lastError}>{post.lastError.slice(0, 60)}</span>
+      )}
+    </span>
+  );
+}
+
+/** Preview and approve a draft for Instagram through Batsy. Approval is for exactly the version shown: the server checks the
+ *  confirmation against the post's current content, so an edit afterwards needs approving again. Admin only (Batsy enforces it). */
+function PostApproval({ post }: { post: { id: string; status: string } }) {
+  const [busy, setBusy] = useState(false);
+  const [r, setR] = useState<Receipt | null>(null);
+  if (post.id.startsWith("temp-") || !["draft", "approved"].includes(post.status)) return null;
+  const run = async (action: "preview" | "approve", confirm_token?: string) => {
+    setBusy(true);
+    try {
+      setR(await erp("social", action, { id: post.id, ...(confirm_token ? { confirm_token } : {}) }));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Batsy isn't reachable");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="space-y-1.5 text-xs">
+      <div className="flex gap-2">
+        <button disabled={busy} onClick={() => run("preview")} className="px-2 py-1 rounded-md border border-border hover:bg-muted">
+          Preview for Instagram
+        </button>
+        {post.status === "draft" && (
+          <button disabled={busy} onClick={() => run("approve")} className="px-2 py-1 rounded-md border border-primary/50 text-primary hover:bg-primary/10">
+            Approve &amp; schedule
+          </button>
+        )}
+      </div>
+      {r && (
+        <div className={`rounded-md border p-2 space-y-1 ${r.state === "failed" ? "border-rose-500/40" : "border-border"}`}>
+          <p>{r.say}</p>
+          {r.issues.length > 0 && <ul className="list-disc pl-4 text-rose-400">{r.issues.map((i) => <li key={i}>{i}</li>)}</ul>}
+          {r.state === "awaiting_approval" && r.confirm_token && (
+            <button disabled={busy} onClick={() => run("approve", r.confirm_token)} className="px-2 py-1 rounded-md bg-primary text-primary-foreground">
+              Confirm: publish publicly
+            </button>
+          )}
+          {r.state === "queued" && <p className="text-muted-foreground">Queued. It's only on Instagram once the status above says Published.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function InstagramPage() {
   const { posts, addPost, updatePost, deletePost, getPostsByDate, getUpcomingPosts } =
@@ -308,8 +381,12 @@ export function InstagramPage() {
                         className="p-4 bg-card rounded-xl border border-border/80 shadow-xs space-y-3 hover:border-primary/40 transition-all"
                       >
                         <div className="flex items-start justify-between gap-3">
-                          <span className={`text-xs px-2.5 py-0.5 rounded-full border font-medium ${statusInfo?.color}`}>
-                            {statusInfo?.label}
+                          <span className="flex flex-col gap-1 items-start">
+                            <span className={`text-xs px-2.5 py-0.5 rounded-full border font-medium ${statusInfo?.color}`}>
+                              {statusInfo?.label ?? post.status}
+                            </span>
+                            <PublishBadge post={post} />
+                            <PostApproval post={post} />
                           </span>
                           <div className="flex items-center gap-1">
                             <button
@@ -417,8 +494,9 @@ export function InstagramPage() {
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-semibold text-primary">{formattedDate}</span>
                           <span className={`text-[10px] px-2 py-0.5 rounded-full border font-medium ${statusInfo?.color}`}>
-                            {statusInfo?.label}
+                            {statusInfo?.label ?? post.status}
                           </span>
+                          <PublishBadge post={post} />
                         </div>
                         <p className="text-xs text-foreground line-clamp-2 leading-relaxed">
                           {post.caption}
