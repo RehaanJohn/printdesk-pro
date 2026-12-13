@@ -112,7 +112,7 @@ export function AddOrderForm() {
   const isProfitable = profit >= 0;
 
   return (
-    <div className="bg-card border border-border rounded-xl shadow-xs overflow-hidden transition-all duration-300">
+    <div className="pd-card overflow-hidden transition-all duration-300">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -203,7 +203,7 @@ export function AddOrderForm() {
           <div className="my-6 border-t border-border/50"></div>
 
           {/* Outsourcing Checkbox Section */}
-          <div className="bg-muted/20 border border-border/70 rounded-xl p-4 mb-6 space-y-3">
+          <div className="bg-muted/20 border border-border/70 rounded-lg p-4 mb-6 space-y-3">
             <label className="flex items-center gap-3 cursor-pointer">
               <input
                 type="checkbox"
@@ -279,7 +279,7 @@ export function AddOrderForm() {
             </div>
 
             {/* Profit Margin Summary */}
-            <div className="bg-muted/30 border border-border rounded-xl p-4 flex flex-col justify-center">
+            <div className="bg-muted/30 border border-border rounded-lg p-4 flex flex-col justify-center">
               <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
                 <Target className="size-3.5" /> Profit Margin
               </div>
@@ -338,7 +338,7 @@ export function AddOrderForm() {
             </button>
             <button
               disabled={!valid || submitting}
-              className="pd-btn pd-btn-primary px-6 py-2 shadow-xs disabled:opacity-50"
+              className="pd-btn pd-btn-primary px-6 py-2 disabled:opacity-50"
             >
               {submitting
                 ? "Creating Order..."

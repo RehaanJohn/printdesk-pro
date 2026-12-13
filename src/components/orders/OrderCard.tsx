@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { Order } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { format } from "date-fns";
 import { 
   Clock, 
@@ -46,13 +44,6 @@ interface OrderCardProps {
   forceCollapsed?: boolean;
 }
 
-const statusConfig: Record<string, { label: string; badgeStyle: string }> = {
-  pending: { label: "Pending", badgeStyle: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20" },
-  printing: { label: "Printing", badgeStyle: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20" },
-  ready_for_delivery: { label: "Ready", badgeStyle: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20" },
-  delivered: { label: "Delivered", badgeStyle: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20" },
-  cancelled: { label: "Cancelled", badgeStyle: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20" },
-};
 
 export function OrderCard({
   order,
@@ -70,7 +61,6 @@ export function OrderCard({
   const [loggingFailure, setLoggingFailure] = useState(false);
 
   const effectiveCollapsed = forceCollapsed || isCollapsed;
-  const status = statusConfig[order.status] || { label: order.status, badgeStyle: "bg-muted text-muted-foreground" };
 
   const handleDelete = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -109,286 +99,194 @@ export function OrderCard({
     }
   };
 
-  // Profit margin calculation
+  // Profit margin and how close the due date is
   const profit = order.quoted_price - order.production_cost;
   const marginPct = order.quoted_price > 0 ? (profit / order.quoted_price) * 100 : 0;
+  const daysLeft = order.due_date ? Math.round((new Date(order.due_date).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5) : null;
+  const due =
+    daysLeft === null ? null
+    : daysLeft < 0 ? { text: `${-daysLeft}d late`, cls: "text-rose-300 bg-rose-500/15" }
+    : daysLeft === 0 ? { text: "Due today", cls: "text-amber-300 bg-amber-500/15" }
+    : daysLeft === 1 ? { text: "Tomorrow", cls: "text-amber-300 bg-amber-500/10" }
+    : { text: format(new Date(order.due_date!), "MMM d"), cls: "text-muted-foreground bg-raised" };
+  const fails = order.failed_prints || [];
 
   return (
     <Draggable draggableId={order.id} index={index}>
       {(provided, snapshot) => (
-        <div
-          ref={provided.innerRef}
-          {...provided.draggableProps}
-          className="mb-2.5 group"
-        >
-          <Card
-            className={`transition-all duration-200 bg-card border border-border/80 ${
-              snapshot.isDragging 
-                ? "shadow-2xl ring-2 ring-primary scale-[1.02] rotate-1" 
-                : "shadow-xs hover:shadow-md hover:border-border"
-            } ${flash ? "ring-2 ring-emerald-500 shadow-emerald-500/20" : ""}`}
+        <div ref={provided.innerRef} {...provided.draggableProps} className="mb-2 group">
+          <div
+            className={[
+              "rounded-md border bg-raised transition-[border-color,box-shadow,transform] duration-150",
+              snapshot.isDragging ? "border-primary shadow-[0_16px_40px_-8px_rgba(0,0,0,0.8)]" : "border-border hover:border-line hover:-translate-y-px",
+              flash ? "pd-row-flash border-emerald-500/60" : "",
+            ].join(" ")}
           >
-            <CardContent className="p-3 space-y-2.5">
-              {/* Header Bar */}
-              <div className="flex items-center gap-2">
-                <div 
-                  {...provided.dragHandleProps}
-                  className="text-muted-foreground/40 group-hover:text-muted-foreground/80 hover:bg-muted p-1 rounded transition-colors cursor-grab active:cursor-grabbing shrink-0"
-                  title="Drag to move order"
-                >
-                  <GripVertical className="size-4" />
-                </div>
-
-                <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 truncate">
-                      <h3 className="font-semibold text-sm text-foreground truncate">{order.customer_name}</h3>
-                      {order.is_outsourced && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-1.5 py-0.2 rounded shrink-0">
-                          <Building2 className="size-3" />
-                          {order.outsourced_vendor || "Outsourced"}
-                        </span>
-                      )}
-                      {order.order_mode === 'website_quote' && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-1.5 py-0.2 rounded shrink-0">
-                          <Globe className="size-3" />
-                          Web Quote
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {order.item_description}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-sm font-mono font-bold text-foreground">
-                      ₹{Number(order.quoted_price).toLocaleString("en-IN")}
-                    </span>
-
-                    {/* Minimize / Expand Toggle */}
-                    <button
-                      type="button"
-                      onClick={() => setIsCollapsed(!isCollapsed)}
-                      className="text-muted-foreground/60 hover:text-foreground hover:bg-muted p-1 rounded transition-colors"
-                      title={effectiveCollapsed ? "Expand card" : "Minimize card"}
-                    >
-                      {effectiveCollapsed ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}
-                    </button>
-                  </div>
-                </div>
+            {/* the line you scan */}
+            <div className="flex items-start gap-1.5 p-2.5 pb-2">
+              <div
+                {...provided.dragHandleProps}
+                className="mt-0.5 -ml-1 p-1 rounded text-gray-600 group-hover:text-muted-foreground hover:bg-accent cursor-grab active:cursor-grabbing shrink-0"
+                title="Drag to move"
+                aria-label={`Move ${order.customer_name}'s order`}
+              >
+                <GripVertical className="size-4" />
               </div>
-
-              {/* Expanded Card Details */}
-              {!effectiveCollapsed && (
-                <div className="space-y-2.5 pt-1 animate-in fade-in duration-200">
-                  {/* Badges & Metadata */}
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border ${status.badgeStyle}`}>
-                      {status.label}
+              <button type="button" onClick={() => setIsCollapsed(!isCollapsed)} className="flex-1 min-w-0 text-left" aria-expanded={!effectiveCollapsed}>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <h3 className="font-semibold text-[13px] truncate">{order.customer_name}</h3>
+                  {order.is_outsourced && (
+                    <span className="inline-flex items-center gap-1 text-[10px] text-sky-300 bg-sky-500/10 px-1.5 rounded shrink-0" title="Outsourced">
+                      <Building2 className="size-3" />
+                      {order.outsourced_vendor || "Outsourced"}
                     </span>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-muted/60 text-muted-foreground">
-                      {order.type}
+                  )}
+                  {order.order_mode === "website_quote" && (
+                    <span className="inline-flex items-center gap-1 text-[10px] text-emerald-300 bg-emerald-500/10 px-1.5 rounded shrink-0" title="Quote from the website">
+                      <Globe className="size-3" />
+                      Web
                     </span>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground truncate mt-0.5">{order.item_description}</p>
+              </button>
+              <div className="flex flex-col items-end gap-1 shrink-0">
+                <span className="text-[13px] font-mono font-semibold tabular-nums">₹{Number(order.quoted_price).toLocaleString("en-IN")}</span>
+                {effectiveCollapsed ? (
+                  <ChevronDown className="size-3.5 text-gray-600" aria-hidden />
+                ) : (
+                  <ChevronUp className="size-3.5 text-gray-600" aria-hidden />
+                )}
+              </div>
+            </div>
 
-                    {marginPct !== 0 && (
-                      <span className={`ml-auto text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded ${
-                        marginPct >= 0 
-                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' 
-                          : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
-                      }`}>
-                        {marginPct >= 0 ? '+' : ''}{marginPct.toFixed(0)}% margin
-                      </span>
+            {/* the facts, always visible */}
+            <div className="flex items-center gap-3 px-2.5 pb-2.5 text-[11px] font-mono tabular-nums text-muted-foreground">
+              <span className="flex items-center gap-1"><Package className="size-3" />{order.filament_grams}g</span>
+              <span className="flex items-center gap-1"><Clock className="size-3" />{order.print_hours}h</span>
+              {fails.length > 0 && (
+                <span className="flex items-center gap-1 text-rose-300" title={`${fails.length} failed print(s)`}><AlertTriangle className="size-3" />{fails.length}</span>
+              )}
+              {due && <span className={`ml-auto px-1.5 py-0.5 rounded font-sans font-medium ${due.cls}`}>{due.text}</span>}
+            </div>
+
+            {!effectiveCollapsed && (
+              <div className="border-t border-border px-2.5 py-2.5 space-y-2.5 pd-fade-in">
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="px-1.5 py-0.5 rounded bg-background border border-border text-muted-foreground">{order.type}</span>
+                  {marginPct !== 0 && (
+                    <span className={`ml-auto font-mono font-semibold px-1.5 py-0.5 rounded ${marginPct >= 0 ? "bg-emerald-500/10 text-emerald-300" : "bg-rose-500/15 text-rose-300"}`}>
+                      {marginPct >= 0 ? "+" : ""}
+                      {marginPct.toFixed(0)}% margin
+                    </span>
+                  )}
+                </div>
+
+                {order.notes && <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3 border-l-2 border-line pl-2">{order.notes}</p>}
+
+                {(order.customer_phone || order.customer_email || order.delivery_address) && (
+                  <div className="text-xs text-muted-foreground space-y-1">
+                    {order.customer_phone && (
+                      <a href={`tel:${order.customer_phone}`} className="flex items-center gap-2 hover:text-foreground"><Phone className="size-3.5" />{order.customer_phone}</a>
+                    )}
+                    {order.customer_email && (
+                      <a href={`mailto:${order.customer_email}`} className="flex items-center gap-2 hover:text-foreground truncate"><Mail className="size-3.5" />{order.customer_email}</a>
+                    )}
+                    {order.delivery_address && (
+                      <div className="flex items-start gap-2"><MapPin className="size-3.5 shrink-0 mt-0.5" /><span className="leading-snug">{order.delivery_address}</span></div>
                     )}
                   </div>
+                )}
 
-                  {/* Print Stats */}
-                  <div className="flex items-center gap-4 text-xs text-muted-foreground bg-muted/30 px-3 py-1.5 rounded-lg border border-border/40">
-                    <div className="flex items-center gap-1.5 font-mono">
-                      <Package className="h-3.5 w-3.5 text-muted-foreground/70" />
-                      <span>{order.filament_grams}g</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 font-mono">
-                      <Clock className="h-3.5 w-3.5 text-muted-foreground/70" />
-                      <span>{order.print_hours}h</span>
-                    </div>
-                    {order.due_date && (
-                      <div className="flex items-center gap-1 ml-auto text-[11px] font-medium text-foreground/80">
-                        <span>Due {format(new Date(order.due_date), "MMM d")}</span>
-                      </div>
-                    )}
+                {fails.length > 0 && (
+                  <div className="rounded border border-rose-500/25 bg-rose-500/[0.06] px-2 py-1.5 text-[11px] font-mono text-rose-300">
+                    {fails.length} failed · {fails.reduce((t, f) => t + f.filament_wasted, 0)}g wasted · ₹{fails.reduce((t, f) => t + f.cost, 0).toFixed(0)} lost
                   </div>
+                )}
 
-                  {/* Notes */}
-                  {order.notes && (
-                    <p className="text-[11px] text-muted-foreground bg-muted/40 p-2 rounded-md line-clamp-2 italic">
-                      "{order.notes}"
-                    </p>
-                  )}
-
-                  {/* Customer Contact Info (if available) */}
-                  {(order.customer_phone || order.customer_email || order.delivery_address) && (
-                    <div className="bg-muted/20 border border-border/40 rounded-lg p-2.5 text-xs text-muted-foreground space-y-1.5">
-                      {order.customer_phone && (
-                        <div className="flex items-center gap-2">
-                          <Phone className="size-3.5" />
-                          <a href={`tel:${order.customer_phone}`} className="hover:text-foreground hover:underline">{order.customer_phone}</a>
-                        </div>
-                      )}
-                      {order.customer_email && (
-                        <div className="flex items-center gap-2">
-                          <Mail className="size-3.5" />
-                          <a href={`mailto:${order.customer_email}`} className="hover:text-foreground hover:underline">{order.customer_email}</a>
-                        </div>
-                      )}
-                      {order.delivery_address && (
-                        <div className="flex items-start gap-2">
-                          <MapPin className="size-3.5 shrink-0 mt-0.5" />
-                          <span className="leading-snug">{order.delivery_address}</span>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Logged Failures Summary */}
-                  {order.failed_prints && order.failed_prints.length > 0 && (
-                    <div className="bg-rose-500/10 border border-rose-500/20 rounded-lg p-2 flex flex-col gap-1">
-                      <div className="text-[10px] font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1 uppercase tracking-wide">
-                        <AlertTriangle className="size-3" /> Failed Prints ({order.failed_prints.length})
-                      </div>
-                      <div className="text-[11px] text-rose-700 dark:text-rose-300 font-mono">
-                        Wasted: {order.failed_prints.reduce((acc, f) => acc + f.filament_wasted, 0)}g filament 
-                        (<span className="font-semibold">+₹{order.failed_prints.reduce((acc, f) => acc + f.cost, 0).toFixed(0)}</span> cost)
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Action Buttons */}
-                  <div className="flex items-center gap-2 pt-2 border-t border-border/40">
-                    {order.status === "pending" && (
-                      <Button asChild size="sm" variant="outline" className="text-xs h-7" title="Add the model files: Batsy slices, prices and queues it">
+                <div className="flex items-center gap-1.5 pt-0.5">
+                  {order.status === "pending" && (
+                    <>
+                      <Button size="sm" onClick={handleStartPrint} className="flex-1 h-8 text-xs">
+                        <Play className="fill-current" />
+                        Start print
+                      </Button>
+                      <Button asChild size="sm" variant="outline" className="h-8 text-xs" title="Add the model files: Batsy slices, prices and queues it">
                         <Link href={`/slicer/link?id=${order.id}`}>
-                          <Cpu className="h-3 w-3 mr-1" />
-                          Slice with Batsy
+                          <Cpu />
+                          Slice
                         </Link>
                       </Button>
-                    )}
-                    {order.status === "pending" && (
-                      <Button 
-                        size="sm" 
-                        onClick={handleStartPrint} 
-                        className="flex-1 text-xs h-7 bg-amber-500 hover:bg-amber-600 text-white shadow-xs"
-                      >
-                        <Play className="h-3 w-3 mr-1.5 fill-current" />
-                        Start Print
+                    </>
+                  )}
+
+                  {order.status === "printing" && (
+                    <>
+                      <Button size="sm" onClick={handleFinishPrint} className="flex-1 h-8 text-xs">
+                        <Check />
+                        Finish print
                       </Button>
-                    )}
 
-                    {order.status === "printing" && (
-                      <>
-                        <Button 
-                          size="sm" 
-                          onClick={handleFinishPrint} 
-                          className="flex-1 text-xs h-7 bg-blue-600 hover:bg-blue-700 text-white shadow-xs"
-                        >
-                          <Check className="h-3 w-3 mr-1" />
-                          Finish Print
-                        </Button>
-
-                        <Dialog open={failOpen} onOpenChange={setFailOpen}>
-                          <DialogTrigger asChild>
-                            <Button 
-                              size="sm" 
-                              variant="outline" 
-                              className="text-xs h-7 border-rose-500/30 text-rose-600 hover:bg-rose-500/10"
-                            >
-                              <AlertTriangle className="h-3 w-3 mr-1 text-rose-500" />
-                              Failed Print
-                            </Button>
-                          </DialogTrigger>
-                          <DialogContent className="sm:max-w-[400px]">
-                            <form onSubmit={handleLogFailure}>
-                              <DialogHeader>
-                                <DialogTitle className="flex items-center gap-2 text-rose-600">
-                                  <AlertTriangle className="size-5" /> Log Failed Print
-                                </DialogTitle>
-                                <DialogDescription className="text-xs">
-                                  Log wasted material and hours to deduct from profit margin.
-                                </DialogDescription>
-                              </DialogHeader>
-                              <div className="grid gap-4 py-4">
-                                <div className="grid grid-cols-4 items-center gap-4">
-                                  <Label htmlFor="filament" className="text-right text-xs">
-                                    Wasted (g)
-                                  </Label>
-                                  <Input
-                                    id="filament"
-                                    type="number"
-                                    min="0"
-                                    step="0.1"
-                                    value={wastedGrams}
-                                    onChange={(e) => setWastedGrams(e.target.value)}
-                                    className="col-span-3 font-mono text-sm"
-                                    placeholder="e.g. 45"
-                                    required
-                                  />
-                                </div>
-                                <div className="grid grid-cols-4 items-center gap-4">
-                                  <Label htmlFor="hours" className="text-right text-xs">
-                                    Wasted (h)
-                                  </Label>
-                                  <Input
-                                    id="hours"
-                                    type="number"
-                                    min="0"
-                                    step="0.1"
-                                    value={wastedHours}
-                                    onChange={(e) => setWastedHours(e.target.value)}
-                                    className="col-span-3 font-mono text-sm"
-                                    placeholder="e.g. 2.0"
-                                    required
-                                  />
-                                </div>
+                      <Dialog open={failOpen} onOpenChange={setFailOpen}>
+                        <DialogTrigger asChild>
+                          <Button size="sm" variant="outline" className="h-8 text-xs text-rose-300 hover:border-rose-500/50">
+                            <AlertTriangle />
+                            Failed
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[400px]">
+                          <form onSubmit={handleLogFailure}>
+                            <DialogHeader>
+                              <DialogTitle className="flex items-center gap-2 text-rose-300">
+                                <AlertTriangle className="size-5" /> Log a failed print
+                              </DialogTitle>
+                              <DialogDescription className="text-xs">
+                                The wasted filament and hours come off this order&apos;s profit.
+                              </DialogDescription>
+                            </DialogHeader>
+                            <div className="grid grid-cols-2 gap-3 py-4">
+                              <div>
+                                <Label htmlFor={`g-${order.id}`} className="pd-label">Filament wasted (g)</Label>
+                                <Input id={`g-${order.id}`} type="number" min="0" step="0.1" value={wastedGrams} onChange={(e) => setWastedGrams(e.target.value)} className="font-mono" placeholder="45" required autoFocus />
                               </div>
-                              <DialogFooter>
-                                <Button type="button" variant="outline" onClick={() => setFailOpen(false)}>
-                                  Cancel
-                                </Button>
-                                <Button type="submit" variant="destructive" disabled={loggingFailure}>
-                                  {loggingFailure ? "Logging..." : "Add to Waste Log"}
-                                </Button>
-                              </DialogFooter>
-                            </form>
-                          </DialogContent>
-                        </Dialog>
-                      </>
-                    )}
+                              <div>
+                                <Label htmlFor={`h-${order.id}`} className="pd-label">Hours wasted</Label>
+                                <Input id={`h-${order.id}`} type="number" min="0" step="0.1" value={wastedHours} onChange={(e) => setWastedHours(e.target.value)} className="font-mono" placeholder="2.0" required />
+                              </div>
+                            </div>
+                            <DialogFooter>
+                              <Button type="button" variant="outline" onClick={() => setFailOpen(false)}>Keep it</Button>
+                              <Button type="submit" variant="destructive" disabled={loggingFailure}>
+                                {loggingFailure ? "Logging…" : "Log the failure"}
+                              </Button>
+                            </DialogFooter>
+                          </form>
+                        </DialogContent>
+                      </Dialog>
+                    </>
+                  )}
 
-                    {order.status === "ready_for_delivery" && (
-                      <Button 
-                        size="sm" 
-                        onClick={handleDeliver} 
-                        className="flex-1 text-xs h-7 bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-xs"
-                      >
-                        <Truck className="h-3 w-3 mr-1.5" />
-                        Complete Delivery
-                      </Button>
-                    )}
-
-                    <Button 
-                      size="sm" 
-                      variant="ghost" 
-                      onClick={handleDelete} 
-                      className="h-7 w-7 p-0 text-muted-foreground/60 hover:text-rose-500 hover:bg-rose-500/10 transition-colors ml-auto"
-                      title="Delete Order"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
+                  {order.status === "ready_for_delivery" && (
+                    <Button size="sm" onClick={handleDeliver} className="flex-1 h-8 text-xs">
+                      <Truck />
+                      Mark delivered
                     </Button>
-                  </div>
+                  )}
+
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={handleDelete}
+                    className="h-8 w-8 p-0 ml-auto hover:text-rose-300 hover:bg-rose-500/10"
+                    title="Delete order"
+                    aria-label={`Delete ${order.customer_name}'s order`}
+                  >
+                    <Trash2 />
+                  </Button>
                 </div>
-              )}
-            </CardContent>
-          </Card>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </Draggable>

@@ -1,239 +1,163 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OrderCard } from "@/components/orders/OrderCard";
 import { useOrders } from "@/hooks/useOrders";
-import type { OrderStatus } from "@/lib/types";
-import { Package, Truck, Printer, Minimize2, Maximize2 } from "lucide-react";
+import type { Order, OrderStatus } from "@/lib/types";
+import { Minimize2, Maximize2, Package, Plus, Printer, Search, Truck, X } from "lucide-react";
 import { DragDropContext, Droppable, DropResult } from "@hello-pangea/dnd";
+import Link from "next/link";
+import { formatINR } from "@/lib/pricing";
+
+type Col = "pending" | "printing" | "ready_for_delivery";
+
+const COLS: { id: Col; title: string; tab: string; empty: string; hint: string; icon: typeof Package; bar: string; tint: string; text: string }[] = [
+  { id: "pending", title: "Pending", tab: "Pending", empty: "Nothing waiting", hint: "New orders land here", icon: Package, bar: "bg-amber-400", tint: "bg-amber-400/[0.04] ring-amber-400/30", text: "text-amber-300" },
+  { id: "printing", title: "Printing", tab: "Printing", empty: "Printer is free", hint: "Drag an order here to start it", icon: Printer, bar: "bg-emerald-400", tint: "bg-emerald-400/[0.04] ring-emerald-400/30", text: "text-emerald-300" },
+  { id: "ready_for_delivery", title: "Ready to deliver", tab: "Ready", empty: "Nothing to hand over", hint: "Finished prints move here", icon: Truck, bar: "bg-sky-400", tint: "bg-sky-400/[0.04] ring-sky-400/30", text: "text-sky-300" },
+];
+
+const hoursOf = (os: Order[]) => os.reduce((t, o) => t + (Number(o.print_hours) || 0), 0);
 
 export function QueuePage() {
   const { orders, loading, updateStatus, flashIds } = useOrders();
-  const [allCollapsed, setAllCollapsed] = useState(false);
+  const [compact, setCompact] = useState(false);
+  const [q, setQ] = useState("");
+  const [tab, setTab] = useState<Col>("pending"); // phones show one column at a time
 
-  const pendingQueue = orders.filter((o) => o.status === "pending");
-  const printingQueue = orders.filter((o) => o.status === "printing");
-  const deliveryQueue = orders.filter((o) => o.status === "ready_for_delivery");
+  const by = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    const hit = (o: Order) =>
+      !needle || [o.customer_name, o.item_description, o.notes, o.type, o.outsourced_vendor].some((v) => v?.toLowerCase().includes(needle));
+    const pick = (s: Col) => orders.filter((o) => o.status === s && hit(o));
+    return { pending: pick("pending"), printing: pick("printing"), ready_for_delivery: pick("ready_for_delivery") } as Record<Col, Order[]>;
+  }, [orders, q]);
 
-  const onDragEnd = async (result: DropResult) => {
-    const { destination, source, draggableId } = result;
+  const count = (s: Col) => orders.filter((o) => o.status === s);
+  const open = orders.filter((o) => COLS.some((c) => c.id === o.status));
+  const today = new Date(new Date().toDateString());
+  const overdue = open.filter((o) => o.due_date && new Date(o.due_date) < today).length;
 
+  const onDragEnd = async ({ destination, source, draggableId }: DropResult) => {
     if (!destination) return;
     if (destination.droppableId === source.droppableId && destination.index === source.index) return;
-
-    // Validate the target column
-    const validStatuses = ["pending", "printing", "ready_for_delivery"];
-    if (!validStatuses.includes(destination.droppableId)) return;
-
-    // Trigger status update
+    if (!COLS.some((c) => c.id === destination.droppableId)) return;
     await updateStatus(draggableId, destination.droppableId as OrderStatus);
   };
 
-  if (loading) {
-    return (
-      <AppShell>
-        <PageHeader
-          title="Print & Delivery Queue"
-          subtitle="Drag orders between status columns or use the quick action buttons to manage workflow."
-        />
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-        </div>
-      </AppShell>
-    );
-  }
-
   return (
     <AppShell>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <PageHeader
-          title="Print & Delivery Queue"
-          subtitle="Organize print runs, track active prints, log failures, and complete deliveries."
-        />
-        
-        {/* Global Collapse Toggle */}
-        <button
-          type="button"
-          onClick={() => setAllCollapsed(!allCollapsed)}
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-xs font-medium text-foreground transition-colors self-start sm:self-auto shadow-xs"
-        >
-          {allCollapsed ? (
-            <>
-              <Maximize2 className="size-3.5 text-primary" />
-              Expand All Cards
-            </>
-          ) : (
-            <>
-              <Minimize2 className="size-3.5 text-muted-foreground" />
-              Compact View
-            </>
+      <PageHeader
+        title="Queue"
+        subtitle="Every open order from waiting to handed over. Drag a card to move it, or use its buttons."
+        actions={
+          <Link href="/orders" className="pd-btn pd-btn-primary">
+            <Plus /> New order
+          </Link>
+        }
+      />
+
+      {/* the strip: what's on the floor right now */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-lg overflow-hidden border border-border bg-border mb-4">
+        <Fig label="Waiting" value={count("pending").length} sub={`${hoursOf(count("pending")).toFixed(1)} h of printing`} tone="text-amber-300" />
+        <Fig label="On the printer" value={count("printing").length} sub="right now" tone="text-emerald-300" />
+        <Fig label="To deliver" value={count("ready_for_delivery").length} sub={overdue ? `${overdue} open past due` : "nothing past due"} tone={overdue ? "text-rose-300" : "text-sky-300"} />
+        <Fig label="Open value" value={formatINR(open.reduce((t, o) => t + (Number(o.quoted_price) || 0), 0))} sub={`${open.length} open orders`} />
+      </div>
+
+      {/* tools */}
+      <div className="flex items-center gap-2 mb-4">
+        <label className="relative flex-1 max-w-md">
+          <span className="sr-only">Filter orders</span>
+          <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by customer, item, note…" className="pd-input pl-9 pr-9" />
+          {q && (
+            <button onClick={() => setQ("")} className="absolute right-1 top-1/2 -translate-y-1/2 size-7 grid place-items-center text-muted-foreground hover:text-foreground" aria-label="Clear filter">
+              <X className="size-4" />
+            </button>
           )}
+        </label>
+        <button type="button" onClick={() => setCompact(!compact)} className="pd-btn pd-btn-ghost ml-auto" aria-pressed={compact}>
+          {compact ? <Maximize2 /> : <Minimize2 />}
+          <span className="hidden sm:inline">{compact ? "Full cards" : "Compact"}</span>
         </button>
       </div>
 
-      <DragDropContext onDragEnd={onDragEnd}>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-          
-          {/* Column 1: Pending Queue */}
-          <div className="bg-card border border-border rounded-xl p-4 shadow-xs">
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-border">
-              <div className="flex items-center gap-2">
-                <div className="size-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 grid place-items-center">
-                  <Package className="size-4" />
-                </div>
-                <div>
-                  <h2 className="text-sm font-semibold text-foreground">Pending Queue</h2>
-                  <p className="text-[11px] text-muted-foreground">Ready to start</p>
-                </div>
-              </div>
-              <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                {pendingQueue.length}
-              </span>
-            </div>
+      {/* phone: one column at a time */}
+      <div className="lg:hidden grid grid-cols-3 gap-1 p-1 rounded-lg border border-border bg-card mb-3" role="tablist" aria-label="Queue columns">
+        {COLS.map((c) => (
+          <button
+            key={c.id}
+            role="tab"
+            aria-selected={tab === c.id}
+            onClick={() => setTab(c.id)}
+            className={`h-10 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${tab === c.id ? "bg-raised text-foreground" : "text-muted-foreground"}`}
+          >
+            <span className={`size-1.5 rounded-full ${c.bar}`} aria-hidden />
+            {c.tab}
+            <span className="font-mono text-muted-foreground">{by[c.id].length}</span>
+          </button>
+        ))}
+      </div>
 
-            <Droppable droppableId="pending">
-              {(provided, snapshot) => (
-                <div
-                  ref={provided.innerRef}
-                  {...provided.droppableProps}
-                  className={`min-h-[450px] rounded-lg p-1 transition-colors duration-200 ${
-                    snapshot.isDraggingOver 
-                      ? "bg-amber-500/5 ring-2 ring-amber-500/30 ring-dashed" 
-                      : ""
-                  }`}
-                >
-                  {pendingQueue.length === 0 && !snapshot.isDraggingOver && (
-                    <div className="flex flex-col items-center justify-center h-52 border border-dashed border-border rounded-lg text-muted-foreground bg-muted/20 p-4 text-center">
-                      <Package className="h-8 w-8 mb-2 text-muted-foreground/40" />
-                      <p className="text-xs font-medium text-foreground">No pending orders</p>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">New orders logged will appear here</p>
-                    </div>
-                  )}
-
-                  {pendingQueue.map((order, index) => (
-                    <OrderCard
-                      key={order.id}
-                      order={order}
-                      index={index}
-                      flash={flashIds.has(order.id)}
-                      forceCollapsed={allCollapsed}
-                    />
-                  ))}
-                  {provided.placeholder}
-                </div>
-              )}
-            </Droppable>
-          </div>
-
-          {/* Column 2: Currently Printing */}
-          <div className="bg-card border border-border rounded-xl p-4 shadow-xs">
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-border">
-              <div className="flex items-center gap-2">
-                <div className="size-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 grid place-items-center relative">
-                  <Printer className="size-4" />
-                  {printingQueue.length > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-blue-500 animate-ping" />
-                  )}
-                </div>
-                <div>
-                  <h2 className="text-sm font-semibold text-foreground">Currently Printing</h2>
-                  <p className="text-[11px] text-muted-foreground">Active print jobs</p>
-                </div>
-              </div>
-              <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                {printingQueue.length}
-              </span>
-            </div>
-
-            <Droppable droppableId="printing">
-              {(provided, snapshot) => (
-                <div
-                  ref={provided.innerRef}
-                  {...provided.droppableProps}
-                  className={`min-h-[450px] rounded-lg p-1 transition-colors duration-200 ${
-                    snapshot.isDraggingOver 
-                      ? "bg-blue-500/5 ring-2 ring-blue-500/30 ring-dashed" 
-                      : ""
-                  }`}
-                >
-                  {printingQueue.length === 0 && !snapshot.isDraggingOver && (
-                    <div className="flex flex-col items-center justify-center h-52 border border-dashed border-border rounded-lg text-muted-foreground bg-muted/20 p-4 text-center">
-                      <Printer className="h-8 w-8 mb-2 text-muted-foreground/40" />
-                      <p className="text-xs font-medium text-foreground">Printers are idle</p>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">Drag an order here to start printing</p>
-                    </div>
-                  )}
-
-                  {printingQueue.map((order, index) => (
-                    <OrderCard
-                      key={order.id}
-                      order={order}
-                      index={index}
-                      flash={flashIds.has(order.id)}
-                      forceCollapsed={allCollapsed}
-                    />
-                  ))}
-                  {provided.placeholder}
-                </div>
-              )}
-            </Droppable>
-          </div>
-
-          {/* Column 3: Ready for Delivery */}
-          <div className="bg-card border border-border rounded-xl p-4 shadow-xs">
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-border">
-              <div className="flex items-center gap-2">
-                <div className="size-8 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 grid place-items-center">
-                  <Truck className="size-4" />
-                </div>
-                <div>
-                  <h2 className="text-sm font-semibold text-foreground">Ready for Delivery</h2>
-                  <p className="text-[11px] text-muted-foreground">Print finished</p>
-                </div>
-              </div>
-              <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400">
-                {deliveryQueue.length}
-              </span>
-            </div>
-
-            <Droppable droppableId="ready_for_delivery">
-              {(provided, snapshot) => (
-                <div
-                  ref={provided.innerRef}
-                  {...provided.droppableProps}
-                  className={`min-h-[450px] rounded-lg p-1 transition-colors duration-200 ${
-                    snapshot.isDraggingOver 
-                      ? "bg-purple-500/5 ring-2 ring-purple-500/30 ring-dashed" 
-                      : ""
-                  }`}
-                >
-                  {deliveryQueue.length === 0 && !snapshot.isDraggingOver && (
-                    <div className="flex flex-col items-center justify-center h-52 border border-dashed border-border rounded-lg text-muted-foreground bg-muted/20 p-4 text-center">
-                      <Truck className="h-8 w-8 mb-2 text-muted-foreground/40" />
-                      <p className="text-xs font-medium text-foreground">No orders awaiting delivery</p>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">Finished prints will move here</p>
-                    </div>
-                  )}
-
-                  {deliveryQueue.map((order, index) => (
-                    <OrderCard
-                      key={order.id}
-                      order={order}
-                      index={index}
-                      flash={flashIds.has(order.id)}
-                      forceCollapsed={allCollapsed}
-                    />
-                  ))}
-                  {provided.placeholder}
-                </div>
-              )}
-            </Droppable>
-          </div>
-
+      {loading ? (
+        <div className="grid lg:grid-cols-3 gap-4">
+          {COLS.map((c) => (
+            <div key={c.id} className={`pd-card h-72 animate-pulse ${tab === c.id ? "" : "hidden lg:block"}`} />
+          ))}
         </div>
-      </DragDropContext>
+      ) : (
+        <DragDropContext onDragEnd={onDragEnd}>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+            {COLS.map((c) => (
+              <section key={c.id} className={`pd-card overflow-hidden ${tab === c.id ? "" : "hidden lg:block"}`} aria-label={c.title}>
+                <div className={`h-0.5 ${c.bar}`} aria-hidden />
+                <header className="flex items-center gap-2.5 px-4 h-12 border-b border-border">
+                  <c.icon className={`size-4 ${c.text}`} />
+                  <h2 className="text-sm font-semibold">{c.title}</h2>
+                  <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">
+                    {by[c.id].length}
+                    {c.id === "pending" && by[c.id].length > 0 && <span className="text-gray-600"> · {hoursOf(by[c.id]).toFixed(1)}h</span>}
+                  </span>
+                </header>
+                <Droppable droppableId={c.id}>
+                  {(provided, snap) => (
+                    <div
+                      ref={provided.innerRef}
+                      {...provided.droppableProps}
+                      className={`p-2.5 min-h-56 lg:min-h-[calc(100dvh-24rem)] lg:max-h-[calc(100dvh-20rem)] lg:overflow-y-auto transition-colors ${snap.isDraggingOver ? `${c.tint} ring-1 ring-inset` : ""}`}
+                    >
+                      {by[c.id].length === 0 && !snap.isDraggingOver && (
+                        <div className="flex flex-col items-center justify-center h-44 rounded-md border border-dashed border-line text-center px-4">
+                          <c.icon className="size-6 mb-2 text-gray-600" />
+                          <p className="text-sm font-medium">{q ? "No match here" : c.empty}</p>
+                          <p className="text-xs text-muted-foreground mt-0.5">{q ? "Try another word" : c.hint}</p>
+                        </div>
+                      )}
+                      {by[c.id].map((order, index) => (
+                        <OrderCard key={order.id} order={order} index={index} flash={flashIds.has(order.id)} forceCollapsed={compact} />
+                      ))}
+                      {provided.placeholder}
+                    </div>
+                  )}
+                </Droppable>
+              </section>
+            ))}
+          </div>
+        </DragDropContext>
+      )}
     </AppShell>
+  );
+}
+
+function Fig({ label, value, sub, tone = "text-foreground" }: { label: string; value: React.ReactNode; sub: string; tone?: string }) {
+  return (
+    <div className="bg-card px-4 py-3">
+      <div className="pd-eyebrow">{label}</div>
+      <div className={`mt-1 text-xl font-semibold font-mono tabular-nums tracking-tight ${tone}`}>{value}</div>
+      <div className="text-[11px] text-muted-foreground mt-0.5">{sub}</div>
+    </div>
   );
 }

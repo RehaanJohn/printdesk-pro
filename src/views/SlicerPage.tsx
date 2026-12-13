@@ -98,7 +98,7 @@ function SlicerList() {
             const done = o.jobs.reduce((t, j) => t + j.done_copies, 0);
             const all = o.jobs.reduce((t, j) => t + j.copies, 0);
             return (
-              <Link key={o.id} href={`/slicer/${o.id}`} className="bg-card border border-border rounded-xl p-4 hover:border-primary/40 transition-colors">
+              <Link key={o.id} href={`/slicer/${o.id}`} className="pd-card p-4 hover:border-primary/40 transition-colors">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs font-mono text-muted-foreground flex items-center gap-1.5">{o.code}{o.external_id && <Link2 className="size-3" aria-label="On the order board" />}</span>
                   <Pill status={o.status} />

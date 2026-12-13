@@ -107,7 +107,7 @@ function OrderView() {
               onDragOver={(e) => { e.preventDefault(); setOver(true); }}
               onDragLeave={() => setOver(false)}
               onDrop={(e) => { e.preventDefault(); setOver(false); send(e.dataTransfer.files); }}
-              className={`rounded-xl border-2 border-dashed p-5 transition-colors ${over ? "border-primary bg-primary/5" : "border-border bg-card/60"}`}>
+              className={`rounded-lg border-2 border-dashed p-5 transition-colors ${over ? "border-primary bg-primary/5" : "border-line bg-card"}`}>
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="size-10 rounded-lg bg-primary/15 text-primary grid place-items-center shrink-0"><Upload className="size-5" /></div>
                 <div className="flex-1">
@@ -225,16 +225,16 @@ function PartCard({ part: p, presets, editable }: { part: Part; presets?: Preset
   const o = (k: keyof Options, v: unknown) => setOpt({ ...opt, [k]: v === "" ? undefined : v });
 
   return (
-    <div className="bg-card border border-border rounded-xl overflow-hidden">
+    <div className="pd-card overflow-hidden">
       <div className="flex flex-col sm:flex-row">
-        <div className="sm:w-52 h-44 sm:h-auto bg-black/60 grid place-items-center shrink-0 relative">
+        <div className="sm:w-52 h-44 sm:h-auto bg-background grid place-items-center shrink-0 relative">
           {p.has_preview ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={wsUrl(`/api/batsy/part/preview?id=${p.id}&k=${p.slice_key}`)} alt={`${p.name} sliced`} className="w-full h-full object-cover" />
           ) : busy ? (
             <div className="flex flex-col items-center gap-2 text-xs text-violet-300"><Spinner />{p.status === "slicing" ? "Slicing…" : "Reading…"}</div>
           ) : <Box className="size-9 text-muted-foreground/40" />}
-          {p.has_preview && busy && <div className="absolute top-2 left-2 text-[11px] bg-black/70 rounded-full px-2 py-0.5 text-violet-300">re-slicing…</div>}
+          {p.has_preview && busy && <div className="absolute top-2 left-2 text-[11px] bg-background/90 rounded-md px-2 py-0.5 text-violet-300">re-slicing…</div>}
         </div>
         <div className="flex-1 p-4 space-y-3 min-w-0">
           <div className="flex items-start justify-between gap-3">

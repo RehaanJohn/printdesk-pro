@@ -25,10 +25,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
         </AuthProvider>
         <Toaster
           position="top-right"
+          theme="dark"
           toastOptions={{
             style: {
-              fontFamily: "DM Sans, sans-serif",
-              borderRadius: "10px",
+              fontFamily: "var(--font-sans)",
+              borderRadius: "8px",
+              background: "#121519",
+              border: "1px solid #2a3038",
+              color: "#e6e8eb",
             },
           }}
         />

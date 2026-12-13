@@ -324,7 +324,7 @@ export function InstagramPage() {
         />
         <button
           onClick={handleOpenNewPost}
-          className="pd-btn pd-btn-primary px-4 py-2.5 shadow-md flex items-center gap-2 self-start sm:self-auto shrink-0 transition-transform active:scale-95"
+          className="pd-btn pd-btn-primary px-4 py-2.5 flex items-center gap-2 self-start sm:self-auto shrink-0 transition-transform active:scale-95"
         >
           <Plus className="size-4" />
           <span>Create New Post</span>
@@ -341,7 +341,7 @@ export function InstagramPage() {
           <div className="pd-card p-6 shadow-sm border border-border/60 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/50">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-primary/10 rounded-xl text-primary">
+                <div className="p-2.5 bg-primary/10 rounded-lg text-primary">
                   <Calendar className="size-5" />
                 </div>
                 <div>
@@ -378,7 +378,7 @@ export function InstagramPage() {
                     return (
                       <div
                         key={post.id}
-                        className="p-4 bg-card rounded-xl border border-border/80 shadow-xs space-y-3 hover:border-primary/40 transition-all"
+                        className="p-4 bg-card rounded-lg border border-border/80 space-y-3 hover:border-primary/40 transition-all"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <span className="flex flex-col gap-1 items-start">
@@ -444,7 +444,7 @@ export function InstagramPage() {
                   })}
                 </div>
               ) : (
-                <div className="text-center py-10 px-4 bg-muted/20 border border-dashed border-border rounded-xl space-y-3">
+                <div className="text-center py-10 px-4 bg-muted/20 border border-dashed border-border rounded-lg space-y-3">
                   <div className="size-10 rounded-full bg-muted flex items-center justify-center mx-auto text-muted-foreground">
                     <Calendar className="size-5" />
                   </div>
@@ -488,7 +488,7 @@ export function InstagramPage() {
                   return (
                     <div
                       key={post.id}
-                      className="p-3.5 bg-muted/40 hover:bg-muted/80 rounded-xl border border-border/50 space-y-2 transition-all flex items-start justify-between gap-3"
+                      className="p-3.5 bg-muted/40 hover:bg-muted/80 rounded-lg border border-border/50 space-y-2 transition-all flex items-start justify-between gap-3"
                     >
                       <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex items-center gap-2">
@@ -608,7 +608,7 @@ export function InstagramPage() {
 
             {/* Selection Banner */}
             {selectedModels.length > 0 && (
-              <div className="p-3 bg-primary/10 border border-primary/30 rounded-xl flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2">
+              <div className="p-3 bg-primary/10 border border-primary/30 rounded-lg flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2">
                 <div className="text-xs font-medium text-primary flex items-center gap-1.5">
                   <Check className="size-4" />
                   <span>{selectedModels.length} models selected</span>
@@ -636,9 +636,9 @@ export function InstagramPage() {
                     <div
                       key={`${model.platform ?? "unknown"}-${model.external_id ?? model.id ?? Math.random()}`}
                       onClick={() => toggleModelSelection(model)}
-                      className={`p-3.5 rounded-xl border space-y-2 cursor-pointer transition-all ${
+                      className={`p-3.5 rounded-lg border space-y-2 cursor-pointer transition-all ${
                         isSelected
-                          ? "bg-primary/5 border-primary ring-1 ring-primary/50 shadow-xs"
+                          ? "bg-primary/5 border-primary ring-1 ring-primary/50"
                           : "bg-card hover:bg-muted/60 border-border/70"
                       }`}
                     >
@@ -795,7 +795,7 @@ export function InstagramPage() {
 
               {/* Custom Link Input Sub-form */}
               {showCustomLinkInput && (
-                <div className="p-3 bg-muted/60 rounded-xl border border-border/70 space-y-3 animate-in fade-in">
+                <div className="p-3 bg-muted/60 rounded-lg border border-border/70 space-y-3 animate-in fade-in">
                   <div className="text-xs font-semibold text-foreground">Add Custom Model or Resource Link</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input
@@ -881,7 +881,7 @@ export function InstagramPage() {
               </button>
               <button
                 type="submit"
-                className="pd-btn pd-btn-primary px-5 py-2 text-sm shadow-md"
+                className="pd-btn pd-btn-primary px-5 py-2 text-sm"
               >
                 {editingId ? "Update Post" : "Save & Schedule Post"}
               </button>

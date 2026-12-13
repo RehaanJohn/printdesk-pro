@@ -62,7 +62,7 @@ export function ProductsTable({ products, onSave, onDelete, uploadImage }: Produ
         </button>
       </div>
 
-      <div className="bg-card border border-border rounded-xl shadow-xs overflow-hidden">
+      <div className="pd-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">

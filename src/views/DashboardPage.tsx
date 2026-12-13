@@ -29,7 +29,7 @@ export function DashboardPage() {
           <h2 className="text-lg font-semibold mb-4">Completed Orders</h2>
           {loading ? (
             <div className="flex items-center justify-center h-32">
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
+              <div className="animate-spin rounded-full h-6 w-6 border-2 border-line border-t-primary" />
             </div>
           ) : (
             <PastOrdersTable orders={deliveredOrders} />

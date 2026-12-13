@@ -149,12 +149,12 @@ export const STATUS_LABEL: Record<string, string> = {
   new: "New", estimating: "Reading", estimated: "Estimated", sliced: "Sliced", manual: "Manual",
 };
 export const STATUS_TONE: Record<string, string> = {
-  quote: "bg-muted text-muted-foreground", confirmed: "bg-sky-500/15 text-sky-300", printing: "bg-blue-500/15 text-blue-300",
-  ready: "bg-purple-500/15 text-purple-300", delivered: "bg-emerald-500/15 text-emerald-300", cancelled: "bg-rose-500/15 text-rose-300",
-  waiting: "bg-amber-500/15 text-amber-300", slicing: "bg-violet-500/15 text-violet-300", failed: "bg-rose-500/15 text-rose-300",
-  done: "bg-emerald-500/15 text-emerald-300", sliced: "bg-emerald-500/15 text-emerald-300",
-  estimated: "bg-muted text-muted-foreground", estimating: "bg-violet-500/15 text-violet-300", new: "bg-muted text-muted-foreground",
-  manual: "bg-muted text-muted-foreground",
+  // night-ops: grey = not started, steel = in hand, yellow = needs you, green = done, red = lost
+  quote: "bg-gray-800 text-gray-300", new: "bg-gray-800 text-gray-300", manual: "bg-gray-800 text-gray-300", estimated: "bg-gray-800 text-gray-300",
+  estimating: "bg-sky-500/15 text-sky-300", slicing: "bg-sky-500/15 text-sky-300", confirmed: "bg-sky-500/15 text-sky-300",
+  printing: "bg-emerald-500/15 text-emerald-300", waiting: "bg-amber-500/15 text-amber-300", ready: "bg-amber-500/15 text-amber-300",
+  sliced: "bg-violet-500/15 text-violet-300", delivered: "bg-emerald-500/10 text-emerald-400", done: "bg-emerald-500/10 text-emerald-400",
+  cancelled: "bg-rose-500/15 text-rose-300", failed: "bg-rose-500/15 text-rose-300",
 };
 
 // --- the ERP intents (Batsy's batsy/shop/ops.py): the same door the voice tools use. Every answer is a Receipt. ---

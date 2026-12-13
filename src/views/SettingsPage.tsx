@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Info, Monitor, Moon, Sun, Palette, Users } from "lucide-react";
+import { Info, Keyboard, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { api } from "@/lib/batsy";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { useTheme } from "next-themes";
+import { NAV } from "@/components/layout/nav";
 
 interface StaffRow { login: string; name: string; role: "admin" | "staff" }
 
@@ -73,70 +73,30 @@ function StaffCard() {
 
 export function SettingsPage() {
   const { isAdmin } = useAuth();
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   return (
     <AppShell>
-      <PageHeader title="Settings" subtitle="Workspace preferences and appearance." />
+      <PageHeader title="Settings" subtitle="Who can use the site, and the keys that get you anywhere fast." />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="space-y-6">
-          <div className="pd-card p-5 space-y-5">
-            <div className="flex items-center gap-2 text-sm font-semibold">
-              <Palette className="size-4 text-primary" />
-              Appearance
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="space-y-5">
+          <div className="pd-card p-5">
+            <div className="flex items-center gap-2 mb-4 text-sm font-semibold">
+              <Keyboard className="size-4 text-primary" />
+              Keyboard
             </div>
-
-            <div className="space-y-4">
-              <div>
-                <div className="text-sm">Theme preference</div>
-                <div className="text-xs text-muted-foreground">
-                  Choose how DreamForge looks to you.
-                </div>
-              </div>
-              
-              {mounted ? (
-                <div className="grid grid-cols-3 gap-3">
-                  <button
-                    onClick={() => setTheme("light")}
-                    className={[
-                      "flex flex-col items-center justify-center gap-2 rounded-xl border p-4 transition-all hover:bg-muted/50",
-                      theme === "light" ? "border-primary bg-primary/5 text-primary" : "border-border/70 text-muted-foreground"
-                    ].join(" ")}
-                  >
-                    <Sun className="size-5" />
-                    <span className="text-xs font-medium">Light</span>
-                  </button>
-                  <button
-                    onClick={() => setTheme("dark")}
-                    className={[
-                      "flex flex-col items-center justify-center gap-2 rounded-xl border p-4 transition-all hover:bg-muted/50",
-                      theme === "dark" ? "border-primary bg-primary/5 text-primary" : "border-border/70 text-muted-foreground"
-                    ].join(" ")}
-                  >
-                    <Moon className="size-5" />
-                    <span className="text-xs font-medium">Dark</span>
-                  </button>
-                  <button
-                    onClick={() => setTheme("system")}
-                    className={[
-                      "flex flex-col items-center justify-center gap-2 rounded-xl border p-4 transition-all hover:bg-muted/50",
-                      theme === "system" ? "border-primary bg-primary/5 text-primary" : "border-border/70 text-muted-foreground"
-                    ].join(" ")}
-                  >
-                    <Monitor className="size-5" />
-                    <span className="text-xs font-medium">System</span>
-                  </button>
-                </div>
-              ) : (
-                <div className="h-[88px] rounded-xl border border-border/70 bg-muted/20 animate-pulse" />
-              )}
-            </div>
+            <ul className="divide-y divide-border text-sm">
+              <li className="flex items-center justify-between py-2.5">
+                <span className="text-muted-foreground">Jump to a page or ask Batsy</span>
+                <span className="flex gap-1"><span className="pd-kbd">⌘</span><span className="pd-kbd">K</span><span className="text-gray-600 px-1">or</span><span className="pd-kbd">/</span></span>
+              </li>
+              {NAV.map((n) => (
+                <li key={n.to} className="flex items-center justify-between py-2.5">
+                  <span className="flex items-center gap-2.5 text-muted-foreground"><n.icon className="size-4" />{n.label}</span>
+                  <span className="flex gap-1"><span className="pd-kbd">G</span><span className="pd-kbd">{n.key.toUpperCase()}</span></span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
