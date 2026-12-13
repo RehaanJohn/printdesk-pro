@@ -34,3 +34,6 @@ dist-ssr
 
 # secrets (the service-role key) live here, never in the committed .env
 .env*.local
+
+# env files hold keys: never commit
+.env
