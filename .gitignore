@@ -33,4 +33,5 @@ dist-ssr
 .vercel
 
 # secrets (the service-role key) live here, never in the committed .env
+.env
 .env*.local
