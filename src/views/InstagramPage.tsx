@@ -36,9 +36,9 @@ import {
 } from "@/components/ui/dialog";
 
 const STATUSES: { id: ScheduledPostStatus; label: string; color: string }[] = [
-  { id: "draft", label: "Draft", color: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200 border-gray-300" },
-  { id: "scheduled", label: "Scheduled", color: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200 border-blue-300" },
-  { id: "posted", label: "Posted", color: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200 border-green-300" },
+  { id: "draft", label: "Draft", color: "bg-gray-800 text-gray-300 border-gray-700" },
+  { id: "scheduled", label: "Scheduled", color: "bg-sky-500/15 text-sky-300 border-sky-500/30" },
+  { id: "posted", label: "Posted", color: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" },
 ];
 
 const PUBLISH_LABEL: Record<string, { text: string; cls: string }> = {
@@ -56,7 +56,7 @@ function PublishBadge({ post }: { post: { publishState?: string; permalink?: str
   if (!info) return null;
   return (
     <span className="inline-flex items-center gap-1.5 flex-wrap">
-      <span className={`text-[10px] px-2 py-0.5 rounded-full border font-medium ${info.cls}`}>{info.text}</span>
+      <span className={`text-[10px] px-2 py-0.5 rounded-md border font-medium ${info.cls}`}>{info.text}</span>
       {post.permalink && (
         <a href={post.permalink} target="_blank" rel="noreferrer" className="text-[10px] underline text-primary">
           View on Instagram
@@ -88,11 +88,11 @@ function PostApproval({ post }: { post: { id: string; status: string } }) {
   return (
     <div className="space-y-1.5 text-xs">
       <div className="flex gap-2">
-        <button disabled={busy} onClick={() => run("preview")} className="px-2 py-1 rounded-md border border-border hover:bg-muted">
+        <button disabled={busy} onClick={() => run("preview")} className="h-8 px-2.5 rounded-md border border-line bg-raised hover:border-gray-500 transition-colors">
           Preview for Instagram
         </button>
         {post.status === "draft" && (
-          <button disabled={busy} onClick={() => run("approve")} className="px-2 py-1 rounded-md border border-primary/50 text-primary hover:bg-primary/10">
+          <button disabled={busy} onClick={() => run("approve")} className="h-8 px-2.5 rounded-md border border-primary/50 text-primary hover:bg-primary/10 transition-colors">
             Approve &amp; schedule
           </button>
         )}
@@ -102,7 +102,7 @@ function PostApproval({ post }: { post: { id: string; status: string } }) {
           <p>{r.say}</p>
           {r.issues.length > 0 && <ul className="list-disc pl-4 text-rose-400">{r.issues.map((i) => <li key={i}>{i}</li>)}</ul>}
           {r.state === "awaiting_approval" && r.confirm_token && (
-            <button disabled={busy} onClick={() => run("approve", r.confirm_token)} className="px-2 py-1 rounded-md bg-primary text-primary-foreground">
+            <button disabled={busy} onClick={() => run("approve", r.confirm_token)} className="h-8 px-2.5 rounded-md bg-primary text-primary-foreground font-semibold">
               Confirm: publish publicly
             </button>
           )}
@@ -317,56 +317,41 @@ export function InstagramPage() {
 
   return (
     <AppShell>
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <PageHeader
-          title="Captions & Social Scheduler"
-          subtitle="Discover trending 3D models, craft captions, and plan your social posts"
-        />
-        <button
-          onClick={handleOpenNewPost}
-          className="pd-btn pd-btn-primary px-4 py-2.5 flex items-center gap-2 self-start sm:self-auto shrink-0 transition-transform active:scale-95"
-        >
-          <Plus className="size-4" />
-          <span>Create New Post</span>
-        </button>
-      </div>
+      <PageHeader
+        title="Captions"
+        subtitle="Find trending models to post about, write the caption, and plan the Instagram calendar."
+        actions={
+          <button onClick={handleOpenNewPost} className="pd-btn pd-btn-primary">
+            <Plus />
+            New post
+          </button>
+        }
+      />
 
       {/* Main Grid Layout - Spacious 12-col grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         
         {/* Left Column: Scheduled Posts & Feed (7 cols) */}
-        <div className="lg:col-span-7 space-y-6">
+        <div className="lg:col-span-7 space-y-4">
           
           {/* Calendar & Date Filter Card */}
-          <div className="pd-card p-6 shadow-sm border border-border/60 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/50">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-primary/10 rounded-lg text-primary">
-                  <Calendar className="size-5" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-base">Posts Schedule</h3>
-                  <p className="text-xs text-muted-foreground">Select a date to manage posts</p>
-                </div>
+          <div className="pd-card p-4 sm:p-5 space-y-6">
+            <div className="space-y-3 pb-4 border-b border-border">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-sm font-semibold flex items-center gap-2"><Calendar className="size-4 text-amber-300" />Schedule</h3>
+                <label className="sr-only" htmlFor="ig-date">Pick a date</label>
+                <input id="ig-date" type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} className="pd-input !w-auto !h-8 text-xs" />
               </div>
-
-              <div className="flex items-center gap-2">
-                <input
-                  type="date"
-                  value={selectedDate}
-                  onChange={(e) => setSelectedDate(e.target.value)}
-                  className="pd-input text-sm px-3 py-1.5 font-medium border-border"
-                />
-              </div>
+              <DayStrip selected={selectedDate} onPick={setSelectedDate} count={(d) => posts.filter((p) => p.date === d).length} />
             </div>
 
             {/* Posts List for Selected Date */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <span className="pd-eyebrow">
                   For {new Date(selectedDate + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                 </span>
-                <span className="text-xs font-medium bg-muted px-2 py-0.5 rounded-full text-muted-foreground">
+                <span className="text-xs font-mono text-muted-foreground">
                   {postsForSelectedDate.length} {postsForSelectedDate.length === 1 ? "post" : "posts"}
                 </span>
               </div>
@@ -378,11 +363,11 @@ export function InstagramPage() {
                     return (
                       <div
                         key={post.id}
-                        className="p-4 bg-card rounded-lg border border-border/80 space-y-3 hover:border-primary/40 transition-all"
+                        className="p-4 bg-raised rounded-md border border-border space-y-3 hover:border-line transition-colors"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <span className="flex flex-col gap-1 items-start">
-                            <span className={`text-xs px-2.5 py-0.5 rounded-full border font-medium ${statusInfo?.color}`}>
+                            <span className={`text-xs px-2.5 py-0.5 rounded-md border font-medium ${statusInfo?.color}`}>
                               {statusInfo?.label ?? post.status}
                             </span>
                             <PublishBadge post={post} />
@@ -429,7 +414,7 @@ export function InstagramPage() {
                                   href={lm.url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="text-xs bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition-all max-w-xs truncate"
+                                  className="text-xs bg-background hover:border-gray-500 text-foreground/90 border border-line px-2.5 py-1 rounded-md flex items-center gap-1.5 transition-colors max-w-xs truncate"
                                   title={`${lm.title} (${lm.platform})`}
                                 >
                                   <ExternalLink className="size-3 shrink-0" />
@@ -444,20 +429,18 @@ export function InstagramPage() {
                   })}
                 </div>
               ) : (
-                <div className="text-center py-10 px-4 bg-muted/20 border border-dashed border-border rounded-lg space-y-3">
-                  <div className="size-10 rounded-full bg-muted flex items-center justify-center mx-auto text-muted-foreground">
-                    <Calendar className="size-5" />
-                  </div>
-                  <div className="text-sm font-medium">No posts scheduled for this date</div>
+                <div className="text-center py-10 px-4 border border-dashed border-line rounded-lg space-y-3">
+                  <Calendar className="size-6 mx-auto text-gray-600" />
+                  <div className="text-sm font-medium">Nothing planned for this day</div>
                   <p className="text-xs text-muted-foreground max-w-xs mx-auto">
-                    Select models from trending list or click &quot;Create New Post&quot; to plan your content.
+                    Pick models from the trending list, or start a post for this day.
                   </p>
                   <button
                     onClick={handleOpenNewPost}
                     className="pd-btn pd-btn-outline text-xs px-3 py-1.5 inline-flex items-center gap-1.5"
                   >
                     <Plus className="size-3.5" />
-                    <span>Schedule Post for {selectedDate}</span>
+                    <span>Plan a post for this day</span>
                   </button>
                 </div>
               )}
@@ -465,11 +448,11 @@ export function InstagramPage() {
           </div>
 
           {/* Upcoming Posts Feed (30 days) */}
-          <div className="pd-card p-6 shadow-sm border border-border/60 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-border/50">
-              <h3 className="font-semibold text-base flex items-center gap-2">
+          <div className="pd-card p-4 sm:p-5 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
+              <h3 className="text-sm font-semibold flex items-center gap-2">
                 <Clock className="size-4 text-primary" />
-                Upcoming Feed (Next 30 Days)
+                Next 30 days
               </h3>
               <span className="text-xs text-muted-foreground font-medium">
                 {upcomingPosts.length} scheduled
@@ -488,12 +471,12 @@ export function InstagramPage() {
                   return (
                     <div
                       key={post.id}
-                      className="p-3.5 bg-muted/40 hover:bg-muted/80 rounded-lg border border-border/50 space-y-2 transition-all flex items-start justify-between gap-3"
+                      className="p-3 bg-raised hover:border-line rounded-md border border-border transition-colors flex items-start justify-between gap-3"
                     >
                       <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-primary">{formattedDate}</span>
-                          <span className={`text-[10px] px-2 py-0.5 rounded-full border font-medium ${statusInfo?.color}`}>
+                          <span className="text-xs font-mono font-semibold text-amber-300">{formattedDate}</span>
+                          <span className={`text-[10px] px-2 py-0.5 rounded-md border font-medium ${statusInfo?.color}`}>
                             {statusInfo?.label ?? post.status}
                           </span>
                           <PublishBadge post={post} />
@@ -544,15 +527,15 @@ export function InstagramPage() {
         </div>
 
         {/* Right Column: Trending Models Explorer (5 cols) */}
-        <div className="lg:col-span-5 space-y-6">
-          <div className="pd-card p-6 shadow-sm border border-border/60 space-y-4">
-            <div className="flex flex-col space-y-3 pb-3 border-b border-border/50">
+        <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-[4.75rem] self-start">
+          <div className="pd-card p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col space-y-3 pb-3 border-b border-border">
               <div className="flex items-center justify-between">
-                <h3 className="font-semibold text-base flex items-center gap-2">
+                <h3 className="text-sm font-semibold flex items-center gap-2">
                   <TrendingUp className="size-4 text-primary" />
                   <span>Trending 3D Models</span>
                   {activeTopic && (
-                    <span className="flex items-center gap-1 text-xs font-medium bg-primary text-primary-foreground px-2 py-0.5 rounded-full">
+                    <span className="flex items-center gap-1 text-xs font-medium bg-primary text-primary-foreground px-2 py-0.5 rounded-md">
                       {activeTopic}
                       <button
                         onClick={() => setActiveTopic("")}
@@ -568,7 +551,7 @@ export function InstagramPage() {
                   <button
                     onClick={() => handleTriggerScraper()}
                     disabled={isScraping}
-                    className="p-2 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 rounded-lg disabled:opacity-50 transition-all"
+                    className="size-9 grid place-items-center bg-primary text-primary-foreground hover:bg-amber-300 rounded-md disabled:opacity-50 transition-colors"
                     title="Sync latest models from Printables & MakerWorld"
                   >
                     <CloudLightning className={`size-4 ${isScraping ? "animate-bounce" : ""}`} />
@@ -576,7 +559,7 @@ export function InstagramPage() {
                   <button
                     onClick={() => handleTriggerScraper(activeTopic)}
                     disabled={isRefetching}
-                    className="p-2 bg-muted hover:bg-muted/80 text-muted-foreground border border-border rounded-lg disabled:opacity-50 transition-all"
+                    className="size-9 grid place-items-center bg-raised hover:border-gray-500 text-muted-foreground border border-line rounded-md disabled:opacity-50 transition-colors"
                     title="Reload from scraper"
                   >
                     <RefreshCw className={`size-4 ${isRefetching ? "animate-spin" : ""}`} />
@@ -591,16 +574,16 @@ export function InstagramPage() {
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                   placeholder="Enter keyword (e.g. Star Wars, Organizer)..."
-                  className="flex-1 px-3 py-2 text-sm bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="pd-input flex-1" aria-label="Topic to search"
                   onKeyDown={(e) => e.key === "Enter" && handleTriggerScraper()}
                 />
                 <button
                   onClick={handleSurpriseMe}
                   disabled={isScraping}
-                  className="px-3 py-2 text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/20 rounded-lg transition-all flex items-center gap-1.5 shrink-0"
+                  className="pd-btn pd-btn-ghost text-amber-300 shrink-0"
                   title="Random trending topic"
                 >
-                  <Sparkles className="size-3.5 text-amber-500" />
+                  <Sparkles className="size-3.5" />
                   <span>Surprise Me</span>
                 </button>
               </div>
@@ -608,14 +591,14 @@ export function InstagramPage() {
 
             {/* Selection Banner */}
             {selectedModels.length > 0 && (
-              <div className="p-3 bg-primary/10 border border-primary/30 rounded-lg flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2">
+              <div className="p-3 bg-primary/[0.07] border border-primary/30 rounded-md flex items-center justify-between gap-3 pd-fade-in">
                 <div className="text-xs font-medium text-primary flex items-center gap-1.5">
                   <Check className="size-4" />
                   <span>{selectedModels.length} models selected</span>
                 </div>
                 <button
                   onClick={handleCreatePostWithSelected}
-                  className="pd-btn pd-btn-primary px-3 py-1.5 text-xs shadow-sm flex items-center gap-1.5"
+                  className="pd-btn pd-btn-primary h-8 text-xs"
                 >
                   <Plus className="size-3.5" />
                   <span>Form Post</span>
@@ -671,7 +654,7 @@ export function InstagramPage() {
 
                           <div className="flex items-center justify-between text-xs text-muted-foreground mt-1.5">
                             <span className="truncate">by {model.creator || "Unknown"}</span>
-                            <span className="text-[10px] font-semibold bg-muted px-2 py-0.5 rounded border border-border shrink-0">
+                            <span className="text-[10px] font-semibold bg-background px-2 py-0.5 rounded border border-line shrink-0">
                               {model.platform}
                             </span>
                           </div>
@@ -710,7 +693,7 @@ export function InstagramPage() {
       {/* POP-UP POST EDITOR MODAL */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-6">
-          <DialogHeader className="pb-3 border-b border-border/50">
+          <DialogHeader className="pb-3 border-b border-border">
             <DialogTitle className="text-lg font-semibold flex items-center gap-2">
               <Share2 className="size-5 text-primary" />
               <span>{editingId ? "Edit Scheduled Post" : "Create New Post"}</span>
@@ -776,7 +759,7 @@ export function InstagramPage() {
             </div>
 
             {/* Linked Models & Links Section */}
-            <div className="space-y-3 pt-2 border-t border-border/50">
+            <div className="space-y-3 pt-2 border-t border-border">
               <div className="flex items-center justify-between">
                 <label className="pd-label mb-0 flex items-center gap-1.5">
                   <Layers className="size-4 text-primary" />
@@ -795,7 +778,7 @@ export function InstagramPage() {
 
               {/* Custom Link Input Sub-form */}
               {showCustomLinkInput && (
-                <div className="p-3 bg-muted/60 rounded-lg border border-border/70 space-y-3 animate-in fade-in">
+                <div className="p-3 bg-raised rounded-md border border-border space-y-3 pd-fade-in">
                   <div className="text-xs font-semibold text-foreground">Add Custom Model or Resource Link</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input
@@ -838,7 +821,7 @@ export function InstagramPage() {
                   {linkedModels.map((lm) => (
                     <div
                       key={lm.id}
-                      className="flex items-center justify-between p-2.5 bg-card rounded-lg border border-border text-xs"
+                      className="flex items-center justify-between p-2.5 bg-raised rounded-md border border-border text-xs"
                     >
                       <div className="flex items-center gap-2 min-w-0 pr-2">
                         <span className="px-1.5 py-0.5 rounded bg-muted text-[10px] font-semibold shrink-0">
@@ -871,7 +854,7 @@ export function InstagramPage() {
               )}
             </div>
 
-            <DialogFooter className="pt-4 border-t border-border/50 gap-2">
+            <DialogFooter className="pt-4 border-t border-border gap-2">
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
@@ -890,5 +873,41 @@ export function InstagramPage() {
         </DialogContent>
       </Dialog>
     </AppShell>
+  );
+}
+
+/** Two weeks at a glance: tap a day, a dot per planned post. */
+function DayStrip({ selected, onPick, count }: { selected: string; onPick: (d: string) => void; count: (d: string) => number }) {
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const today = new Date();
+  const todayIso = iso(today);
+  const days = Array.from({ length: 14 }, (_, i) => {
+    const d = new Date(today);
+    d.setDate(today.getDate() - 2 + i);
+    return d;
+  });
+  return (
+    <div className="grid grid-cols-7 sm:grid-cols-14 gap-1" role="listbox" aria-label="Days">
+      {days.map((d) => {
+        const v = iso(d);
+        const n = count(v);
+        const on = v === selected;
+        return (
+          <button
+            key={v}
+            role="option"
+            aria-selected={on}
+            onClick={() => onPick(v)}
+            className={`h-14 rounded-md border flex flex-col items-center justify-center gap-0.5 transition-colors ${on ? "border-primary bg-primary/10" : "border-border bg-raised hover:border-line"}`}
+          >
+            <span className={`text-[10px] uppercase ${on ? "text-amber-300" : "text-gray-500"}`}>{d.toLocaleDateString("en-IN", { weekday: "short" }).slice(0, 2)}</span>
+            <span className={`text-sm font-mono font-semibold tabular-nums ${on ? "text-primary" : v === todayIso ? "text-foreground" : "text-foreground/80"}`}>{d.getDate()}</span>
+            <span className="flex gap-0.5 h-1">
+              {Array.from({ length: Math.min(n, 3) }, (_, i) => <span key={i} className="size-1 rounded-full bg-amber-400" />)}
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }

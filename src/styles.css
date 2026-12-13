@@ -264,12 +264,14 @@
   .pd-btn-primary:hover:not(:disabled) {
     background: #ffd43b;
   }
-  .pd-btn-ghost {
+  .pd-btn-ghost,
+  .pd-btn-outline {
     background: var(--color-raised);
     color: var(--color-foreground);
     border-color: var(--color-line);
   }
-  .pd-btn-ghost:hover:not(:disabled) {
+  .pd-btn-ghost:hover:not(:disabled),
+  .pd-btn-outline:hover:not(:disabled) {
     background: #1d2228;
     border-color: #39414b;
   }

@@ -43,7 +43,7 @@ function StaffCard() {
           <li key={r.login} className="py-2 flex items-center justify-between gap-3">
             <span className="min-w-0"><span className="font-medium">{r.name}</span> <span className="text-muted-foreground break-all">{r.login}</span></span>
             <span className="flex items-center gap-2 shrink-0">
-              <span className="text-xs px-2 py-0.5 rounded-full border border-border">{r.role}</span>
+              <span className="text-[11px] px-1.5 py-0.5 rounded-md border border-line font-mono">{r.role}</span>
               {r.role !== "admin" && (
                 <button disabled={busy} onClick={() => send({ action: "remove", login: r.login }, `${r.name} removed`)} className="text-xs text-rose-400 hover:underline">
                   Remove
@@ -63,9 +63,9 @@ function StaffCard() {
           send({ login: l, name: name.trim() || l, role: "staff" }, `${name.trim() || l} can use the site as staff`).then(() => { setLogin(""); setName(""); });
         }}
       >
-        <input value={login} onChange={(e) => setLogin(e.target.value)} placeholder="login, e.g. name@gmail.com" className="px-3 py-2 rounded-md border border-border bg-background text-sm" />
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className="px-3 py-2 rounded-md border border-border bg-background text-sm" />
-        <button disabled={busy || !login.trim()} className="px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm disabled:opacity-50">Add as staff</button>
+        <input value={login} onChange={(e) => setLogin(e.target.value)} placeholder="login, e.g. name@gmail.com" className="pd-input" />
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className="pd-input" />
+        <button disabled={busy || !login.trim()} className="pd-btn pd-btn-primary">Add as staff</button>
       </form>
     </div>
   );

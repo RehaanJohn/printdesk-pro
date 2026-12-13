@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { BatsyGate, Panel, Spinner } from "@/components/shop/ui";
+import { BatsyGate, Spinner } from "@/components/shop/ui";
 import { useBatsyMe } from "@/hooks/useShop";
 import { api, type BrainAction } from "@/lib/batsy";
 
@@ -31,7 +31,7 @@ function describe(a: BrainAction): string {
 export function BrainPage() {
   return (
     <AppShell>
-      <PageHeader title="Ask Batsy" subtitle="It sees the print queue, orders, failures and (for the admin) the money. The local model answers quick questions; Claude on the workstation takes the hard ones." />
+      <PageHeader title="Ask Batsy" subtitle="It sees the queue, orders, failures and, for the admin, the money. The local model takes quick questions; Claude on the workstation takes the hard ones." />
       <BatsyGate><Chat /></BatsyGate>
     </AppShell>
   );
@@ -89,53 +89,97 @@ function Chat() {
   };
 
   return (
-    <Panel className="min-h-[55vh] flex flex-col">
-      <div className="flex-1 space-y-5">
+    <section className="pd-card flex flex-col h-[calc(100dvh-16rem)] min-h-[26rem] md:h-[calc(100dvh-14.5rem)] overflow-hidden" aria-label="Chat with Batsy">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-6" aria-live="polite">
         {msgs.length === 0 && (
-          <div className="flex flex-wrap gap-2">
-            {(isAdmin ? IDEAS_ADMIN : IDEAS_STAFF).map((i) => (
-              <button key={i} onClick={() => ask(i)} className="text-xs rounded-full border border-border px-3 py-1.5 text-muted-foreground hover:text-foreground hover:border-primary/50">{i}</button>
-            ))}
+          <div className="h-full flex flex-col justify-end">
+            <div className="flex items-center gap-2.5 mb-4">
+              <span className="size-8 rounded-md bg-primary/10 border border-primary/25 grid place-items-center"><Brain className="size-4 text-primary" /></span>
+              <div>
+                <div className="text-sm font-medium">What do you want to know?</div>
+                <div className="text-xs text-muted-foreground">Batsy answers from the live queue, orders and costs.</div>
+              </div>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-2">
+              {(isAdmin ? IDEAS_ADMIN : IDEAS_STAFF).map((i) => (
+                <button key={i} onClick={() => ask(i)} className="text-left text-[13px] rounded-md border border-border bg-raised px-3 py-2.5 text-muted-foreground hover:text-foreground hover:border-line hover:-translate-y-px transition-[color,border-color,transform]">
+                  {i}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         {msgs.map((m, mi) => (
-          <div key={mi} className={m.role === "you" ? "flex justify-end" : ""}>
+          <div key={mi} className={m.role === "you" ? "flex justify-end" : "flex gap-3"}>
             {m.role === "you" ? (
-              <div className="max-w-[80%] rounded-lg bg-primary text-primary-foreground px-4 py-2.5 text-sm">{m.text}</div>
+              <div className="max-w-[80%] rounded-lg rounded-br-sm bg-raised border border-line px-3.5 py-2.5 text-sm whitespace-pre-wrap">{m.text}</div>
             ) : (
-              <div className="max-w-[90%]">
-                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mb-1.5">
-                  {m.by === "claude" ? <Sparkles className="size-3 text-amber-300" /> : <Brain className="size-3 text-primary" />}
-                  {m.by === "claude" ? "Claude (workstation)" : m.by === "error" ? "couldn't answer" : "Batsy (local)"}
-                </div>
-                <div className={`text-sm whitespace-pre-wrap leading-relaxed ${m.by === "error" ? "text-rose-300" : ""}`}>{m.text}</div>
-                {isAdmin && m.actions && m.actions.length > 0 && (
-                  <div className="mt-3 space-y-1.5">
-                    {m.actions.map((a, ai) => {
-                      const done = m.applied?.includes(ai);
-                      return (
-                        <button key={ai} disabled={done} onClick={() => apply(mi, ai, a)}
-                                className={`w-full text-left text-xs rounded-md border px-3 py-2 flex items-center gap-2 ${done ? "border-emerald-500/30 text-emerald-300" : "border-border hover:border-primary/60"}`}>
-                          {done ? <Check className="size-3.5" /> : <span className="text-primary">Apply</span>}{describe(a)}
-                        </button>
-                      );
-                    })}
+              <>
+                <span className={`size-7 shrink-0 rounded-md grid place-items-center border ${m.by === "claude" ? "bg-amber-500/10 border-amber-500/30" : m.by === "error" ? "bg-rose-500/10 border-rose-500/30" : "bg-raised border-line"}`}>
+                  {m.by === "claude" ? <Sparkles className="size-3.5 text-amber-300" /> : <Brain className={`size-3.5 ${m.by === "error" ? "text-rose-300" : "text-primary"}`} />}
+                </span>
+                <div className="min-w-0 max-w-[min(48rem,90%)]">
+                  <div className="text-[11px] text-muted-foreground mb-1">
+                    {m.by === "claude" ? "Claude · workstation" : m.by === "error" ? "Couldn't answer" : "Batsy · local"}
                   </div>
-                )}
-              </div>
+                  <div className={`text-sm whitespace-pre-wrap leading-relaxed ${m.by === "error" ? "text-rose-300" : "text-foreground/95"}`}>{m.text}</div>
+                  {isAdmin && m.actions && m.actions.length > 0 && (
+                    <div className="mt-3 space-y-1.5">
+                      {m.actions.map((a, ai) => {
+                        const done = m.applied?.includes(ai);
+                        return (
+                          <button key={ai} disabled={done} onClick={() => apply(mi, ai, a)}
+                                  className={`w-full text-left text-xs rounded-md border px-3 h-9 flex items-center gap-2.5 transition-colors ${done ? "border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-300" : "border-line bg-raised hover:border-primary/60"}`}>
+                            {done ? <Check className="size-3.5" /> : <span className="text-[11px] font-semibold text-primary-foreground bg-primary rounded px-1.5 py-0.5">Apply</span>}
+                            <span className="truncate">{describe(a)}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </>
             )}
           </div>
         ))}
-        {busy && <div className="flex items-center gap-2 text-xs text-muted-foreground"><Spinner className="!h-3.5 !w-3.5" />{claude ? "Claude is thinking (this can take a minute)…" : "Thinking…"}</div>}
+        {busy && (
+          <div className="flex gap-3 items-center text-xs text-muted-foreground">
+            <span className="size-7 rounded-md bg-raised border border-line grid place-items-center"><Spinner className="!h-3.5 !w-3.5" /></span>
+            {claude ? "Claude is working on it. This can take a minute." : "Thinking…"}
+          </div>
+        )}
         <div ref={end} />
       </div>
-      <form onSubmit={(e) => { e.preventDefault(); ask(text); }} className="mt-5 flex gap-2 items-center">
-        <input className="pd-input flex-1" value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask about orders, the queue, failures, prices…" disabled={busy} />
-        <label className="flex items-center gap-1.5 text-xs text-muted-foreground shrink-0 cursor-pointer" title="Skip the local model">
-          <input type="checkbox" checked={claude} onChange={(e) => setClaude(e.target.checked)} />Claude
-        </label>
-        <button className="pd-btn pd-btn-primary" disabled={busy || !text.trim()}><Send className="size-4" /></button>
+
+      <form onSubmit={(e) => { e.preventDefault(); ask(text); }} className="border-t border-border p-3 sm:p-4 bg-card">
+        <div className="flex items-end gap-2 rounded-lg border border-line bg-raised p-1.5 focus-within:border-ring focus-within:shadow-[0_0_0_3px_rgba(245,197,24,0.15)] transition-[border-color,box-shadow]">
+          <label htmlFor="ask-batsy" className="sr-only">Ask Batsy</label>
+          <textarea
+            id="ask-batsy"
+            rows={1}
+            className="flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none focus-visible:outline-none max-h-40 placeholder:text-gray-500"
+            value={text}
+            onChange={(e) => { setText(e.target.value); e.target.style.height = "auto"; e.target.style.height = `${e.target.scrollHeight}px`; }}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(text); } }}
+            placeholder="Ask about orders, the queue, failures, prices…"
+            disabled={busy}
+          />
+          <div className="flex p-0.5 rounded-md border border-border bg-background shrink-0" role="radiogroup" aria-label="Who answers">
+            {[{ v: false, l: "Local" }, { v: true, l: "Claude" }].map((o) => (
+              <button key={o.l} type="button" role="radio" aria-checked={claude === o.v} onClick={() => setClaude(o.v)}
+                title={o.v ? "Skip the local model and go straight to Claude" : "Batsy's local model first; Claude only when it's hard"}
+                className={`h-8 px-2.5 rounded text-xs font-medium transition-colors ${claude === o.v ? "bg-raised text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                {o.l}
+              </button>
+            ))}
+          </div>
+          <button className="pd-btn pd-btn-primary size-9 px-0 shrink-0" disabled={busy || !text.trim()} aria-label="Send"><Send /></button>
+        </div>
+        <div className="flex justify-between mt-2 px-1 text-[11px] text-gray-500">
+          <span><span className="pd-kbd">↵</span> send · <span className="pd-kbd">⇧</span><span className="pd-kbd">↵</span> new line</span>
+          {msgs.length > 0 && <button type="button" onClick={() => setMsgs([])} className="hover:text-foreground">Clear chat</button>}
+        </div>
       </form>
-    </Panel>
+    </section>
   );
 }

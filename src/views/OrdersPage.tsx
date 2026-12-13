@@ -8,12 +8,10 @@ export function OrdersPage() {
   return (
     <AppShell>
       <PageHeader
-        title="New Order"
-        subtitle="Create a new print order."
+        title="New order"
+        subtitle="Log a job by hand. For a customer's model file, the Slicer measures and prices it for you."
       />
-      <div className="max-w-2xl">
-        <AddOrderForm />
-      </div>
+      <AddOrderForm />
     </AppShell>
   );
 }

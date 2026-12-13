@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { formatINR } from "@/lib/pricing";
 import type { Product } from "@/lib/types";
-import { Edit2, Trash2, CheckCircle2, XCircle, Search, Plus } from "lucide-react";
+import { Edit2, Trash2, CheckCircle2, XCircle, Search, Plus, LayoutGrid, Rows3, ImageOff, Star } from "lucide-react";
 import { ProductDialog } from "./ProductDialog";
 
 interface ProductsTableProps {
@@ -11,155 +11,155 @@ interface ProductsTableProps {
   uploadImage?: (file: File) => Promise<string>;
 }
 
+const CATS = ["Gaming & Anime", "Pop Culture & Sports", "Desk & Functional", "Sculptures & Decor", "Custom Gifts & Wearables"];
+
 export function ProductsTable({ products, onSave, onDelete, uploadImage }: ProductsTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [cat, setCat] = useState("");
+  const [view, setView] = useState<"grid" | "table">("grid");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | undefined>();
 
-  const filteredProducts = products.filter((p) =>
-    p.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.category.toLowerCase().includes(searchTerm.toLowerCase())
+  const needle = searchTerm.toLowerCase();
+  const filteredProducts = products.filter(
+    (p) => (!cat || p.category === cat) && (p.title.toLowerCase().includes(needle) || p.category.toLowerCase().includes(needle)),
   );
+  const live = products.filter((p) => p.is_available).length;
 
   const handleEdit = (product: Product) => {
     setEditingProduct(product);
     setDialogOpen(true);
   };
-
   const handleCreate = () => {
     setEditingProduct(undefined);
     setDialogOpen(true);
   };
-
   const handleSave = async (data: Partial<Product>) => {
     await onSave(editingProduct?.id || null, data);
   };
-
-  const handleDelete = async (id: string) => {
-    if (confirm("Are you sure you want to delete this product?")) {
-      await onDelete(id);
-    }
+  const handleDelete = async (p: Product) => {
+    if (confirm(`Delete “${p.title}” from the website?`)) await onDelete(p.id);
   };
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-          <input
-            className="pd-input pl-9"
-            placeholder="Search products..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+      <div className="flex flex-col lg:flex-row gap-3 lg:items-center">
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+          {["", ...CATS].map((c) => {
+            const n = c ? products.filter((p) => p.category === c).length : products.length;
+            return (
+              <button key={c || "all"} onClick={() => setCat(c)}
+                className={`h-8 px-3 rounded-md text-xs whitespace-nowrap border transition-colors ${cat === c ? "border-primary/60 bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}>
+                {c || "All"} <span className="font-mono opacity-60 ml-0.5">{n}</span>
+              </button>
+            );
+          })}
         </div>
-        <button
-          onClick={handleCreate}
-          className="pd-btn pd-btn-primary px-4 py-2 flex items-center gap-2"
-        >
-          <Plus className="size-4" />
-          New Product
-        </button>
+        <div className="flex gap-2 lg:ml-auto">
+          <label className="relative flex-1 lg:w-60 lg:flex-none">
+            <span className="sr-only">Search products</span>
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+            <input className="pd-input pl-9" placeholder="Search products" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+          </label>
+          <div className="flex p-0.5 rounded-md border border-line bg-raised" role="group" aria-label="View">
+            <button onClick={() => setView("grid")} aria-pressed={view === "grid"} title="Grid" aria-label="Grid view" className={`size-8 grid place-items-center rounded ${view === "grid" ? "bg-accent text-foreground" : "text-muted-foreground"}`}><LayoutGrid className="size-4" /></button>
+            <button onClick={() => setView("table")} aria-pressed={view === "table"} title="Table" aria-label="Table view" className={`size-8 grid place-items-center rounded ${view === "table" ? "bg-accent text-foreground" : "text-muted-foreground"}`}><Rows3 className="size-4" /></button>
+          </div>
+          <button onClick={handleCreate} className="pd-btn pd-btn-primary">
+            <Plus /> <span className="hidden sm:inline">New product</span>
+          </button>
+        </div>
       </div>
 
-      <div className="pd-card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
-              <tr>
-                <th className="px-6 py-4 font-semibold">Image</th>
-                <th className="px-6 py-4 font-semibold">Title</th>
-                <th className="px-6 py-4 font-semibold">Category</th>
-                <th className="px-6 py-4 font-semibold text-right">Base Price</th>
-                <th className="px-6 py-4 font-semibold text-center">Featured</th>
-                <th className="px-6 py-4 font-semibold text-center">Available</th>
-                <th className="px-6 py-4 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/50">
-              {filteredProducts.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="px-6 py-8 text-center text-muted-foreground">
-                    No products found.
-                  </td>
+      <div className="text-xs text-muted-foreground font-mono">{live} live · {products.length - live} hidden · {products.filter((p) => p.featured).length} featured</div>
+
+      {filteredProducts.length === 0 ? (
+        <div className="pd-card py-14 text-center">
+          <ImageOff className="size-6 mx-auto text-gray-600" />
+          <div className="mt-3 text-sm font-medium">No products here</div>
+          <div className="text-xs text-muted-foreground mt-1">{searchTerm || cat ? "Clear the filter or try another word." : "Add the first one with New product."}</div>
+        </div>
+      ) : view === "grid" ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3">
+          {filteredProducts.map((p) => (
+            <article key={p.id} className={`group pd-card overflow-hidden transition-[border-color,transform] duration-150 hover:border-line hover:-translate-y-0.5 ${p.is_available ? "" : "opacity-60"}`}>
+              <button onClick={() => handleEdit(p)} className="block w-full text-left" aria-label={`Edit ${p.title}`}>
+                <div className="aspect-square bg-background overflow-hidden relative">
+                  {p.image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.image_url} alt="" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" loading="lazy" />
+                  ) : (
+                    <div className="w-full h-full grid place-items-center"><ImageOff className="size-6 text-gray-600" /></div>
+                  )}
+                  <div className="absolute top-2 left-2 flex gap-1">
+                    {p.featured && <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-primary text-primary-foreground"><Star className="size-2.5 fill-current" />Featured</span>}
+                    {!p.is_available && <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-background/90 text-muted-foreground border border-line">Hidden</span>}
+                  </div>
+                </div>
+                <div className="p-3">
+                  <div className="text-sm font-medium truncate">{p.title}</div>
+                  <div className="flex items-center justify-between gap-2 mt-1">
+                    <span className="text-[11px] text-muted-foreground truncate">{p.category}</span>
+                    <span className="text-sm font-mono font-semibold tabular-nums">{formatINR(p.base_price)}</span>
+                  </div>
+                </div>
+              </button>
+              <div className="flex border-t border-border">
+                <button onClick={() => handleEdit(p)} className="flex-1 h-9 text-xs text-muted-foreground hover:text-foreground hover:bg-raised flex items-center justify-center gap-1.5"><Edit2 className="size-3.5" />Edit</button>
+                <button onClick={() => handleDelete(p)} className="w-10 h-9 border-l border-border text-muted-foreground hover:text-rose-300 hover:bg-rose-500/10 grid place-items-center" aria-label={`Delete ${p.title}`}><Trash2 className="size-3.5" /></button>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="pd-card overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="border-b border-border">
+                <tr className="[&>th]:px-4 [&>th]:h-10 [&>th]:font-normal [&>th]:pd-eyebrow">
+                  <th className="w-14"><span className="sr-only">Image</span></th>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th className="text-right">Price</th>
+                  <th className="text-center">Featured</th>
+                  <th className="text-center">Live</th>
+                  <th className="text-right"><span className="sr-only">Actions</span></th>
                 </tr>
-              ) : (
-                filteredProducts.map((product) => (
-                  <tr key={product.id} className="hover:bg-muted/10 transition-colors">
-                    <td className="px-6 py-4">
-                      {product.image_url ? (
-                        <div className="size-10 rounded-md overflow-hidden bg-muted">
-                          <img
-                            src={product.image_url}
-                            alt={product.title}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {filteredProducts.map((p) => (
+                  <tr key={p.id} className="hover:bg-raised transition-colors">
+                    <td className="px-4 py-2">
+                      {p.image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={p.image_url} alt="" className="size-10 rounded object-cover bg-background" />
                       ) : (
-                        <div className="size-10 rounded-md bg-muted/50 border border-border flex items-center justify-center text-xs text-muted-foreground">
-                          No img
-                        </div>
+                        <div className="size-10 rounded bg-background border border-border grid place-items-center"><ImageOff className="size-4 text-gray-600" /></div>
                       )}
                     </td>
-                    <td className="px-6 py-4 font-medium text-foreground">
-                      {product.title}
-                      {product.dimensions && (
-                        <div className="text-[11px] text-muted-foreground font-normal mt-0.5">
-                          {product.dimensions}
-                        </div>
-                      )}
+                    <td className="px-4 py-2 font-medium">
+                      {p.title}
+                      {p.dimensions && <div className="text-[11px] text-muted-foreground font-normal font-mono">{p.dimensions}</div>}
                     </td>
-                    <td className="px-6 py-4 text-muted-foreground">{product.category}</td>
-                    <td className="px-6 py-4 text-right font-mono font-medium text-foreground">
-                      {formatINR(product.base_price)}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      {product.featured ? (
-                        <CheckCircle2 className="size-4 text-emerald-500 mx-auto" />
-                      ) : (
-                        <XCircle className="size-4 text-muted-foreground/50 mx-auto" />
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      {product.is_available ? (
-                        <CheckCircle2 className="size-4 text-emerald-500 mx-auto" />
-                      ) : (
-                        <XCircle className="size-4 text-rose-500 mx-auto" />
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex justify-end gap-2">
-                        <button
-                          onClick={() => handleEdit(product)}
-                          className="p-1.5 text-muted-foreground hover:text-primary transition-colors bg-muted/30 hover:bg-muted/50 rounded-md"
-                          title="Edit"
-                        >
-                          <Edit2 className="size-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(product.id)}
-                          className="p-1.5 text-muted-foreground hover:text-rose-500 transition-colors bg-muted/30 hover:bg-muted/50 rounded-md"
-                          title="Delete"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
+                    <td className="px-4 py-2 text-muted-foreground text-xs">{p.category}</td>
+                    <td className="px-4 py-2 text-right font-mono tabular-nums">{formatINR(p.base_price)}</td>
+                    <td className="px-4 py-2 text-center">{p.featured ? <CheckCircle2 className="size-4 text-primary mx-auto" aria-label="Featured" /> : <span className="text-gray-600">–</span>}</td>
+                    <td className="px-4 py-2 text-center">{p.is_available ? <CheckCircle2 className="size-4 text-emerald-400 mx-auto" aria-label="Live" /> : <XCircle className="size-4 text-gray-500 mx-auto" aria-label="Hidden" />}</td>
+                    <td className="px-4 py-2 text-right">
+                      <div className="flex justify-end gap-1">
+                        <button onClick={() => handleEdit(p)} className="size-8 grid place-items-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent" title="Edit" aria-label={`Edit ${p.title}`}><Edit2 className="size-4" /></button>
+                        <button onClick={() => handleDelete(p)} className="size-8 grid place-items-center rounded-md text-muted-foreground hover:text-rose-300 hover:bg-rose-500/10" title="Delete" aria-label={`Delete ${p.title}`}><Trash2 className="size-4" /></button>
                       </div>
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
 
-      <ProductDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        product={editingProduct}
-        onSave={handleSave}
-        uploadImage={uploadImage}
-      />
+      <ProductDialog open={dialogOpen} onOpenChange={setDialogOpen} product={editingProduct} onSave={handleSave} uploadImage={uploadImage} />
     </div>
   );
 }

@@ -96,7 +96,7 @@ export function ProductDialog({ open, onOpenChange, product, onSave, uploadImage
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] bg-card border-border">
+      <DialogContent className="sm:max-w-[600px] max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-foreground">{product ? "Edit Product" : "New Product"}</DialogTitle>
         </DialogHeader>
@@ -104,7 +104,7 @@ export function ProductDialog({ open, onOpenChange, product, onSave, uploadImage
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5 col-span-2">
-              <label className="text-sm font-medium text-foreground">Title *</label>
+              <label className="pd-label !mb-0">Title *</label>
               <input
                 className="pd-input"
                 value={form.title}
@@ -115,7 +115,7 @@ export function ProductDialog({ open, onOpenChange, product, onSave, uploadImage
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-foreground">Category</label>
+              <label className="pd-label !mb-0">Category</label>
               <select
                 className="pd-input"
                 value={form.category}
@@ -128,7 +128,7 @@ export function ProductDialog({ open, onOpenChange, product, onSave, uploadImage
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-foreground">Base Price (₹) *</label>
+              <label className="pd-label !mb-0">Base Price (₹) *</label>
               <input
                 type="number"
                 className="pd-input"
@@ -141,7 +141,7 @@ export function ProductDialog({ open, onOpenChange, product, onSave, uploadImage
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-foreground">Dimensions</label>
+              <label className="pd-label !mb-0">Dimensions</label>
               <input
                 className="pd-input"
                 value={form.dimensions}
@@ -151,7 +151,7 @@ export function ProductDialog({ open, onOpenChange, product, onSave, uploadImage
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-foreground">Sort Order</label>
+              <label className="pd-label !mb-0">Sort Order</label>
               <input
                 type="number"
                 className="pd-input"
@@ -162,14 +162,14 @@ export function ProductDialog({ open, onOpenChange, product, onSave, uploadImage
             </div>
 
             <div className="flex flex-col gap-1.5 col-span-2">
-              <label className="text-sm font-medium text-foreground">Image</label>
+              <label className="pd-label !mb-0">Image</label>
               <div className="flex flex-col sm:flex-row gap-2">
                 <div className="relative flex-1">
                   <input
                     type="file"
                     accept="image/*"
                     disabled={uploadingImg || !uploadImage}
-                    className="pd-input w-full file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-[11px] file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer disabled:opacity-50"
+                    className="pd-input w-full file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-[11px] file:font-semibold file:bg-primary/15 file:text-amber-300 hover:file:bg-primary/20 cursor-pointer disabled:opacity-50"
                     onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (!file || !uploadImage) return;
@@ -202,7 +202,7 @@ export function ProductDialog({ open, onOpenChange, product, onSave, uploadImage
             </div>
 
             <div className="flex flex-col gap-1.5 col-span-2">
-              <label className="text-sm font-medium text-foreground">Description</label>
+              <label className="pd-label !mb-0">Description</label>
               <textarea
                 className="pd-input min-h-[80px]"
                 value={form.description}
@@ -212,7 +212,7 @@ export function ProductDialog({ open, onOpenChange, product, onSave, uploadImage
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-foreground">Span Class (Bento grid)</label>
+              <label className="pd-label !mb-0">Span Class (Bento grid)</label>
               <input
                 className="pd-input"
                 value={form.span_class}
@@ -248,14 +248,14 @@ export function ProductDialog({ open, onOpenChange, product, onSave, uploadImage
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="pd-btn pd-btn-ghost"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading || uploadingImg || !form.title || !form.base_price}
-              className="pd-btn pd-btn-primary px-6 py-2"
+              className="pd-btn pd-btn-primary"
             >
               {loading ? "Saving..." : "Save Product"}
             </button>

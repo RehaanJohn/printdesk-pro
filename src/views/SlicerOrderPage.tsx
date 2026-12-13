@@ -61,38 +61,38 @@ function OrderView() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col lg:flex-row lg:items-end gap-4 justify-between">
+      <div className="flex flex-col lg:flex-row lg:items-end gap-4 justify-between pb-5 border-b border-border">
         <div>
-          <Link href="/slicer" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1 mb-2"><ArrowLeft className="size-3" />Virtual Slicer</Link>
+          <Link href="/slicer" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1 mb-2"><ArrowLeft className="size-3" />Slicer</Link>
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-mono text-xs text-muted-foreground">{o.code}</span>
             <Pill status={o.status} />
             {o.external_id && <span className="text-[11px] text-muted-foreground inline-flex items-center gap-1"><Link2 className="size-3" />on the order board</span>}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight mt-1">{o.title}</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h1 className="text-[22px] sm:text-2xl font-semibold tracking-[-0.02em] mt-1.5">{o.title}</h1>
+          <p className="text-[13px] text-muted-foreground mt-1">
             {o.customer?.name || "No customer"}{o.customer?.phone ? ` · ${o.customer.phone}` : ""}{o.due ? ` · due ${o.due}` : ""}{o.created_by ? ` · by ${o.created_by}` : ""}
           </p>
-          {o.notes && <p className="text-sm text-muted-foreground mt-1">{o.notes}</p>}
+          {o.notes && <p className="text-[13px] text-muted-foreground mt-1.5 border-l-2 border-line pl-2 max-w-prose">{o.notes}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           {o.status === "quote" && (
             <button className="pd-btn pd-btn-primary" disabled={!o.parts.length || act.isPending}
                     title={stillSlicing ? "You can confirm now: Batsy finishes slicing and queues it with these settings" : ""}
                     onClick={() => act.mutate({ id: o.id, action: "confirm" })}>
-              <CheckCircle2 className="size-4" />Confirm & queue
+              <CheckCircle2 />Confirm and queue
             </button>
           )}
           {o.status === "ready" && (
-            <button className="pd-btn pd-btn-primary" onClick={() => act.mutate({ id: o.id, action: "deliver" })}><Truck className="size-4" />Delivered</button>
+            <button className="pd-btn pd-btn-primary" onClick={() => act.mutate({ id: o.id, action: "deliver" })}><Truck />Mark delivered</button>
           )}
           {!["delivered", "cancelled"].includes(o.status) && (
             <button className="pd-btn pd-btn-ghost" onClick={() => confirm(`Cancel ${o.code}? Queued jobs are removed.`) && act.mutate({ id: o.id, action: "cancel" })}>
-              <XCircle className="size-4" />Cancel
+              <XCircle />Cancel order
             </button>
           )}
           {isAdmin && (
-            <button className="pd-btn pd-btn-ghost text-rose-300" title="Delete for good"
+            <button className="pd-btn pd-btn-ghost text-rose-300 w-9 px-0" title="Delete for good" aria-label="Delete order"
                     onClick={async () => { if (confirm(`Delete ${o.code}?`)) { await act.mutateAsync({ id: o.id, action: "delete" }); router.push("/slicer"); } }}>
               <Trash2 className="size-4" />
             </button>
@@ -100,24 +100,24 @@ function OrderView() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-        <div className="xl:col-span-2 space-y-4">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_22rem] gap-4 items-start">
+        <div className="space-y-4 min-w-0">
           {editable && (
             <div
               onDragOver={(e) => { e.preventDefault(); setOver(true); }}
               onDragLeave={() => setOver(false)}
               onDrop={(e) => { e.preventDefault(); setOver(false); send(e.dataTransfer.files); }}
-              className={`rounded-lg border-2 border-dashed p-5 transition-colors ${over ? "border-primary bg-primary/5" : "border-line bg-card"}`}>
+              className={`rounded-lg border border-dashed p-4 sm:p-5 transition-colors ${over ? "border-primary bg-primary/[0.06]" : "border-line bg-card hover:border-gray-500"}`}>
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                <div className="size-10 rounded-lg bg-primary/15 text-primary grid place-items-center shrink-0"><Upload className="size-5" /></div>
+                <div className="size-10 rounded-md bg-primary/10 text-primary border border-primary/20 grid place-items-center shrink-0"><Upload className="size-5" /></div>
                 <div className="flex-1">
                   <div className="text-sm font-medium">Drop STL, 3MF, OBJ or STEP files</div>
                   <div className="text-xs text-muted-foreground">Batsy reads each one at once, then slices it with OrcaSlicer on the workstation.{presets && !presets.slicer_ready ? " (The slicer isn't set up there yet: estimates only.)" : ""}</div>
                 </div>
-                <select className="pd-input sm:w-28" value={drop.material} onChange={(e) => setDrop({ ...drop, material: e.target.value })}>
+                <select aria-label="Material" className="pd-input sm:w-28" value={drop.material} onChange={(e) => setDrop({ ...drop, material: e.target.value })}>
                   {(presets?.materials || ["PLA", "PETG"]).map((m) => <option key={m}>{m}</option>)}
                 </select>
-                <input type="number" min={1} className="pd-input sm:w-20 font-mono" value={drop.qty} title="Copies"
+                <input type="number" min={1} aria-label="Copies" className="pd-input sm:w-20 font-mono" value={drop.qty} title="Copies"
                        onChange={(e) => setDrop({ ...drop, qty: Math.max(1, Number(e.target.value) || 1) })} />
                 <button className="pd-btn pd-btn-ghost" onClick={() => fileRef.current?.click()}>Choose files</button>
                 <input ref={fileRef} type="file" multiple accept=".stl,.3mf,.obj,.step,.stp" hidden onChange={(e) => e.target.files && send(e.target.files)} />
@@ -135,9 +135,9 @@ function OrderView() {
           {editable && <ManualPart orderId={o.id} />}
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4 xl:sticky xl:top-[4.75rem]">
           <Panel>
-            <PanelTitle right={stillSlicing ? <span className="text-xs text-violet-300 flex items-center gap-1.5"><Spinner className="!h-3 !w-3" />slicing</span> : null}>Price</PanelTitle>
+            <PanelTitle right={stillSlicing ? <span className="text-xs text-sky-300 flex items-center gap-1.5"><Spinner className="!h-3 !w-3" />slicing</span> : null}>Price</PanelTitle>
             {q && o.parts.length ? (
               <div className="space-y-2 text-sm">
                 {o.parts.map((p, i) => q.lines[i] && (
@@ -148,7 +148,7 @@ function OrderView() {
                 <Row k={`Margin ${q.margin_pct}%${q.rush ? " + rush" : ""}${q.discount ? ` − ${inr(q.discount)}` : ""}`} v="" muted />
                 <div className="border-t border-border pt-3 flex items-end justify-between">
                   <span className="text-muted-foreground">{o.status === "quote" ? "Quote" : "Agreed"}</span>
-                  <span className="text-2xl font-semibold font-mono">{inr(o.charge)}</span>
+                  <span className="text-3xl font-semibold font-mono tabular-nums tracking-tight text-primary">{inr(o.charge)}</span>
                 </div>
                 {o.status !== "quote" && Math.abs(q.price - o.charge) >= 1 && (
                   <p className="text-xs text-amber-300">With the current settings it would be {inr(q.price)}.</p>
@@ -227,14 +227,14 @@ function PartCard({ part: p, presets, editable }: { part: Part; presets?: Preset
   return (
     <div className="pd-card overflow-hidden">
       <div className="flex flex-col sm:flex-row">
-        <div className="sm:w-52 h-44 sm:h-auto bg-background grid place-items-center shrink-0 relative">
+        <div className="sm:w-52 h-44 sm:h-auto bg-background border-b sm:border-b-0 sm:border-r border-border grid place-items-center shrink-0 relative">
           {p.has_preview ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={wsUrl(`/api/batsy/part/preview?id=${p.id}&k=${p.slice_key}`)} alt={`${p.name} sliced`} className="w-full h-full object-cover" />
           ) : busy ? (
-            <div className="flex flex-col items-center gap-2 text-xs text-violet-300"><Spinner />{p.status === "slicing" ? "Slicing…" : "Reading…"}</div>
-          ) : <Box className="size-9 text-muted-foreground/40" />}
-          {p.has_preview && busy && <div className="absolute top-2 left-2 text-[11px] bg-background/90 rounded-md px-2 py-0.5 text-violet-300">re-slicing…</div>}
+            <div className="flex flex-col items-center gap-2 text-xs text-sky-300"><Spinner />{p.status === "slicing" ? "Slicing…" : "Reading…"}</div>
+          ) : <Box className="size-9 text-gray-600" />}
+          {p.has_preview && busy && <div className="absolute top-2 left-2 text-[11px] bg-background/90 rounded-md px-2 py-0.5 text-sky-300">re-slicing…</div>}
         </div>
         <div className="flex-1 p-4 space-y-3 min-w-0">
           <div className="flex items-start justify-between gap-3">
@@ -266,7 +266,7 @@ function PartCard({ part: p, presets, editable }: { part: Part; presets?: Preset
         </div>
       </div>
       {open && editable && (
-        <div className="border-t border-border p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="border-t border-border bg-background/40 p-4 grid grid-cols-2 md:grid-cols-4 gap-3 pd-fade-in">
           <F label="Copies"><input type="number" min={1} className="pd-input font-mono" value={qty} onChange={(ev) => setQty(Math.max(1, Number(ev.target.value) || 1))} /></F>
           <F label="Material"><select className="pd-input" value={opt.material || "PLA"} onChange={(ev) => o("material", ev.target.value)}>{(presets?.materials || ["PLA"]).map((m) => <option key={m}>{m}</option>)}</select></F>
           <F label="Colour"><input className="pd-input" value={opt.color || ""} onChange={(ev) => o("color", ev.target.value)} placeholder="Black" /></F>
@@ -275,7 +275,7 @@ function PartCard({ part: p, presets, editable }: { part: Part; presets?: Preset
           <F label="Layer height"><select className="pd-input" value={opt.layer_height ?? ""} onChange={(ev) => o("layer_height", ev.target.value ? Number(ev.target.value) : "")}>
             <option value="">preset</option>{LAYERS.map((l) => <option key={l} value={l}>{l} mm</option>)}</select></F>
           <F label={`Infill ${opt.infill ?? "preset"}${opt.infill != null ? "%" : ""}`}>
-            <input type="range" min={0} max={100} step={5} value={opt.infill ?? 15} onChange={(ev) => o("infill", Number(ev.target.value))} className="w-full accent-[var(--primary)] mt-3" /></F>
+            <input type="range" min={0} max={100} step={5} value={opt.infill ?? 15} onChange={(ev) => o("infill", Number(ev.target.value))} className="w-full accent-[var(--color-primary)] mt-3" /></F>
           <F label="Walls"><input type="number" min={1} max={12} className="pd-input font-mono" value={opt.walls ?? ""} placeholder="preset" onChange={(ev) => o("walls", ev.target.value ? Number(ev.target.value) : "")} /></F>
           <F label="Scale %"><input type="number" min={1} max={1000} className="pd-input font-mono" value={opt.scale_pct ?? ""} placeholder="100" onChange={(ev) => o("scale_pct", ev.target.value ? Number(ev.target.value) : "")} /></F>
           <F label="Supports"><Seg v={opt.supports || "auto"} set={(v) => o("supports", v)} opts={["auto", "on", "off"]} /></F>
@@ -298,9 +298,9 @@ function PartCard({ part: p, presets, editable }: { part: Part; presets?: Preset
 
 function Num({ label, v, how }: { label: string; v: string; how?: string }) {
   return (
-    <div className="rounded-lg bg-muted/40 px-3 py-2">
+    <div className="rounded-md bg-raised border border-border px-3 py-2">
       <div className="text-[11px] text-muted-foreground">{label}</div>
-      <div className="font-mono text-sm mt-0.5">{v}</div>
+      <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">{v}</div>
       {how && <div className={`text-[10px] mt-0.5 ${how === "sliced" ? "text-emerald-300" : "text-muted-foreground"}`}>{how}</div>}
     </div>
   );
@@ -312,9 +312,9 @@ function F({ label, children }: { label: string; children: React.ReactNode }) {
 
 function Seg({ v, set, opts, labels = {} }: { v: string; set: (v: string) => void; opts: string[]; labels?: Record<string, string> }) {
   return (
-    <div className="flex rounded-md border border-border p-0.5">
+    <div className="flex h-9 rounded-md border border-input bg-raised p-0.5">
       {opts.map((x) => (
-        <button key={x} type="button" onClick={() => set(x)} className={`flex-1 text-xs py-1.5 rounded ${v === x ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{labels[x] || x}</button>
+        <button key={x} type="button" onClick={() => set(x)} className={`flex-1 text-xs rounded transition-colors ${v === x ? "bg-primary text-primary-foreground font-semibold" : "text-muted-foreground hover:text-foreground"}`}>{labels[x] || x}</button>
       ))}
     </div>
   );
@@ -325,7 +325,7 @@ function ManualPart({ orderId }: { orderId: number }) {
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ name: "", grams: "", hours: "", qty: "1" });
   if (!open) {
-    return <button className="text-xs text-muted-foreground hover:text-foreground" onClick={() => setOpen(true)}>+ Add a part without a file (your own grams and hours)</button>;
+    return <button className="pd-btn pd-btn-ghost w-full border-dashed text-muted-foreground" onClick={() => setOpen(true)}>+ Add a part without a file (your own grams and hours)</button>;
   }
   return (
     <Panel>

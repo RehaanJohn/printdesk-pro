@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { ChevronDown, Plus, TrendingUp, TrendingDown, Target, Building2 } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { addDays, format } from "date-fns";
+import { Building2, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useOrders } from "@/hooks/useOrders";
 import { usePricingRates } from "@/hooks/usePricingRates";
 import { calculatePrice, formatINR } from "@/lib/pricing";
@@ -7,71 +9,72 @@ import { useAuth } from "@/components/auth/AuthProvider";
 
 const TYPES = ["General", "Keychains", "Figurines", "Custom"];
 
+const EMPTY = {
+  customer_name: "",
+  item_description: "",
+  type: "General",
+  due_date: "",
+  notes: "",
+  filament_grams: "",
+  print_hours: "",
+  quoted_price: "",
+  override_production_cost: "",
+  is_outsourced: false,
+  outsourced_vendor: "",
+};
+
+type Key = keyof typeof EMPTY;
+
+/** The whole order on one screen: what and for whom on the left, the money working itself out on the right.
+ *  Errors show after you leave a field (or try to save), never before you've typed. ⌘↵ saves. */
 export function AddOrderForm() {
   const { create } = useOrders();
   const { rates } = usePricingRates();
   const { me } = useAuth();
-  const userName = (me?.name || me?.login?.split('@')[0] || "OPERATOR").toUpperCase();
+  const router = useRouter();
+  const first = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
-  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState(EMPTY);
+  const [touched, setTouched] = useState<Partial<Record<Key, boolean>>>({});
+  const [tried, setTried] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [thenQueue, setThenQueue] = useState(false);
 
-  const [form, setForm] = useState({
-    customer_name: "",
-    item_description: "",
-    type: "General",
-    due_date: "",
-    notes: "",
-    filament_grams: "",
-    print_hours: "",
-    quoted_price: "",
-    override_production_cost: "",
-    is_outsourced: false,
-    outsourced_vendor: "",
-  });
+  useEffect(() => first.current?.focus(), []);
 
   const grams = parseFloat(form.filament_grams) || 0;
   const hours = parseFloat(form.print_hours) || 0;
+  const pricing = calculatePrice({ filament_grams: grams, print_hours: hours }, rates);
+  const autoCost = pricing.production_cost;
+  const suggested = pricing.final_price;
+  const cost = form.override_production_cost !== "" ? parseFloat(form.override_production_cost) || 0 : autoCost;
+  const quoted = parseFloat(form.quoted_price) || 0;
+  const profit = quoted - cost;
+  const margin = quoted > 0 ? (profit / quoted) * 100 : 0;
 
-  // Auto-calculated manufacturing cost from system rates
-  const systemPricing = calculatePrice({ filament_grams: grams, print_hours: hours }, rates);
-  const autoProductionCost = systemPricing.production_cost;
-  const suggestedQuotedPrice = systemPricing.final_price;
+  const set = <K extends Key>(k: K, v: (typeof EMPTY)[K]) => setForm((f) => ({ ...f, [k]: v }));
+  const blur = (k: Key) => () => setTouched((t) => ({ ...t, [k]: true }));
 
-  // Effective metrics
-  const productionCost =
-    form.override_production_cost !== ""
-      ? parseFloat(form.override_production_cost) || 0
-      : autoProductionCost;
-
-  const quotedPrice = parseFloat(form.quoted_price) || 0;
-  const profit = quotedPrice - productionCost;
-  const marginPct = quotedPrice > 0 ? (profit / quotedPrice) * 100 : 0;
-
-  const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) =>
-    setForm((f) => ({ ...f, [k]: v }));
-
-  const errors = {
-    customer_name: !form.customer_name.trim() ? "Required" : "",
-    item_description: !form.item_description.trim() ? "Required" : "",
-    filament_grams: grams < 0 ? "Must be ≥ 0" : "",
-    print_hours: hours < 0 ? "Must be ≥ 0" : "",
-    quoted_price: quotedPrice <= 0 ? "Enter price" : "",
-    outsourced_vendor:
-      form.is_outsourced && !form.outsourced_vendor.trim() ? "Vendor name required" : "",
+  const errors: Partial<Record<Key, string>> = {
+    customer_name: !form.customer_name.trim() ? "Add who it's for" : "",
+    item_description: !form.item_description.trim() ? "Say what's being printed" : "",
+    filament_grams: grams < 0 ? "Can't be below 0" : "",
+    print_hours: hours < 0 ? "Can't be below 0" : "",
+    quoted_price: quoted <= 0 ? "Add the price you quoted" : "",
+    outsourced_vendor: form.is_outsourced && !form.outsourced_vendor.trim() ? "Add who's printing it" : "",
   };
+  const show = (k: Key) => ((touched[k] || tried) && errors[k]) || "";
+  const valid = Object.values(errors).every((e) => !e);
 
-  const valid =
-    form.customer_name.trim() &&
-    form.item_description.trim() &&
-    grams >= 0 &&
-    hours >= 0 &&
-    quotedPrice > 0 &&
-    (!form.is_outsourced || form.outsourced_vendor.trim());
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!valid) return;
+  const submit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    setTried(true);
+    if (!valid) {
+      const bad = (Object.keys(errors) as Key[]).find((k) => errors[k]);
+      formRef.current?.querySelector<HTMLElement>(`[name="${bad}"]`)?.focus();
+      return;
+    }
     setSubmitting(true);
     try {
       await create({
@@ -83,297 +86,245 @@ export function AddOrderForm() {
         filament_grams: grams,
         failed_prints: [],
         print_hours: hours,
-        // Outsourced prints skip pending and jump straight to 'printing' status
+        // Outsourced prints skip pending and go straight to 'printing'
         status: form.is_outsourced ? "printing" : "pending",
-        production_cost: productionCost,
-        quoted_price: quotedPrice,
+        production_cost: cost,
+        quoted_price: quoted,
         is_outsourced: form.is_outsourced,
         outsourced_vendor: form.is_outsourced ? form.outsourced_vendor.trim() : null,
       });
-      setForm({
-        customer_name: "",
-        item_description: "",
-        type: "General",
-        due_date: "",
-        notes: "",
-        filament_grams: "",
-        print_hours: "",
-        quoted_price: "",
-        override_production_cost: "",
-        is_outsourced: false,
-        outsourced_vendor: "",
-      });
-      setOpen(false);
+      if (thenQueue) return router.push("/queue");
+      setForm(EMPTY);
+      setTouched({});
+      setTried(false);
+      first.current?.focus();
     } finally {
       setSubmitting(false);
     }
   };
 
-  const isProfitable = profit >= 0;
+  const dueChips = [
+    { label: "Today", d: 0 },
+    { label: "Tomorrow", d: 1 },
+    { label: "3 days", d: 3 },
+    { label: "1 week", d: 7 },
+  ];
 
   return (
-    <div className="pd-card overflow-hidden transition-all duration-300">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between px-6 py-4 hover:bg-muted/30 transition-colors"
-      >
-        <div className="flex items-center gap-3">
-          <div className="size-8 rounded-lg bg-primary/10 text-primary grid place-items-center">
-            <Plus className="size-4" />
+    <form
+      ref={formRef}
+      onSubmit={submit}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); submit(); }
+      }}
+      noValidate
+      className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem] gap-4 items-start"
+    >
+      <div className="space-y-4 min-w-0">
+        <Section n="1" title="Customer and item">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Customer" error={show("customer_name")}>
+              {(id, describedBy) => (
+                <input ref={first} id={id} name="customer_name" aria-describedby={describedBy} aria-invalid={!!show("customer_name")} className="pd-input" value={form.customer_name} onChange={(e) => set("customer_name", e.target.value)} onBlur={blur("customer_name")} autoComplete="off" placeholder="Name" />
+              )}
+            </Field>
+            <Field label="Kind of job">
+              {(id) => (
+                <div id={id} role="radiogroup" aria-label="Kind of job" className="grid grid-cols-4 gap-1 p-1 rounded-md border border-input bg-raised h-9">
+                  {TYPES.map((t) => (
+                    <button key={t} type="button" role="radio" aria-checked={form.type === t} onClick={() => set("type", t)}
+                      className={`rounded text-[11px] font-medium transition-colors ${form.type === t ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                      {t === "Keychains" ? "Keychain" : t === "Figurines" ? "Figurine" : t}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </Field>
+            <Field label="What's being printed" error={show("item_description")} full>
+              {(id, describedBy) => (
+                <input id={id} name="item_description" aria-describedby={describedBy} aria-invalid={!!show("item_description")} className="pd-input" value={form.item_description} onChange={(e) => set("item_description", e.target.value)} onBlur={blur("item_description")} placeholder="Articulated dragon, 20 cm, matte black" />
+              )}
+            </Field>
           </div>
-          <div className="text-left">
-            <div className="text-[15px] font-semibold text-foreground">Create New Order</div>
-            <div className="text-xs text-muted-foreground">
-              Logged by <span className="font-mono">{userName}</span>
+        </Section>
+
+        <Section n="2" title="The print" hint="From the slicer. The cost and suggested price follow these.">
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="Filament" error={show("filament_grams")}>
+              {(id, describedBy) => (
+                <Unit unit="g"><input id={id} name="filament_grams" aria-describedby={describedBy} className="pd-input font-mono pr-8" type="number" inputMode="decimal" min="0" step="0.1" value={form.filament_grams} onChange={(e) => set("filament_grams", e.target.value)} onBlur={blur("filament_grams")} placeholder="0" /></Unit>
+              )}
+            </Field>
+            <Field label="Print time" error={show("print_hours")}>
+              {(id, describedBy) => (
+                <Unit unit="h"><input id={id} name="print_hours" aria-describedby={describedBy} className="pd-input font-mono pr-8" type="number" inputMode="decimal" min="0" step="0.1" value={form.print_hours} onChange={(e) => set("print_hours", e.target.value)} onBlur={blur("print_hours")} placeholder="0" /></Unit>
+              )}
+            </Field>
+          </div>
+
+          <label className="mt-4 flex items-start gap-3 rounded-md border border-border bg-raised/60 p-3 cursor-pointer hover:border-line transition-colors">
+            <input type="checkbox" checked={form.is_outsourced} onChange={(e) => set("is_outsourced", e.target.checked)} className="mt-0.5 size-4 accent-[var(--color-primary)]" />
+            <span className="min-w-0">
+              <span className="flex items-center gap-2 text-sm font-medium"><Building2 className="size-4 text-sky-300" />Someone else prints it</span>
+              <span className="block text-xs text-muted-foreground mt-0.5">Skips Pending and goes straight to Printing, under the vendor&apos;s name.</span>
+            </span>
+          </label>
+          {form.is_outsourced && (
+            <div className="mt-3 pd-fade-in">
+              <Field label="Vendor" error={show("outsourced_vendor")}>
+                {(id, describedBy) => (
+                  <input id={id} name="outsourced_vendor" aria-describedby={describedBy} className="pd-input" value={form.outsourced_vendor} onChange={(e) => set("outsourced_vendor", e.target.value)} onBlur={blur("outsourced_vendor")} placeholder="Print shop or service" autoFocus />
+                )}
+              </Field>
             </div>
+          )}
+        </Section>
+
+        <Section n="3" title="When and notes">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Due">
+              {(id) => (
+                <div className="space-y-2">
+                  <input id={id} type="date" className="pd-input" value={form.due_date} onChange={(e) => set("due_date", e.target.value)} />
+                  <div className="flex flex-wrap gap-1.5">
+                    {dueChips.map((c) => {
+                      const v = format(addDays(new Date(), c.d), "yyyy-MM-dd");
+                      return (
+                        <button key={c.label} type="button" onClick={() => set("due_date", form.due_date === v ? "" : v)}
+                          className={`h-7 px-2.5 rounded text-[11px] border transition-colors ${form.due_date === v ? "border-primary bg-primary/10 text-primary" : "border-line text-muted-foreground hover:text-foreground"}`}>
+                          {c.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </Field>
+            <Field label="Notes">
+              {(id) => (
+                <textarea id={id} className="pd-input min-h-[88px] resize-y" value={form.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Colour, infill, finish, anything the printer should know" />
+              )}
+            </Field>
           </div>
+        </Section>
+      </div>
+
+      {/* the money, always in view */}
+      <aside className="pd-card overflow-hidden lg:sticky lg:top-[4.75rem]" aria-label="Price and profit">
+        <div className="px-4 h-12 flex items-center border-b border-border">
+          <h2 className="pd-eyebrow text-foreground/80">Price</h2>
+          <span className="ml-auto text-[11px] text-muted-foreground truncate">by {me?.name || me?.login?.split("@")[0] || "you"}</span>
         </div>
-        <ChevronDown
-          className={`size-5 text-muted-foreground transition-transform duration-300 ${
-            open ? "rotate-180" : ""
-          }`}
-        />
-      </button>
+        <div className="p-4 space-y-4">
+          <dl className="space-y-1.5 text-xs font-mono tabular-nums">
+            <Row k="Filament" v={formatINR(pricing.filament_cost)} />
+            <Row k="Machine" v={formatINR(pricing.machine_cost)} />
+            <Row k="Electricity" v={formatINR(pricing.electricity_cost)} />
+            <div className="border-t border-border pt-1.5"><Row k="Production cost" v={formatINR(autoCost)} strong /></div>
+          </dl>
 
-      {open && (
-        <form
-          onSubmit={submit}
-          className="px-6 pb-6 pt-2 border-t border-border animate-in fade-in slide-in-from-top-4 duration-300"
-        >
-          {/* Top Info Section */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-            <Field label="Customer Name" error={errors.customer_name}>
-              <input
-                className="pd-input"
-                value={form.customer_name}
-                onChange={(e) => set("customer_name", e.target.value)}
-                placeholder="e.g. John Doe"
-              />
-            </Field>
+          <Field label="Cost override" hint={`auto ${formatINR(autoCost)}`}>
+            {(id) => (
+              <Rupee><input id={id} className="pd-input pl-7 font-mono" type="number" inputMode="decimal" min="0" step="0.1" value={form.override_production_cost} onChange={(e) => set("override_production_cost", e.target.value)} placeholder={autoCost.toFixed(2)} /></Rupee>
+            )}
+          </Field>
 
-            <Field label="Project Type">
-              <select
-                className="pd-input"
-                value={form.type}
-                onChange={(e) => set("type", e.target.value)}
-              >
-                {TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </Field>
-
-            <Field label="Item Description" error={errors.item_description} full>
-              <input
-                className="pd-input"
-                value={form.item_description}
-                onChange={(e) => set("item_description", e.target.value)}
-                placeholder="e.g. Custom articulating dragon"
-              />
-            </Field>
-
-            <Field label="Filament Used (grams)" error={errors.filament_grams}>
-              <input
-                className="pd-input font-mono"
-                type="number"
-                min="0"
-                step="0.1"
-                value={form.filament_grams}
-                onChange={(e) => set("filament_grams", e.target.value)}
-                placeholder="0"
-              />
-            </Field>
-
-            <Field label="Print Time (hours)" error={errors.print_hours}>
-              <input
-                className="pd-input font-mono"
-                type="number"
-                min="0"
-                step="0.1"
-                value={form.print_hours}
-                onChange={(e) => set("print_hours", e.target.value)}
-                placeholder="0"
-              />
-            </Field>
-          </div>
-
-          <div className="my-6 border-t border-border/50"></div>
-
-          {/* Outsourcing Checkbox Section */}
-          <div className="bg-muted/20 border border-border/70 rounded-lg p-4 mb-6 space-y-3">
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.is_outsourced}
-                onChange={(e) => set("is_outsourced", e.target.checked)}
-                className="size-4 rounded border-border text-primary focus:ring-primary/20 accent-primary"
-              />
-              <div className="flex items-center gap-2">
-                <Building2 className="size-4 text-blue-500" />
-                <span className="text-sm font-semibold text-foreground">Outsourced Print</span>
-              </div>
-            </label>
-            <p className="text-xs text-muted-foreground pl-7">
-              Checking this bypasses the Pending queue and moves the order directly into the{" "}
-              <strong className="text-foreground font-medium">Currently Printing</strong> status
-              with your vendor details.
-            </p>
-
-            {form.is_outsourced && (
-              <div className="pl-7 pt-2 animate-in fade-in duration-200">
-                <Field label="Outsource Service / Vendor Name" error={errors.outsourced_vendor}>
-                  <input
-                    className="pd-input bg-background"
-                    value={form.outsourced_vendor}
-                    onChange={(e) => set("outsourced_vendor", e.target.value)}
-                    placeholder="e.g. PCBWay, Shapeways, Local Studio B"
-                  />
-                </Field>
+          <Field label="Quoted price" error={show("quoted_price")}>
+            {(id, describedBy) => (
+              <div className="space-y-1.5">
+                <Rupee><input id={id} name="quoted_price" aria-describedby={describedBy} aria-invalid={!!show("quoted_price")} className="pd-input pl-7 font-mono text-base font-semibold" type="number" inputMode="decimal" min="0" step="1" value={form.quoted_price} onChange={(e) => set("quoted_price", e.target.value)} onBlur={blur("quoted_price")} placeholder="0" /></Rupee>
+                {suggested > 0 && String(suggested) !== form.quoted_price && (
+                  <button type="button" onClick={() => set("quoted_price", String(suggested))} className="flex items-center gap-1.5 text-[11px] text-amber-300 hover:text-amber-200">
+                    <Sparkles className="size-3" /> Use suggested {formatINR(suggested)}
+                  </button>
+                )}
               </div>
             )}
-          </div>
+          </Field>
 
-          {/* Pricing & Profit Section */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <Field label="Production Cost" hint={`Auto: ${formatINR(autoProductionCost)}`}>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-                    ₹
-                  </span>
-                  <input
-                    className="pd-input pl-7 font-mono"
-                    type="number"
-                    min="0"
-                    step="0.1"
-                    value={form.override_production_cost}
-                    onChange={(e) => set("override_production_cost", e.target.value)}
-                    placeholder={autoProductionCost.toFixed(2)}
-                  />
-                </div>
-              </Field>
-
-              <Field
-                label="Quoted Price"
-                error={errors.quoted_price}
-                hint={`Suggested: ${formatINR(suggestedQuotedPrice)}`}
-              >
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-                    ₹
-                  </span>
-                  <input
-                    className="pd-input pl-7 font-mono font-medium text-foreground"
-                    type="number"
-                    min="0"
-                    step="0.1"
-                    value={form.quoted_price}
-                    onChange={(e) => set("quoted_price", e.target.value)}
-                    placeholder="0.00"
-                  />
-                </div>
-              </Field>
+          <div className="rounded-md border border-border bg-background p-3">
+            <div className="flex items-end justify-between">
+              <div>
+                <div className="pd-eyebrow">Profit</div>
+                <div className={`mt-1 text-2xl font-semibold font-mono tabular-nums tracking-tight ${quoted ? (profit >= 0 ? "text-emerald-300" : "text-rose-300") : "text-gray-500"}`}>{formatINR(profit)}</div>
+              </div>
+              {quoted > 0 && (
+                <span className={`flex items-center gap-1 text-xs font-mono font-semibold px-2 py-1 rounded ${profit >= 0 ? "bg-emerald-500/10 text-emerald-300" : "bg-rose-500/15 text-rose-300"}`}>
+                  {profit >= 0 ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
+                  {margin.toFixed(0)}%
+                </span>
+              )}
             </div>
-
-            {/* Profit Margin Summary */}
-            <div className="bg-muted/30 border border-border rounded-lg p-4 flex flex-col justify-center">
-              <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                <Target className="size-3.5" /> Profit Margin
-              </div>
-              <div className="flex items-end justify-between">
-                <div className="flex flex-col">
-                  <span
-                    className={`text-2xl font-mono font-bold tracking-tight ${isProfitable ? "text-emerald-500" : "text-rose-500"}`}
-                  >
-                    {formatINR(profit)}
-                  </span>
-                </div>
-                <div
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold font-mono ${isProfitable ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-rose-500/10 text-rose-600 dark:text-rose-400"}`}
-                >
-                  {isProfitable ? (
-                    <TrendingUp className="size-3" />
-                  ) : (
-                    <TrendingDown className="size-3" />
-                  )}
-                  {marginPct.toFixed(1)}%
-                </div>
-              </div>
+            <div className="mt-2.5 h-1 rounded-full bg-gray-800 overflow-hidden">
+              <div className={`h-full transition-all duration-300 ${profit >= 0 ? "bg-emerald-400" : "bg-rose-500"}`} style={{ width: `${Math.min(100, Math.abs(margin))}%` }} />
             </div>
           </div>
 
-          <div className="my-6 border-t border-border/50"></div>
+          <button type="submit" disabled={submitting} className="pd-btn pd-btn-primary w-full h-11 text-sm">
+            {submitting ? "Saving…" : form.is_outsourced ? "Save outsourced order" : "Save order"}
+            {!submitting && <span className="ml-1 flex gap-0.5 opacity-60"><span className="font-mono text-[11px]">⌘↵</span></span>}
+          </button>
+          <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+            <input type="checkbox" checked={thenQueue} onChange={(e) => setThenQueue(e.target.checked)} className="size-3.5 accent-[var(--color-primary)]" />
+            Open the queue after saving
+          </label>
+        </div>
+      </aside>
+    </form>
+  );
+}
 
-          {/* Bottom Section */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5 mb-6">
-            <Field label="Due Date">
-              <input
-                type="date"
-                className="pd-input text-sm"
-                value={form.due_date}
-                onChange={(e) => set("due_date", e.target.value)}
-              />
-            </Field>
+function Section({ n, title, hint, children }: { n: string; title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section className="pd-card p-4 sm:p-5">
+      <div className="flex items-baseline gap-2.5 mb-4">
+        <span className="font-mono text-[11px] text-amber-300">{n}</span>
+        <h2 className="text-sm font-semibold">{title}</h2>
+        {hint && <span className="hidden sm:inline text-xs text-muted-foreground truncate">{hint}</span>}
+      </div>
+      {children}
+    </section>
+  );
+}
 
-            <Field label="Additional Notes" full>
-              <textarea
-                className="pd-input min-h-[80px] resize-y text-sm"
-                value={form.notes}
-                onChange={(e) => set("notes", e.target.value)}
-                placeholder="Specific color requests, infill %, deadlines..."
-              />
-            </Field>
-          </div>
-
-          <div className="flex items-center justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              disabled={!valid || submitting}
-              className="pd-btn pd-btn-primary px-6 py-2 disabled:opacity-50"
-            >
-              {submitting
-                ? "Creating Order..."
-                : form.is_outsourced
-                  ? "Create Outsourced Order"
-                  : "Create Order"}
-            </button>
-          </div>
-        </form>
-      )}
+function Field({ label, children, error, hint, full }: { label: string; children: (id: string, describedBy?: string) => React.ReactNode; error?: string; hint?: string; full?: boolean }) {
+  const id = useId();
+  const errId = `${id}-err`;
+  return (
+    <div className={full ? "sm:col-span-2" : ""}>
+      <div className="flex justify-between items-baseline gap-2">
+        <label htmlFor={id} className="pd-label">{label}</label>
+        {hint && <span className="text-[11px] font-mono text-gray-500 mb-1.5">{hint}</span>}
+      </div>
+      {children(id, error ? errId : undefined)}
+      {error && <div id={errId} className="text-[11px] text-rose-300 mt-1.5">{error}</div>}
     </div>
   );
 }
 
-function Field({
-  label,
-  children,
-  error,
-  hint,
-  full,
-}: {
-  label: string;
-  children: React.ReactNode;
-  error?: string;
-  hint?: string;
-  full?: boolean;
-}) {
+function Unit({ unit, children }: { unit: string; children: React.ReactNode }) {
   return (
-    <div className={full ? "md:col-span-2" : "flex flex-col gap-1.5"}>
-      <div className="flex justify-between items-end">
-        <label className="text-sm font-medium text-foreground">{label}</label>
-        {hint && <span className="text-[11px] font-mono text-muted-foreground">{hint}</span>}
-      </div>
+    <div className="relative">
       {children}
-      {error && <div className="text-[11px] font-medium text-destructive mt-0.5">{error}</div>}
+      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-muted-foreground pointer-events-none">{unit}</span>
+    </div>
+  );
+}
+
+function Rupee({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="relative">
+      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm pointer-events-none">₹</span>
+      {children}
+    </div>
+  );
+}
+
+function Row({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
+  return (
+    <div className="flex justify-between">
+      <dt className="text-muted-foreground font-sans">{k}</dt>
+      <dd className={strong ? "text-foreground font-semibold" : "text-foreground/80"}>{v}</dd>
     </div>
   );
 }
