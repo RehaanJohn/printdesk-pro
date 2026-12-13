@@ -85,7 +85,7 @@ function Mark({ className = "" }: { className?: string }) {
   );
 }
 
-/* ---------- desktop dock ---------- */
+/* ---------- desktop dock: a floating rail, tiles magnify on hover ---------- */
 function Dock({ path }: { path: string }) {
   const { me } = useAuth();
   const groups = ["Production", "Business", "Content"] as const;
@@ -95,16 +95,18 @@ function Dock({ path }: { path: string }) {
   return (
     <aside
       aria-label="Main"
-      className="hidden md:flex fixed inset-y-0 left-0 z-40 w-[var(--dock-w)] flex-col items-center bg-sidebar border-r border-border"
+      className="pd-dock hidden md:flex fixed left-3 top-3 bottom-3 z-40 w-16 flex-col items-center rounded-2xl"
     >
-      <Link href="/queue" aria-label="DreamForge home" className="group h-14 w-full grid place-items-center border-b border-border">
-        <Mark className="w-10" />
+      <Link href="/queue" aria-label="DreamForge home" className="group relative h-16 w-full grid place-items-center">
+        <span className="absolute inset-x-3 bottom-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" aria-hidden />
+        <span className="absolute size-10 rounded-full bg-primary/10 blur-xl opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden />
+        <Mark className="w-9 relative" />
       </Link>
 
-      <nav className="flex-1 w-full py-2 flex flex-col items-center gap-0.5">
+      <nav className="flex-1 w-full py-3 flex flex-col items-center gap-1.5">
         {groups.map((g, gi) => (
-          <div key={g} className="w-full flex flex-col items-center gap-0.5">
-            {gi > 0 && <div className="w-7 h-px bg-border my-2" aria-hidden />}
+          <div key={g} className="w-full flex flex-col items-center gap-1.5" role="group" aria-label={g}>
+            {gi > 0 && <div className="w-5 h-px bg-white/[0.07] my-1.5" aria-hidden />}
             {NAV.filter((n) => n.group === g).map((n) => (
               <DockItem key={n.to} item={n} active={isActive(path, n.to)} />
             ))}
@@ -112,14 +114,15 @@ function Dock({ path }: { path: string }) {
         ))}
       </nav>
 
-      <div className="w-full flex flex-col items-center gap-1 py-2 border-t border-border">
+      <div className="w-full flex flex-col items-center gap-2 pb-3 pt-3 relative">
+        <span className="absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" aria-hidden />
         <DockItem item={settings} active={isActive(path, settings.to)} />
         <div
           title={`${me?.name || "Operator"} · ${me?.role === "admin" ? "Admin" : "Staff"}`}
-          className="mt-1 size-9 rounded-full bg-raised border border-line grid place-items-center text-[11px] font-semibold text-foreground relative"
+          className="size-9 rounded-full bg-gradient-to-b from-gray-700 to-gray-900 ring-1 ring-white/10 grid place-items-center text-[11px] font-semibold text-foreground relative"
         >
           {initials}
-          <span className={`absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-sidebar ${me?.role === "admin" ? "bg-primary" : "bg-sky-400"}`} aria-hidden />
+          <span className={`absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-[#0b0d10] ${me?.role === "admin" ? "bg-primary" : "bg-sky-400"}`} aria-hidden />
         </div>
       </div>
     </aside>
@@ -132,18 +135,23 @@ function DockItem({ item, active }: { item: NavItem; active: boolean }) {
     <Link
       href={item.to}
       aria-current={active ? "page" : undefined}
-      className={[
-        "group relative w-[3.25rem] py-1.5 rounded-lg flex flex-col items-center gap-1 transition-colors duration-150",
-        active ? "bg-raised text-foreground" : "text-sidebar-muted hover:text-foreground hover:bg-white/[0.03]",
-      ].join(" ")}
+      aria-label={item.label}
+      className="pd-dock-item group relative w-full flex justify-center outline-none"
     >
-      {active && <span className="absolute -left-[0.5rem] top-2 bottom-2 w-[3px] rounded-r bg-primary" aria-hidden />}
-      <Icon className={`size-[18px] transition-transform duration-150 group-hover:-translate-y-px ${active ? "text-primary" : ""}`} strokeWidth={active ? 2.2 : 1.8} />
-      <span className="text-[10px] leading-none font-medium tracking-tight whitespace-nowrap">{item.label.replace("New order", "New")}</span>
-      {/* shortcut tip */}
+      {active && <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-primary shadow-[0_0_12px_rgba(245,197,24,0.8)]" aria-hidden />}
+      <span
+        data-active={active || undefined}
+        className={[
+          "pd-dock-tile size-10 rounded-xl grid place-items-center",
+          active ? "" : "text-sidebar-muted group-hover:text-foreground group-hover:bg-white/[0.06] group-focus-visible:bg-white/[0.06] group-focus-visible:text-foreground",
+        ].join(" ")}
+      >
+        <Icon className="size-[19px]" strokeWidth={active ? 2.1 : 1.7} />
+      </span>
+      {/* name + shortcut */}
       <span
         role="tooltip"
-        className="pointer-events-none absolute left-full ml-3 top-1/2 -translate-y-1/2 z-50 flex items-center gap-2 whitespace-nowrap rounded-md border border-line bg-popover px-2.5 py-1.5 text-xs text-foreground shadow-xl opacity-0 -translate-x-1 transition-all duration-150 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0"
+        className="pointer-events-none absolute left-full ml-4 top-1/2 -translate-y-1/2 z-50 flex items-center gap-2.5 whitespace-nowrap rounded-lg border border-line bg-popover/95 backdrop-blur px-3 py-1.5 text-[13px] font-medium text-foreground shadow-2xl opacity-0 -translate-x-1.5 transition-all duration-150 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0"
       >
         {item.label}
         <span className="flex gap-1"><span className="pd-kbd">G</span><span className="pd-kbd">{item.key.toUpperCase()}</span></span>
@@ -155,16 +163,16 @@ function DockItem({ item, active }: { item: NavItem; active: boolean }) {
 /* ---------- top bar: where you are, search, the printer at a glance ---------- */
 function TopBar({ section, onSearch }: { section?: NavItem; onSearch: () => void }) {
   return (
-    <header className="sticky top-0 z-30 h-14 flex items-center gap-3 px-4 sm:px-6 lg:px-8 border-b border-border bg-background/85 backdrop-blur-md">
+    <header className="sticky top-0 z-30 h-16 flex items-center gap-3 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-background via-background/90 to-background/0 backdrop-blur-[6px]">
       <Link href="/queue" className="group md:hidden flex items-center" aria-label="DreamForge home"><Mark className="w-8" /></Link>
       <div className="hidden sm:flex items-center gap-2 text-sm min-w-0">
         <span className="text-muted-foreground">{section?.group || "DreamForge"}</span>
-        {section && <><span className="text-gray-600">/</span><span className="font-medium truncate">{section.label}</span></>}
+        {section && <><span className="text-gray-700">/</span><span className="font-medium truncate">{section.label}</span></>}
       </div>
 
       <button
         onClick={onSearch}
-        className="ml-auto md:ml-6 lg:ml-10 flex items-center gap-2.5 h-9 md:w-72 lg:w-80 px-3 rounded-md border border-line bg-raised text-sm text-muted-foreground hover:border-gray-500 hover:text-foreground transition-colors"
+        className="ml-auto md:ml-6 lg:ml-10 flex items-center gap-2.5 h-9 md:w-72 lg:w-80 pl-3.5 pr-2 rounded-full border border-white/[0.08] bg-white/[0.035] text-sm text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] hover:border-primary/40 hover:text-foreground transition-colors"
         aria-label="Search pages or ask Batsy"
       >
         <Search className="size-4" />
@@ -193,7 +201,7 @@ function PrinterChip() {
   return (
     <Link
       href="/printer"
-      className="flex items-center gap-2.5 h-9 pl-3 pr-2 rounded-md border border-line bg-raised text-xs hover:border-gray-500 transition-colors"
+      className="flex items-center gap-2.5 h-9 pl-3.5 pr-1.5 rounded-full border border-white/[0.08] bg-white/[0.035] text-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] hover:border-primary/40 transition-colors"
       title={p?.job || "Printer"}
     >
       <span className={`${tone} ${state === "printing" ? "pd-live" : "inline-block size-2 rounded-full bg-current"}`} aria-hidden />
@@ -203,7 +211,7 @@ function PrinterChip() {
           <span className="block h-full bg-emerald-400" style={{ width: `${Math.max(2, p?.progress || 0)}%` }} />
         </span>
       )}
-      <span className="h-5 min-w-5 px-1.5 rounded bg-background border border-border grid place-items-center font-mono text-[11px] text-muted-foreground" title={`${waiting} waiting in the queue`}>
+      <span className="h-6 min-w-6 px-2 rounded-full bg-black/40 border border-white/[0.06] grid place-items-center font-mono text-[11px] text-muted-foreground" title={`${waiting} waiting in the queue`}>
         {waiting}
       </span>
     </Link>
@@ -218,9 +226,9 @@ function PhoneDock({ path, onMore }: { path: string; onMore: () => void }) {
   return (
     <nav
       aria-label="Main"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-sidebar/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
+      className="pd-dock md:hidden fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 rounded-2xl"
     >
-      <div className="grid grid-cols-5 h-16">
+      <div className="grid grid-cols-5 h-[3.75rem]">
         {order.map((n) => {
           const Icon = n!.icon;
           const active = isActive(path, n!.to);
