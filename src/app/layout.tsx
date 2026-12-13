@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "DreamForge — 3D Print Operations",
   description:
     "Industrial dashboard for managing 3D print orders, pricing, and Instagram content for a Chennai 3D printing studio.",
+  icons: { icon: "/brand/icon.png", apple: "/brand/icon.png" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

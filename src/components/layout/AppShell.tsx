@@ -70,12 +70,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-/* ---------- the mark: a plain monogram, no emblem ---------- */
+/* ---------- the mark: DreamForge hammer-and-anvil (public/brand/df-mark.png, tinted via mask) ---------- */
 function Mark({ className = "" }: { className?: string }) {
   return (
-    <div className={`grid place-items-center rounded-md bg-primary text-primary-foreground font-mono font-bold text-[13px] tracking-tight ${className}`}>
-      DF
-    </div>
+    <span
+      aria-hidden="true"
+      className={`inline-block shrink-0 bg-primary transition-colors group-hover:bg-foreground ${className}`}
+      style={{
+        aspectRatio: "570 / 392",
+        WebkitMask: "url(/brand/df-mark.png) center / contain no-repeat",
+        mask: "url(/brand/df-mark.png) center / contain no-repeat",
+      }}
+    />
   );
 }
 
@@ -91,8 +97,8 @@ function Dock({ path }: { path: string }) {
       aria-label="Main"
       className="hidden md:flex fixed inset-y-0 left-0 z-40 w-[var(--dock-w)] flex-col items-center bg-sidebar border-r border-border"
     >
-      <Link href="/queue" aria-label="DreamForge home" className="h-14 w-full grid place-items-center border-b border-border">
-        <Mark className="size-8" />
+      <Link href="/queue" aria-label="DreamForge home" className="group h-14 w-full grid place-items-center border-b border-border">
+        <Mark className="w-10" />
       </Link>
 
       <nav className="flex-1 w-full py-2 flex flex-col items-center gap-0.5">
@@ -150,7 +156,7 @@ function DockItem({ item, active }: { item: NavItem; active: boolean }) {
 function TopBar({ section, onSearch }: { section?: NavItem; onSearch: () => void }) {
   return (
     <header className="sticky top-0 z-30 h-14 flex items-center gap-3 px-4 sm:px-6 lg:px-8 border-b border-border bg-background/85 backdrop-blur-md">
-      <Link href="/queue" className="md:hidden" aria-label="DreamForge home"><Mark className="size-7 text-[11px]" /></Link>
+      <Link href="/queue" className="group md:hidden flex items-center" aria-label="DreamForge home"><Mark className="w-8" /></Link>
       <div className="hidden sm:flex items-center gap-2 text-sm min-w-0">
         <span className="text-muted-foreground">{section?.group || "DreamForge"}</span>
         {section && <><span className="text-gray-600">/</span><span className="font-medium truncate">{section.label}</span></>}
