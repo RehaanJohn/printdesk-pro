@@ -1,4 +1,4 @@
-// File: /Users/rehaanjohn/edop/Coding Projects/DreamForge/printdesk-pro/src/app/instagram/page.tsx
+// File: /home/jonathan/printdesk-pro-src/src/app/instagram/page.tsx
 import * as entry from '../../../../src/app/instagram/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

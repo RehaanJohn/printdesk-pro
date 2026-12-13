@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "functions": {
+    "/api/scraper": {
+      "maxDuration": 300
+    }
+  }
+}
