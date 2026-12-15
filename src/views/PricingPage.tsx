@@ -70,12 +70,12 @@ export function PricingPage() {
   };
 
   const parts = [
-    { label: "Filament", v: b.filament_cost, c: "bg-amber-400" },
-    { label: "Machine", v: b.machine_cost, c: "bg-sky-400" },
-    { label: "Electricity", v: b.electricity_cost, c: "bg-sky-700" },
+    { label: "Filament", v: b.filament_cost, c: "bg-slate-400" },
+    { label: "Machine", v: b.machine_cost, c: "bg-slate-400" },
+    { label: "Electricity", v: b.electricity_cost, c: "bg-slate-700" },
     { label: "Buffers", v: b.buffer_amount, c: "bg-gray-500" },
     { label: "Packaging", v: b.packaging, c: "bg-gray-700" },
-    { label: "Profit", v: b.final_price - b.manufacturing_cost, c: "bg-emerald-400" },
+    { label: "Profit", v: b.final_price - b.manufacturing_cost, c: "bg-slate-400" },
   ];
   const total = Math.max(1, b.final_price);
 
@@ -123,7 +123,7 @@ export function PricingPage() {
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono text-muted-foreground pointer-events-none">{f.suffix}</span>
                       </div>
-                      <div className="h-4 mt-1 text-[11px] font-mono text-amber-300">{isChanged ? `was ${was}` : ""}</div>
+                      <div className="h-4 mt-1 text-[11px] font-mono text-slate-300">{isChanged ? `was ${was}` : ""}</div>
                     </div>
                   );
                 })}

@@ -109,8 +109,8 @@ export function OrderCard({
   const due =
     daysLeft === null ? null
     : daysLeft < 0 ? { text: `${-daysLeft}d late`, cls: "text-rose-300 bg-rose-500/15" }
-    : daysLeft === 0 ? { text: "Due today", cls: "text-amber-300 bg-amber-500/15" }
-    : daysLeft === 1 ? { text: "Tomorrow", cls: "text-amber-300 bg-amber-500/10" }
+    : daysLeft === 0 ? { text: "Due today", cls: "text-slate-300 bg-slate-500/15" }
+    : daysLeft === 1 ? { text: "Tomorrow", cls: "text-slate-300 bg-slate-500/10" }
     : { text: format(new Date(order.due_date!), "MMM d"), cls: "text-muted-foreground bg-raised" };
   const fails = order.failed_prints || [];
 
@@ -121,8 +121,8 @@ export function OrderCard({
           <div
             className={[
               "rounded-md border bg-raised transition-[border-color,box-shadow,transform] duration-150",
-              snapshot.isDragging ? "border-primary shadow-[0_16px_40px_-8px_rgba(0,0,0,0.8)]" : "border-border hover:border-line hover:-translate-y-px",
-              flash ? "pd-row-flash border-emerald-500/60" : "",
+              snapshot.isDragging ? "border-primary shadow-[0_16px_40px_-8px_rgba(0,0,0,0.8)]" : "border-border hover:border-line",
+              flash ? "pd-row-flash border-slate-500/60" : "",
             ].join(" ")}
           >
             {/* the line you scan */}
@@ -139,13 +139,13 @@ export function OrderCard({
                 <div className="flex items-center gap-1.5 min-w-0">
                   <h3 className="font-semibold text-[13px] truncate">{order.customer_name}</h3>
                   {order.is_outsourced && (
-                    <span className="inline-flex items-center gap-1 text-[10px] text-sky-300 bg-sky-500/10 px-1.5 rounded shrink-0" title="Outsourced">
+                    <span className="inline-flex items-center gap-1 text-[10px] text-slate-300 bg-slate-500/10 px-1.5 rounded shrink-0" title="Outsourced">
                       <Building2 className="size-3" />
                       {order.outsourced_vendor || "Outsourced"}
                     </span>
                   )}
                   {order.order_mode === "website_quote" && (
-                    <span className="inline-flex items-center gap-1 text-[10px] text-emerald-300 bg-emerald-500/10 px-1.5 rounded shrink-0" title="Quote from the website">
+                    <span className="inline-flex items-center gap-1 text-[10px] text-slate-300 bg-slate-500/10 px-1.5 rounded shrink-0" title="Quote from the website">
                       <Globe className="size-3" />
                       Web
                     </span>
@@ -183,7 +183,7 @@ export function OrderCard({
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                   <span className="px-1.5 py-0.5 rounded bg-background border border-border text-muted-foreground">{order.type}</span>
                   {marginPct !== 0 && (
-                    <span className={`ml-auto font-mono font-semibold px-1.5 py-0.5 rounded ${marginPct >= 0 ? "bg-emerald-500/10 text-emerald-300" : "bg-rose-500/15 text-rose-300"}`}>
+                    <span className={`ml-auto font-mono font-semibold px-1.5 py-0.5 rounded ${marginPct >= 0 ? "bg-slate-500/10 text-slate-300" : "bg-rose-500/15 text-rose-300"}`}>
                       {marginPct >= 0 ? "+" : ""}
                       {marginPct.toFixed(0)}% margin
                     </span>

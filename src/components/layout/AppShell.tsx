@@ -11,7 +11,7 @@ import { ActivityFeed } from "./ActivityFeed";
 import { CommandPalette } from "./CommandPalette";
 import { NAV, isActive, type NavItem } from "./nav";
 import { RecordSheet } from "./RecordSheet";
-import { DockLauncher, MobileDock } from "./MobileDock";
+import { MobileDock } from "./MobileDock";
 
 const preference = "df.sidebar.collapsed";
 const groups = ["Business", "Production", "Content", "System"] as const;
@@ -23,8 +23,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { data, isLoading, isError } = useShop<Overview>("overview", 5000);
   const [palette, setPalette] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [sheet, setSheet] = useState<"activity" | "launcher" | null>(null);
-  const nextSurface = useRef<"activity" | "search" | null>(null);
+  const [activityOpen, setActivityOpen] = useState(false);
   const gAt = useRef(0);
 
   useEffect(() => {
@@ -36,12 +35,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       const key = event.key.toLowerCase();
       if ((event.metaKey || event.ctrlKey) && key === "k") {
         event.preventDefault();
-        setSheet(null);
+        setActivityOpen(false);
         setPalette((open) => !open);
         return;
       }
       const target = event.target as HTMLElement | null;
-      if (sheet || palette || target?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName ?? "") || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (activityOpen || palette || target?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName ?? "") || event.metaKey || event.ctrlKey || event.altKey) return;
       if (key === "/") { event.preventDefault(); setPalette(true); return; }
       if (key === "g") { gAt.current = Date.now(); return; }
       if (Date.now() - gAt.current < 1200) {
@@ -52,9 +51,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [palette, router, sheet]);
+  }, [activityOpen, palette, router]);
 
-  useEffect(() => { setSheet(null); setPalette(false); }, [path]);
+  useEffect(() => { setActivityOpen(false); setPalette(false); }, [path]);
 
   function toggleSidebar() {
     const next = !collapsed;
@@ -65,22 +64,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const section = NAV.find((item) => isActive(path, item.to));
   const name = me?.name || me?.login || "Operator";
   const initials = name.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
-  const menuButton = useRef<HTMLButtonElement>(null);
-
-  function launchFromDock(surface: "activity" | "search") {
-    nextSurface.current = surface;
-    setSheet(null);
-  }
-
-  function afterLauncherClose() {
-    const surface = nextSurface.current;
-    nextSurface.current = null;
-    if (!surface) return false;
-    menuButton.current?.focus();
-    if (surface === "activity") setSheet("activity");
-    else setPalette(true);
-    return true;
-  }
 
   return (
     <div className="pd-shell" data-sidebar={collapsed ? "compact" : "expanded"}>
@@ -126,7 +109,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Search size={16} aria-hidden /><span>Search workspace</span><kbd className="pd-kbd">Ctrl K</kbd>
             </button>
             <PrinterChip data={data} />
-            <button onClick={() => setSheet("activity")} className="pd-icon-button pd-notification-button" aria-label="Workstation notifications" aria-haspopup="dialog">
+            <button onClick={() => setActivityOpen(true)} className="pd-icon-button pd-notification-button" aria-label="Workstation notifications" aria-haspopup="dialog">
               <Bell size={17} aria-hidden />
             </button>
             {path !== "/orders" && path !== "/queue" && <Link href="/orders" className="pd-btn pd-btn-primary pd-top-create"><Plus size={16} /> New order</Link>}
@@ -135,12 +118,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main id="main" tabIndex={-1} className="pd-main">{children}</main>
       </div>
 
-      <MobileDock path={path} launcherOpen={sheet === "launcher"} launcherButton={menuButton} onLaunch={() => setSheet("launcher")} />
-      <RecordSheet open={sheet === "activity"} onOpenChange={(open) => { if (!open) setSheet(null); }} title="Notifications" description="Recent events from the workstation">
+      <MobileDock path={path} searchOpen={palette} onSearch={() => setPalette(true)} onActivity={() => setActivityOpen(true)} />
+      <RecordSheet open={activityOpen} onOpenChange={setActivityOpen} title="Notifications" description="Recent events from the workstation">
         {isLoading ? <p role="status" className="text-sm text-muted-foreground">Loading activity…</p> : isError ? <p role="status" className="text-sm text-muted-foreground">Workstation activity is unavailable.</p> : <ActivityFeed events={data?.events} limit={12} />}
-      </RecordSheet>
-      <RecordSheet open={sheet === "launcher"} onOpenChange={(open) => { if (!open) setSheet(null); }} afterClose={afterLauncherClose} title="Workspace apps" placement="bottom">
-        <DockLauncher path={path} onNavigate={() => setSheet(null)} onSearch={() => launchFromDock("search")} onActivity={() => launchFromDock("activity")} />
       </RecordSheet>
       {palette && <CommandPalette open onClose={() => setPalette(false)} />}
     </div>
@@ -164,12 +144,10 @@ function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
 function PrinterChip({ data }: { data?: Overview }) {
   const printer = data?.printer;
   const state = !data ? "Unknown" : !printer?.connected ? "Offline" : printer.paused ? "Paused" : printer.printing ? "Printing" : printer.done ? "Done" : "Idle";
-  const tone = state === "Printing" ? "text-emerald-300" : state === "Paused" ? "text-amber-300" : "text-muted-foreground";
   const label = state === "Printing" ? `Printing ${Math.round(printer?.progress ?? 0)}%` : state;
   const time = state === "Printing" && printer?.remaining_s ? ` · ${hrs(printer.remaining_s / 3600)} left` : "";
   return (
     <Link href="/printer" className="pd-printer-chip" aria-label={`Printer: ${label}${time}`}>
-      <span className={`size-1.5 rounded-full bg-current ${tone}`} aria-hidden />
       <span>Printer {label.toLowerCase()}</span>
     </Link>
   );

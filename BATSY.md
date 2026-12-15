@@ -47,9 +47,9 @@ Each browser can also be pointed at the workstation from the "can't reach" scree
 Connect the phone to the workstation's Tailscale network and open the HTTPS address shown by `tailscale serve status`. Use the same address each time so the installed app shares the intended workstation origin and storage. The phone needs a Tailscale login that Batsy recognizes as staff or admin.
 
 - **iPhone and iPad.** Open the URL in Safari, tap Share → Add to Home Screen, and enable Open as Web App if shown.
-- **Android.** Open the URL in Chrome and choose Install app or Add to Home screen. When Chrome offers an install prompt, DreamForge also exposes it under Apps and Settings.
+- **Android.** Open the URL in Chrome and choose Install app or Add to Home screen. When Chrome offers an install prompt, DreamForge also exposes it in Settings.
 
-The home-screen icon opens the dashboard. The dock pins Overview, Queue, New order, and Printer. Apps opens the other modules, search, and notifications. Existing cached reads can remain available when the connection drops. Live operations and unsaved changes require a workstation connection.
+The home-screen icon opens the dashboard. Swipe the dock or use its page controls to reach the other modules and activity. The centre Find button opens workspace search. Existing cached reads can remain available when the connection drops. Live operations and unsaved changes require a workstation connection.
 
 ## The database goes through the workstation
 No logins: Batsy knows you by Tailscale address, and the browser never talks to Supabase. `/api/db/*` on the

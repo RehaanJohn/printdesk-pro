@@ -15,9 +15,9 @@ import { formatINR } from "@/lib/pricing";
 type Col = "pending" | "printing" | "ready_for_delivery";
 
 const COLS: { id: Col; title: string; tab: string; empty: string; hint: string; icon: typeof Package; bar: string; tint: string; text: string }[] = [
-  { id: "pending", title: "Pending", tab: "Pending", empty: "Nothing waiting", hint: "New orders land here", icon: Package, bar: "bg-amber-400", tint: "bg-amber-400/[0.04] ring-amber-400/30", text: "text-amber-300" },
-  { id: "printing", title: "Printing", tab: "Printing", empty: "Printer is free", hint: "Drag an order here to start it", icon: Printer, bar: "bg-emerald-400", tint: "bg-emerald-400/[0.04] ring-emerald-400/30", text: "text-emerald-300" },
-  { id: "ready_for_delivery", title: "Ready to deliver", tab: "Ready", empty: "Nothing to hand over", hint: "Finished prints move here", icon: Truck, bar: "bg-sky-400", tint: "bg-sky-400/[0.04] ring-sky-400/30", text: "text-sky-300" },
+  { id: "pending", title: "Pending", tab: "Pending", empty: "Nothing waiting", hint: "New orders land here", icon: Package, bar: "bg-slate-400", tint: "bg-slate-400/[0.04] ring-slate-400/30", text: "text-slate-300" },
+  { id: "printing", title: "Printing", tab: "Printing", empty: "Printer is free", hint: "Drag an order here to start it", icon: Printer, bar: "bg-slate-400", tint: "bg-slate-400/[0.04] ring-slate-400/30", text: "text-slate-300" },
+  { id: "ready_for_delivery", title: "Ready to deliver", tab: "Ready", empty: "Nothing to hand over", hint: "Finished prints move here", icon: Truck, bar: "bg-slate-400", tint: "bg-slate-400/[0.04] ring-slate-400/30", text: "text-slate-300" },
 ];
 
 const hoursOf = (os: Order[]) => os.reduce((t, o) => t + (Number(o.print_hours) || 0), 0);
@@ -65,9 +65,9 @@ export function QueuePage() {
 
       {/* the strip: what's on the floor right now */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-lg overflow-hidden border border-border bg-border mb-4">
-        <Fig label="Waiting" value={count("pending").length} sub={`${hoursOf(count("pending")).toFixed(1)} h of printing`} tone="text-amber-300" />
-        <Fig label="On the printer" value={count("printing").length} sub="right now" tone="text-emerald-300" />
-        <Fig label="To deliver" value={count("ready_for_delivery").length} sub={overdue ? `${overdue} open past due` : "nothing past due"} tone={overdue ? "text-rose-300" : "text-sky-300"} />
+        <Fig label="Waiting" value={count("pending").length} sub={`${hoursOf(count("pending")).toFixed(1)} h of printing`} tone="text-slate-300" />
+        <Fig label="On the printer" value={count("printing").length} sub="right now" tone="text-slate-300" />
+        <Fig label="To deliver" value={count("ready_for_delivery").length} sub={overdue ? `${overdue} open past due` : "nothing past due"} tone={overdue ? "text-rose-300" : "text-slate-300"} />
         <Fig label="Open value" value={formatINR(open.reduce((t, o) => t + (Number(o.quoted_price) || 0), 0))} sub={`${open.length} open orders`} />
       </div>
 

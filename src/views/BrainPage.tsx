@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Brain, Check, Send, Sparkles } from "lucide-react";
+import { Brain, Check, Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
@@ -114,8 +114,8 @@ function Chat() {
               <div className="max-w-[80%] rounded-lg rounded-br-sm bg-raised border border-line px-3.5 py-2.5 text-sm whitespace-pre-wrap">{m.text}</div>
             ) : (
               <>
-                <span className={`size-7 shrink-0 rounded-md grid place-items-center border ${m.by === "claude" ? "bg-amber-500/10 border-amber-500/30" : m.by === "error" ? "bg-rose-500/10 border-rose-500/30" : "bg-raised border-line"}`}>
-                  {m.by === "claude" ? <Sparkles className="size-3.5 text-amber-300" /> : <Brain className={`size-3.5 ${m.by === "error" ? "text-rose-300" : "text-primary"}`} />}
+                <span className={`size-7 shrink-0 rounded-md grid place-items-center border ${m.by === "error" ? "bg-rose-500/10 border-rose-500/30" : "bg-raised border-line"}`}>
+                  <Brain className={`size-3.5 ${m.by === "error" ? "text-rose-300" : "text-primary"}`} />
                 </span>
                 <div className="min-w-0 max-w-[min(48rem,90%)]">
                   <div className="text-[11px] text-muted-foreground mb-1">
@@ -128,7 +128,7 @@ function Chat() {
                         const done = m.applied?.includes(ai);
                         return (
                           <button key={ai} disabled={done} onClick={() => apply(mi, ai, a)}
-                                  className={`w-full text-left text-xs rounded-md border px-3 h-9 flex items-center gap-2.5 transition-colors ${done ? "border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-300" : "border-line bg-raised hover:border-primary/60"}`}>
+                                  className={`w-full text-left text-xs rounded-md border px-3 h-9 flex items-center gap-2.5 transition-colors ${done ? "border-line bg-muted text-muted-foreground" : "border-line bg-raised hover:border-primary/60"}`}>
                             {done ? <Check className="size-3.5" /> : <span className="text-[11px] font-semibold text-primary-foreground bg-primary rounded px-1.5 py-0.5">Apply</span>}
                             <span className="truncate">{describe(a)}</span>
                           </button>

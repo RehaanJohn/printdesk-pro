@@ -11,7 +11,7 @@ import {
   RefreshCw,
   ExternalLink,
   CloudLightning,
-  Sparkles,
+  Shuffle,
   X,
   Link as LinkIcon,
   Check,
@@ -36,16 +36,16 @@ import {
 
 const STATUSES: { id: ScheduledPostStatus; label: string; color: string }[] = [
   { id: "draft", label: "Draft", color: "bg-gray-800 text-gray-300 border-gray-700" },
-  { id: "scheduled", label: "Scheduled", color: "bg-sky-500/15 text-sky-300 border-sky-500/30" },
-  { id: "posted", label: "Posted", color: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" },
+  { id: "scheduled", label: "Scheduled", color: "bg-slate-500/15 text-slate-300 border-slate-500/30" },
+  { id: "posted", label: "Posted", color: "bg-slate-500/15 text-slate-300 border-slate-500/30" },
 ];
 
 const PUBLISH_LABEL: Record<string, { text: string; cls: string }> = {
-  queued: { text: "Approved · waiting for its time", cls: "bg-blue-500/10 text-blue-400 border-blue-500/30" },
-  processing: { text: "Instagram is processing the media", cls: "bg-yellow-500/10 text-yellow-400 border-yellow-500/30" },
-  publishing: { text: "Sending to Instagram…", cls: "bg-orange-500/10 text-orange-400 border-orange-500/30" },
-  uncertain: { text: "Sent, awaiting confirmation from Instagram", cls: "bg-purple-500/10 text-purple-400 border-purple-500/30" },
-  published: { text: "Published", cls: "bg-green-500/10 text-green-400 border-green-500/30" },
+  queued: { text: "Approved · waiting for its time", cls: "bg-slate-500/10 text-slate-400 border-slate-500/30" },
+  processing: { text: "Instagram is processing the media", cls: "bg-slate-500/10 text-slate-400 border-slate-500/30" },
+  publishing: { text: "Sending to Instagram…", cls: "bg-slate-500/10 text-slate-400 border-slate-500/30" },
+  uncertain: { text: "Sent, awaiting confirmation from Instagram", cls: "bg-slate-500/10 text-slate-400 border-slate-500/30" },
+  published: { text: "Published", cls: "bg-slate-500/10 text-slate-400 border-slate-500/30" },
   failed: { text: "Publishing failed", cls: "bg-rose-500/10 text-rose-400 border-rose-500/30" },
 };
 
@@ -337,7 +337,7 @@ export function InstagramPage() {
           <div className="pd-card p-4 sm:p-5 space-y-6">
             <div className="space-y-3 pb-4 border-b border-border">
               <div className="flex items-center justify-between gap-3">
-                <h3 className="text-sm font-semibold flex items-center gap-2"><Calendar className="size-4 text-amber-300" />Schedule</h3>
+                <h3 className="text-sm font-semibold flex items-center gap-2"><Calendar className="size-4 text-slate-300" />Schedule</h3>
                 <label className="sr-only" htmlFor="ig-date">Pick a date</label>
                 <input id="ig-date" type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} className="pd-input !w-auto !h-8 text-xs" />
               </div>
@@ -474,7 +474,7 @@ export function InstagramPage() {
                     >
                       <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-mono font-semibold text-amber-300">{formattedDate}</span>
+                          <span className="text-xs font-mono font-semibold text-slate-300">{formattedDate}</span>
                           <span className={`text-[10px] px-2 py-0.5 rounded-md border font-medium ${statusInfo?.color}`}>
                             {statusInfo?.label ?? post.status}
                           </span>
@@ -550,7 +550,7 @@ export function InstagramPage() {
                   <button
                     onClick={() => handleTriggerScraper()}
                     disabled={isScraping}
-                    className="size-9 grid place-items-center bg-primary text-primary-foreground hover:bg-amber-300 rounded-md disabled:opacity-50 transition-colors"
+                    className="size-9 grid place-items-center bg-primary text-primary-foreground hover:bg-slate-300 rounded-md disabled:opacity-50 transition-colors"
                     title="Sync latest models from Printables & MakerWorld"
                   >
                     <CloudLightning className={`size-4 ${isScraping ? "animate-bounce" : ""}`} />
@@ -579,11 +579,11 @@ export function InstagramPage() {
                 <button
                   onClick={handleSurpriseMe}
                   disabled={isScraping}
-                  className="pd-btn pd-btn-ghost text-amber-300 shrink-0"
+                  className="pd-btn pd-btn-ghost text-slate-300 shrink-0"
                   title="Random trending topic"
                 >
-                  <Sparkles className="size-3.5" />
-                  <span>Surprise Me</span>
+                  <Shuffle className="size-3.5" />
+                  <span>Random topic</span>
                 </button>
               </div>
             </div>
@@ -899,10 +899,10 @@ function DayStrip({ selected, onPick, count }: { selected: string; onPick: (d: s
             onClick={() => onPick(v)}
             className={`h-14 rounded-md border flex flex-col items-center justify-center gap-0.5 transition-colors ${on ? "border-primary bg-primary/10" : "border-border bg-raised hover:border-line"}`}
           >
-            <span className={`text-[10px] uppercase ${on ? "text-amber-300" : "text-gray-500"}`}>{d.toLocaleDateString("en-IN", { weekday: "short" }).slice(0, 2)}</span>
+            <span className={`text-[10px] uppercase ${on ? "text-slate-300" : "text-gray-500"}`}>{d.toLocaleDateString("en-IN", { weekday: "short" }).slice(0, 2)}</span>
             <span className={`text-sm font-mono font-semibold tabular-nums ${on ? "text-primary" : v === todayIso ? "text-foreground" : "text-foreground/80"}`}>{d.getDate()}</span>
             <span className="flex gap-0.5 h-1">
-              {Array.from({ length: Math.min(n, 3) }, (_, i) => <span key={i} className="size-1 rounded-full bg-amber-400" />)}
+              {Array.from({ length: Math.min(n, 3) }, (_, i) => <span key={i} className="size-1 rounded-full bg-slate-400" />)}
             </span>
           </button>
         );

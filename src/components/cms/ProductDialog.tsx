@@ -169,7 +169,7 @@ export function ProductDialog({ open, onOpenChange, product, onSave, uploadImage
                     type="file"
                     accept="image/*"
                     disabled={uploadingImg || !uploadImage}
-                    className="pd-input w-full file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-[11px] file:font-semibold file:bg-primary/15 file:text-amber-300 hover:file:bg-primary/20 cursor-pointer disabled:opacity-50"
+                    className="pd-input w-full file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-[11px] file:font-semibold file:bg-primary/15 file:text-slate-300 hover:file:bg-primary/20 cursor-pointer disabled:opacity-50"
                     onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (!file || !uploadImage) return;

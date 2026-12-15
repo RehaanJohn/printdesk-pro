@@ -95,7 +95,7 @@ export function ProductsTable({ products, requestedProduct, onSave, onDelete, up
       ) : view === "grid" ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3">
           {filteredProducts.map((p) => (
-            <article key={p.id} className={`group pd-card overflow-hidden transition-[border-color,transform] duration-150 hover:border-line hover:-translate-y-0.5 ${p.is_available ? "" : "opacity-60"}`}>
+            <article key={p.id} className={`group pd-card overflow-hidden transition-[border-color,transform] duration-150 hover:border-line ${p.is_available ? "" : "opacity-60"}`}>
               <button onClick={() => handleEdit(p)} className="block w-full text-left" aria-label={`Edit ${p.title}`}>
                 <div className="aspect-square bg-background overflow-hidden relative">
                   {p.image_url ? (
@@ -158,7 +158,7 @@ export function ProductsTable({ products, requestedProduct, onSave, onDelete, up
                     <td className="px-4 py-2 text-muted-foreground text-xs">{p.category}</td>
                     <td className="px-4 py-2 text-right font-mono tabular-nums">{formatINR(p.base_price)}</td>
                     <td className="px-4 py-2 text-center">{p.featured ? <CheckCircle2 className="size-4 text-primary mx-auto" aria-label="Featured" /> : <span className="text-gray-600">–</span>}</td>
-                    <td className="px-4 py-2 text-center">{p.is_available ? <CheckCircle2 className="size-4 text-emerald-400 mx-auto" aria-label="Live" /> : <XCircle className="size-4 text-gray-500 mx-auto" aria-label="Hidden" />}</td>
+                    <td className="px-4 py-2 text-center">{p.is_available ? <CheckCircle2 className="size-4 text-slate-400 mx-auto" aria-label="Live" /> : <XCircle className="size-4 text-gray-500 mx-auto" aria-label="Hidden" />}</td>
                     <td className="px-4 py-2 text-right">
                       <div className="flex justify-end gap-1">
                         <button onClick={() => handleEdit(p)} className="size-8 grid place-items-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent" title="Edit" aria-label={`Edit ${p.title}`}><Edit2 className="size-4" /></button>

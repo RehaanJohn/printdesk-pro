@@ -3,7 +3,7 @@
 import { wsUrl } from "@/lib/workstation";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { AlertTriangle, ArrowLeft, Box, CheckCircle2, Cpu, Link2, RefreshCw, Trash2, Truck, Upload, Wand2, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Box, CheckCircle2, Cpu, Link2, RefreshCw, SlidersHorizontal, Trash2, Truck, Upload, XCircle } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
@@ -147,7 +147,7 @@ function OrderView() {
 
         <div className="space-y-4 xl:sticky xl:top-[4.75rem]">
           <Panel>
-            <PanelTitle right={stillSlicing ? <span className="text-xs text-sky-300 flex items-center gap-1.5"><Spinner className="!h-3 !w-3" />slicing</span> : null}>Price</PanelTitle>
+            <PanelTitle right={stillSlicing ? <span className="text-xs text-slate-300 flex items-center gap-1.5"><Spinner className="!h-3 !w-3" />slicing</span> : null}>Price</PanelTitle>
             {q && o.parts.length ? (
               <div className="space-y-2 text-sm">
                 {o.parts.map((p, i) => q.lines[i] && (
@@ -161,7 +161,7 @@ function OrderView() {
                   <span className="text-3xl font-semibold font-mono tabular-nums tracking-tight text-primary">{inr(o.charge)}</span>
                 </div>
                 {o.status !== "quote" && Math.abs(q.price - o.charge) >= 1 && (
-                  <p className="text-xs text-amber-300">With the current settings it would be {inr(q.price)}.</p>
+                  <p className="text-xs text-slate-300">With the current settings it would be {inr(q.price)}.</p>
                 )}
                 {isAdmin && <Row k="Profit" v={inr(o.charge - q.manufacturing)} muted />}
                 <p className="text-[11px] text-muted-foreground">Rates come from the Pricing page.</p>
@@ -242,9 +242,9 @@ function PartCard({ part: p, presets, editable }: { part: Part; presets?: Preset
             // eslint-disable-next-line @next/next/no-img-element
             <img src={wsUrl(`/api/batsy/part/preview?id=${p.id}&k=${p.slice_key}`)} alt={`${p.name} sliced`} className="w-full h-full object-cover" />
           ) : busy ? (
-            <div className="flex flex-col items-center gap-2 text-xs text-sky-300"><Spinner />{p.status === "slicing" ? "Slicing…" : "Reading…"}</div>
+            <div className="flex flex-col items-center gap-2 text-xs text-slate-300"><Spinner />{p.status === "slicing" ? "Slicing…" : "Reading…"}</div>
           ) : <Box className="size-9 text-gray-600" />}
-          {p.has_preview && busy && <div className="absolute top-2 left-2 text-[11px] bg-background/90 rounded-md px-2 py-0.5 text-sky-300">re-slicing…</div>}
+          {p.has_preview && busy && <div className="absolute top-2 left-2 text-[11px] bg-background/90 rounded-md px-2 py-0.5 text-slate-300">re-slicing…</div>}
         </div>
         <div className="flex-1 p-4 space-y-3 min-w-0">
           <div className="flex items-start justify-between gap-3">
@@ -261,14 +261,14 @@ function PartCard({ part: p, presets, editable }: { part: Part; presets?: Preset
           </div>
           {(e.warnings?.length || p.error) ? (
             <div className="space-y-1">
-              {e.warnings?.map((w) => <div key={w} className="text-xs text-amber-300 flex gap-1.5"><AlertTriangle className="size-3.5 shrink-0 mt-px" />{w}</div>)}
-              {p.error && <div className="text-xs text-amber-300 flex gap-1.5"><AlertTriangle className="size-3.5 shrink-0 mt-px" />{p.error}</div>}
+              {e.warnings?.map((w) => <div key={w} className="text-xs text-slate-300 flex gap-1.5"><AlertTriangle className="size-3.5 shrink-0 mt-px" />{w}</div>)}
+              {p.error && <div className="text-xs text-slate-300 flex gap-1.5"><AlertTriangle className="size-3.5 shrink-0 mt-px" />{p.error}</div>}
             </div>
           ) : null}
           {s?.decided?.length ? <div className="text-xs text-muted-foreground flex gap-1.5"><Cpu className="size-3.5 shrink-0 mt-px text-primary" />Batsy chose {s.decided.join(", ")}.</div> : null}
           {editable && (
             <div className="flex gap-2">
-              <button className="pd-btn pd-btn-ghost text-xs" onClick={() => setOpen((x) => !x)}><Wand2 className="size-3.5" />{open ? "Hide settings" : "Print settings"}</button>
+              <button className="pd-btn pd-btn-ghost text-xs" onClick={() => setOpen((x) => !x)}><SlidersHorizontal className="size-3.5" />{open ? "Hide settings" : "Print settings"}</button>
               {p.file_name && <button className="pd-btn pd-btn-ghost text-xs" onClick={() => set.mutate({ id: p.id, action: "reslice" })} title="Slice again"><RefreshCw className="size-3.5" /></button>}
               <button className="pd-btn pd-btn-ghost text-xs text-rose-300 ml-auto" onClick={() => confirm(`Remove ${p.name}?`) && set.mutate({ id: p.id, action: "remove" })}><Trash2 className="size-3.5" /></button>
             </div>
@@ -311,7 +311,7 @@ function Num({ label, v, how }: { label: string; v: string; how?: string }) {
     <div className="rounded-md bg-raised border border-border px-3 py-2">
       <div className="text-[11px] text-muted-foreground">{label}</div>
       <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">{v}</div>
-      {how && <div className={`text-[10px] mt-0.5 ${how === "sliced" ? "text-emerald-300" : "text-muted-foreground"}`}>{how}</div>}
+      {how && <div className={`text-[10px] mt-0.5 ${how === "sliced" ? "text-slate-300" : "text-muted-foreground"}`}>{how}</div>}
     </div>
   );
 }

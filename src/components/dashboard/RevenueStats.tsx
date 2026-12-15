@@ -15,7 +15,7 @@ export function RevenueStats({ orders, loading, unavailable, period }: {
 
   const cells = [
     { label: "Manufacturing cost", value: formatINR(totalManufacturingCost), detail: "Materials, machine and overhead" },
-    { label: "Gross profit", value: formatINR(totalProfit), detail: `${margin.toFixed(1)}% margin`, tone: totalProfit < 0 ? "text-rose-300" : "text-emerald-300" },
+    { label: "Gross profit", value: formatINR(totalProfit), detail: `${margin.toFixed(1)}% margin`, tone: totalProfit < 0 ? "text-rose-300" : "text-slate-300" },
     { label: "Profit per order", value: formatINR(orderCount ? totalProfit / orderCount : 0), detail: "Average across delivered orders" },
     { label: "Print losses", value: formatINR(lost), detail: `${failed.length} failed ${failed.length === 1 ? "print" : "prints"}`, tone: lost ? "text-rose-300" : undefined },
   ];

@@ -103,7 +103,7 @@ export function BatsyGate({ children, fullScreen = false }: { children: React.Re
     : error.message;
   const panel = (
     <Panel className="max-w-xl mx-auto text-center py-10">
-      <div className="size-11 mx-auto rounded-lg bg-amber-500/10 text-amber-400 grid place-items-center mb-3">
+      <div className="size-11 mx-auto rounded-lg bg-slate-500/10 text-slate-400 grid place-items-center mb-3">
         {denied ? <ShieldAlert className="size-5" /> : <Cpu className="size-5" />}
       </div>
       {fullScreen ? <h1 className="pd-section-title">{title}</h1> : <h2 className="pd-section-title">{title}</h2>}
@@ -124,15 +124,14 @@ export function PrinterCard({ printer, running, admin, next }: { printer: Printe
   const p = printer;
   const active = !!(p?.printing || p?.paused);
   const state = !p ? "No printer" : !p.connected ? "Offline" : p.paused ? "Paused" : p.printing ? "Printing" : p.done ? "Finished" : "Idle";
-  const tone = !p?.connected ? "text-gray-500" : p.printing ? "text-emerald-400" : p.paused ? "text-amber-400" : p.done ? "text-sky-300" : "text-gray-400";
+  const tone = !p?.connected ? "text-gray-500" : p.printing ? "text-slate-400" : p.paused ? "text-slate-400" : p.done ? "text-slate-300" : "text-gray-400";
   const eta = p?.remaining_s ? new Date(Date.now() + p.remaining_s * 1000).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }) : null;
   const pct = Math.round(p?.progress || 0);
 
   return (
     <section className="pd-card relative overflow-hidden @container" aria-label="Printer">
-      <div className={`h-0.5 ${p?.printing ? "bg-emerald-400" : p?.paused ? "bg-amber-400" : "bg-line"}`} aria-hidden />
+      <div className={`h-0.5 ${p?.printing ? "bg-slate-400" : p?.paused ? "bg-slate-400" : "bg-line"}`} aria-hidden />
       <div className="flex items-center gap-2.5 px-4 sm:px-5 h-12 border-b border-border">
-        <span className={`${tone} ${p?.printing ? "pd-live" : "inline-block size-2 rounded-full bg-current"}`} aria-hidden />
         <h2 className="pd-panel-title">Ender-5 Pro</h2>
         <span className={`text-xs ${tone}`}>{state}</span>
         <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -157,7 +156,7 @@ export function PrinterCard({ printer, running, admin, next }: { printer: Printe
                   </div>
                 </div>
               </div>
-              <div className="mt-4"><Bar pct={p?.progress} tone={p?.paused ? "bg-amber-600" : "bg-primary"} /></div>
+              <div className="mt-4"><Bar pct={p?.progress} tone={p?.paused ? "bg-slate-600" : "bg-primary"} /></div>
             </>
           ) : (
             <div>
@@ -218,11 +217,11 @@ function Temp({ icon, label, now, target, max }: { icon: React.ReactNode; label:
     <div className="flex-1 rounded-md border border-border bg-raised px-3 py-2.5">
       <div className="flex items-center justify-between text-[11px] text-muted-foreground">
         <span className="flex items-center gap-1.5">{icon}{label}</span>
-        {target > 0 && <span className={`font-mono ${heating ? "text-amber-300" : ""}`}>→ {Math.round(target)}°</span>}
+        {target > 0 && <span className={`font-mono ${heating ? "text-slate-300" : ""}`}>→ {Math.round(target)}°</span>}
       </div>
       <div className="mt-1 text-xl font-semibold font-mono tabular-nums">{n}°</div>
       <div className="mt-1.5 h-1 rounded-full bg-gray-800 overflow-hidden">
-        <div className={`h-full transition-all duration-700 ${target > 0 ? "bg-amber-500" : "bg-gray-600"}`} style={{ width: `${Math.min(100, (100 * n) / max)}%` }} />
+        <div className={`h-full transition-all duration-700 ${target > 0 ? "bg-slate-500" : "bg-gray-600"}`} style={{ width: `${Math.min(100, (100 * n) / max)}%` }} />
       </div>
     </div>
   );

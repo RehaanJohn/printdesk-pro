@@ -69,7 +69,7 @@ export function MonthlyChart({ orders, loading, unavailable }: { orders: Order[]
             <strong>{selected.full}</strong>
             <span>Revenue <b>{formatINR(selected.income)}</b></span>
             <span>Est. cost <b>{formatINR(selected.cost)}</b></span>
-            <span>Profit <b className={selected.income >= selected.cost ? "text-emerald-300" : "text-rose-300"}>{formatINR(selected.income - selected.cost)}</b></span>
+            <span>Profit <b className={selected.income >= selected.cost ? "text-slate-300" : "text-rose-300"}>{formatINR(selected.income - selected.cost)}</b></span>
           </div>
         </div>}
     </section>

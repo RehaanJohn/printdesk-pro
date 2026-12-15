@@ -164,7 +164,7 @@ export function PastOrdersTable({ orders, loading, requested }: { orders: Order[
                   {columns.cost && <td className="px-4 py-2.5 text-right font-mono tabular-nums text-muted-foreground">{formatINR(cost)}</td>}
                   <td className={`px-4 py-2.5 text-right font-mono tabular-nums font-semibold ${profit >= 0 ? "text-primary" : "text-rose-300"}`}>{formatINR(profit)}</td>
                   {columns.margin && <td className="px-4 py-2.5 text-right">
-                    <span className={`inline-block min-w-12 px-1.5 py-0.5 rounded font-mono text-xs tabular-nums ${margin >= 40 ? "bg-emerald-500/10 text-emerald-300" : margin >= 15 ? "bg-raised text-foreground/80" : "bg-rose-500/15 text-rose-300"}`}>
+                    <span className={`inline-block min-w-12 px-1.5 py-0.5 rounded font-mono text-xs tabular-nums ${margin >= 40 ? "bg-slate-500/10 text-slate-300" : margin >= 15 ? "bg-raised text-foreground/80" : "bg-rose-500/15 text-rose-300"}`}>
                       {margin.toFixed(0)}%
                     </span>
                   </td>}

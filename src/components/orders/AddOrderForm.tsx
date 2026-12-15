@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { addDays, format } from "date-fns";
-import { Building2, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
+import { Building2, Calculator, TrendingDown, TrendingUp } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useOrders } from "@/hooks/useOrders";
 import { usePricingRates } from "@/hooks/usePricingRates";
@@ -165,7 +165,7 @@ export function AddOrderForm() {
           <label className="mt-4 flex items-start gap-3 rounded-md border border-border bg-raised/60 p-3 cursor-pointer hover:border-line transition-colors">
             <input type="checkbox" checked={form.is_outsourced} onChange={(e) => set("is_outsourced", e.target.checked)} className="mt-0.5 size-4 accent-[var(--color-primary)]" />
             <span className="min-w-0">
-              <span className="flex items-center gap-2 text-sm font-medium"><Building2 className="size-4 text-sky-300" />Someone else prints it</span>
+              <span className="flex items-center gap-2 text-sm font-medium"><Building2 className="size-4 text-slate-300" />Someone else prints it</span>
               <span className="block text-xs text-muted-foreground mt-0.5">Skips Pending and goes straight to Printing, under the vendor&apos;s name.</span>
             </span>
           </label>
@@ -234,8 +234,8 @@ export function AddOrderForm() {
               <div className="space-y-1.5">
                 <Rupee><input id={id} name="quoted_price" aria-describedby={describedBy} aria-invalid={!!show("quoted_price")} className="pd-input pl-7 font-mono text-base font-semibold" type="number" inputMode="decimal" min="0" step="1" value={form.quoted_price} onChange={(e) => set("quoted_price", e.target.value)} onBlur={blur("quoted_price")} placeholder="0" /></Rupee>
                 {suggested > 0 && String(suggested) !== form.quoted_price && (
-                  <button type="button" onClick={() => set("quoted_price", String(suggested))} className="flex items-center gap-1.5 text-[11px] text-amber-300 hover:text-amber-200">
-                    <Sparkles className="size-3" /> Use suggested {formatINR(suggested)}
+                  <button type="button" onClick={() => set("quoted_price", String(suggested))} className="flex items-center gap-1.5 text-[11px] text-slate-300 hover:text-slate-200">
+                    <Calculator className="size-3" /> Use calculated price {formatINR(suggested)}
                   </button>
                 )}
               </div>
@@ -246,17 +246,17 @@ export function AddOrderForm() {
             <div className="flex items-end justify-between">
               <div>
                 <div className="pd-eyebrow">Profit</div>
-                <div className={`mt-1 text-2xl font-semibold font-mono tabular-nums tracking-tight ${quoted ? (profit >= 0 ? "text-emerald-300" : "text-rose-300") : "text-gray-500"}`}>{formatINR(profit)}</div>
+                <div className={`mt-1 text-2xl font-semibold font-mono tabular-nums tracking-tight ${quoted ? (profit >= 0 ? "text-slate-300" : "text-rose-300") : "text-gray-500"}`}>{formatINR(profit)}</div>
               </div>
               {quoted > 0 && (
-                <span className={`flex items-center gap-1 text-xs font-mono font-semibold px-2 py-1 rounded ${profit >= 0 ? "bg-emerald-500/10 text-emerald-300" : "bg-rose-500/15 text-rose-300"}`}>
+                <span className={`flex items-center gap-1 text-xs font-mono font-semibold px-2 py-1 rounded ${profit >= 0 ? "bg-slate-500/10 text-slate-300" : "bg-rose-500/15 text-rose-300"}`}>
                   {profit >= 0 ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
                   {margin.toFixed(0)}%
                 </span>
               )}
             </div>
             <div className="mt-2.5 h-1 rounded-full bg-gray-800 overflow-hidden">
-              <div className={`h-full transition-all duration-300 ${profit >= 0 ? "bg-emerald-400" : "bg-rose-500"}`} style={{ width: `${Math.min(100, Math.abs(margin))}%` }} />
+              <div className={`h-full transition-all duration-300 ${profit >= 0 ? "bg-slate-400" : "bg-rose-500"}`} style={{ width: `${Math.min(100, Math.abs(margin))}%` }} />
             </div>
           </div>
 
@@ -278,7 +278,7 @@ function Section({ n, title, hint, children }: { n: string; title: string; hint?
   return (
     <section className="pd-card p-4 sm:p-5">
       <div className="flex items-baseline gap-2.5 mb-4">
-        <span className="font-mono text-[11px] text-amber-300">{n}</span>
+        <span className="font-mono text-[11px] text-slate-300">{n}</span>
         <h2 className="text-sm font-semibold">{title}</h2>
         {hint && <span className="hidden sm:inline text-xs text-muted-foreground truncate">{hint}</span>}
       </div>

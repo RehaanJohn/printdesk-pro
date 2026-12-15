@@ -149,11 +149,11 @@ export const STATUS_LABEL: Record<string, string> = {
   new: "New", estimating: "Reading", estimated: "Estimated", sliced: "Sliced", manual: "Manual",
 };
 export const STATUS_TONE: Record<string, string> = {
-  // night-ops: grey = not started, steel = in hand, yellow = needs you, green = done, red = lost
+  // Status text distinguishes stages. Muted red marks failures and cancellations.
   quote: "bg-gray-800 text-gray-300", new: "bg-gray-800 text-gray-300", manual: "bg-gray-800 text-gray-300", estimated: "bg-gray-800 text-gray-300",
-  estimating: "bg-sky-500/15 text-sky-300", slicing: "bg-sky-500/15 text-sky-300", confirmed: "bg-sky-500/15 text-sky-300",
-  printing: "bg-emerald-500/15 text-emerald-300", waiting: "bg-amber-500/15 text-amber-300", ready: "bg-amber-500/15 text-amber-300",
-  sliced: "bg-violet-500/15 text-violet-300", delivered: "bg-emerald-500/10 text-emerald-400", done: "bg-emerald-500/10 text-emerald-400",
+  estimating: "bg-slate-500/15 text-slate-300", slicing: "bg-slate-500/15 text-slate-300", confirmed: "bg-slate-500/15 text-slate-300",
+  printing: "bg-slate-500/15 text-slate-300", waiting: "bg-slate-500/15 text-slate-300", ready: "bg-slate-500/15 text-slate-300",
+  sliced: "bg-slate-500/15 text-slate-300", delivered: "bg-slate-500/10 text-slate-400", done: "bg-slate-500/10 text-slate-400",
   cancelled: "bg-rose-500/15 text-rose-300", failed: "bg-rose-500/15 text-rose-300",
 };
 

@@ -76,14 +76,14 @@ function PrinterView() {
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_22rem] gap-4 items-start">
         <section className="pd-card overflow-hidden" aria-label="Print queue">
           <header className="flex items-center gap-2.5 px-4 sm:px-5 h-12 border-b border-border">
-            <ListOrdered className="size-4 text-amber-300" />
+            <ListOrdered className="size-4 text-slate-300" />
             <h2 className="text-sm font-semibold">Up next</h2>
             {isAdmin && order.length > 1 && <span className="hidden sm:inline text-xs text-muted-foreground">drag to reorder</span>}
             <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">{order.length} · {hrs(total)}</span>
           </header>
           {printing && (
-            <div className="px-4 sm:px-5 py-3 border-b border-border bg-emerald-500/[0.04]">
-              <div className="pd-eyebrow text-emerald-300 mb-2">On the bed</div>
+            <div className="px-4 sm:px-5 py-3 border-b border-border bg-slate-500/[0.04]">
+              <div className="pd-eyebrow text-slate-300 mb-2">On the bed</div>
               <JobLine j={printing} />
             </div>
           )}
@@ -153,13 +153,13 @@ function PrinterView() {
                     <div key={s.id}>
                       <div className="flex justify-between text-xs">
                         <span className="flex items-center gap-1.5">
-                          {s.active ? <span className="size-1.5 rounded-full bg-emerald-400" title="Loaded" /> : null}
+                          {s.active ? <span className="size-1.5 rounded-full bg-slate-400" title="Loaded" /> : null}
                           {s.material} {s.color}
                         </span>
-                        <span className={`font-mono tabular-nums ${low ? "text-amber-300" : "text-muted-foreground"}`}>{Math.round(s.left_g)} g</span>
+                        <span className={`font-mono tabular-nums ${low ? "text-slate-300" : "text-muted-foreground"}`}>{Math.round(s.left_g)} g</span>
                       </div>
                       <div className="h-1 rounded-full bg-gray-800 mt-1.5 overflow-hidden">
-                        <div className={`h-full ${low ? "bg-amber-500" : "bg-gray-400"}`} style={{ width: `${Math.max(0, (100 * s.left_g) / (s.weight_g || 1))}%` }} />
+                        <div className={`h-full ${low ? "bg-slate-500" : "bg-gray-400"}`} style={{ width: `${Math.max(0, (100 * s.left_g) / (s.weight_g || 1))}%` }} />
                       </div>
                     </div>
                   );
@@ -224,7 +224,7 @@ function JobLine({ j }: { j: Job }) {
         <div className="flex items-center gap-2 min-w-0">
           <Link href={`/slicer/${j.order_id}`} className="text-sm font-medium hover:text-primary truncate">{j.part}</Link>
           <Pill status={j.status} />
-          {j.due && <span className="text-[11px] text-amber-300 whitespace-nowrap">due {j.due}</span>}
+          {j.due && <span className="text-[11px] text-slate-300 whitespace-nowrap">due {j.due}</span>}
         </div>
         <div className="text-xs text-muted-foreground truncate mt-0.5">
           <span className="font-mono">{j.order_code}</span> · {j.customer || j.order_title} · {o.material || "PLA"}{o.color ? ` ${o.color}` : ""}{o.layer_height ? ` · ${o.layer_height} mm` : ""}{o.infill != null ? ` · ${o.infill}%` : ""}
@@ -242,7 +242,7 @@ function JobLine({ j }: { j: Job }) {
           <span>{grams(j.plate_grams)}</span>
           <span>{hrs(j.left_hours)} left{j.starts_in_h ? ` · starts ~${hrs(j.starts_in_h)}` : ""}</span>
         </div>
-        {j.note && <div className="text-[11px] text-amber-300 mt-1">{j.note}</div>}
+        {j.note && <div className="text-[11px] text-slate-300 mt-1">{j.note}</div>}
       </div>
     </div>
   );

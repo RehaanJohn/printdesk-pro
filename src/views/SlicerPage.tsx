@@ -106,18 +106,18 @@ function SlicerList() {
               return (
                 <li key={o.id}>
                   <Link href={`/slicer/${o.id}`} className="group grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[7rem_minmax(0,1fr)_7.5rem_8rem_6rem_7rem] gap-x-4 gap-y-1 px-4 py-3 items-center hover:bg-raised transition-colors">
-                    <span className="hidden md:flex items-center gap-1.5 font-mono text-xs text-muted-foreground">{o.code}{o.external_id && <Link2 className="size-3 text-sky-300" aria-label="On the order board" />}</span>
+                    <span className="hidden md:flex items-center gap-1.5 font-mono text-xs text-muted-foreground">{o.code}{o.external_id && <Link2 className="size-3 text-slate-300" aria-label="On the order board" />}</span>
                     <span className="min-w-0">
                       <span className="block text-sm font-medium truncate group-hover:text-primary transition-colors">{o.title}</span>
                       <span className="block text-xs text-muted-foreground truncate">
-                        <span className="md:hidden font-mono">{o.code} · </span>{o.customer?.name || "No customer"}{o.due ? <span className="text-amber-300"> · due {o.due}</span> : ""}
+                        <span className="md:hidden font-mono">{o.code} · </span>{o.customer?.name || "No customer"}{o.due ? <span className="text-slate-300"> · due {o.due}</span> : ""}
                       </span>
                     </span>
                     <span className="hidden md:block"><Pill status={o.status} /></span>
                     <span className="hidden md:block text-xs text-muted-foreground font-mono tabular-nums">
                       {o.parts.length} part{o.parts.length === 1 ? "" : "s"}
                       {all > 0 && (
-                        <span className="mt-1 block h-1 w-20 rounded-full bg-gray-800 overflow-hidden"><span className="block h-full bg-emerald-400" style={{ width: `${(100 * done) / all}%` }} /></span>
+                        <span className="mt-1 block h-1 w-20 rounded-full bg-gray-800 overflow-hidden"><span className="block h-full bg-slate-400" style={{ width: `${(100 * done) / all}%` }} /></span>
                       )}
                     </span>
                     <span className="hidden md:block text-xs text-gray-500">{ago(o.updated)}</span>

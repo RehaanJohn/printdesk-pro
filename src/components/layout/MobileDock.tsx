@@ -1,71 +1,92 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
-import { Bell, LayoutGrid, Plus, Search } from "lucide-react";
+import { Bell, Plus, Search } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { NAV, isActive } from "./nav";
-import { InstallDreamForge } from "./InstallDreamForge";
 
-const pinned = [
-  { route: "/dashboard", label: "Overview" },
-  { route: "/queue", label: "Queue" },
-  { route: "/orders", label: "New" },
-  { route: "/printer", label: "Printer" },
+const pages = [
+  { name: "Daily work", routes: ["/dashboard", "/queue", "/orders", "/printer"] },
+  { name: "Studio tools", routes: ["/slicer", "/pricing", "/cms", "/instagram"] },
+  { name: "Workspace", routes: ["/brain", "/settings"] },
 ] as const;
 
-export function MobileDock({ path, launcherOpen, onLaunch, launcherButton }: {
-  path: string;
-  launcherOpen: boolean;
-  onLaunch: () => void;
-  launcherButton: React.Ref<HTMLButtonElement>;
-}) {
-  const inLauncher = !pinned.some(({ route }) => isActive(path, route));
-  return (
-    <nav className="pd-mobile-dock" aria-label="Workspace dock">
-      {pinned.map(({ route, label }) => {
-        const item = NAV.find((entry) => entry.to === route)!;
-        const Icon = route === "/orders" ? Plus : item.icon;
-        return (
-          <Link key={route} href={route} className="pd-dock-item" data-create={route === "/orders" || undefined}
-            aria-label={route === "/orders" ? item.label : undefined} aria-current={isActive(path, route) ? "page" : undefined}>
-            <span className="pd-dock-icon"><Icon size={20} strokeWidth={1.8} aria-hidden /></span>
-            <span>{label}</span>
-          </Link>
-        );
-      })}
-      <button type="button" className="pd-dock-item" ref={launcherButton} aria-haspopup="dialog" aria-expanded={launcherOpen}
-        data-current={inLauncher || undefined} onClick={onLaunch}>
-        <span className="pd-dock-icon"><LayoutGrid size={19} strokeWidth={1.8} aria-hidden /></span>
-        <span>Apps</span>
-      </button>
-    </nav>
-  );
-}
+const shortName: Record<string, string> = { "/dashboard": "Overview", "/orders": "New order", "/brain": "Batsy" };
 
-export function DockLauncher({ path, onNavigate, onSearch, onActivity }: {
+export function MobileDock({ path, searchOpen, onSearch, onActivity }: {
   path: string;
-  onNavigate: () => void;
+  searchOpen: boolean;
   onSearch: () => void;
   onActivity: () => void;
 }) {
+  const track = useRef<HTMLDivElement>(null);
+  const activePage = Math.max(0, pages.findIndex(({ routes }) => routes.some((route) => isActive(path, route))));
+  const [visiblePage, setVisiblePage] = useState(activePage);
+
+  useEffect(() => {
+    const rail = track.current;
+    if (!rail) return;
+    const align = () => {
+      rail.scrollTo({ left: rail.clientWidth * activePage, behavior: "instant" });
+      setVisiblePage(activePage);
+    };
+    align();
+    // The desktop sidebar can hide the rail until the viewport becomes touch-sized.
+    let width = rail.clientWidth;
+    const observer = new ResizeObserver(() => {
+      const nextWidth = rail.clientWidth;
+      if (!width && nextWidth) align();
+      width = nextWidth;
+    });
+    observer.observe(rail);
+    return () => observer.disconnect();
+  }, [activePage, path]);
+
+  function showPage(index: number) {
+    const rail = track.current;
+    if (!rail) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    rail.scrollTo({ left: rail.clientWidth * index, behavior: reduceMotion ? "instant" : "smooth" });
+  }
+
   return (
-    <div className="pd-launcher">
-      <div className="pd-launcher-actions">
-        <button type="button" className="pd-btn pd-btn-outline" onClick={onSearch}><Search aria-hidden /> Search</button>
-        <button type="button" className="pd-btn pd-btn-outline" onClick={onActivity}><Bell aria-hidden /> Notifications</button>
+    <nav className="pd-mobile-dock" aria-label="Workspace dock">
+      <div className="pd-dock-pages" aria-label="Dock pages">
+        {pages.map(({ name }, index) => (
+          <button key={name} type="button" aria-label={name} aria-controls="pd-dock-rail"
+            aria-pressed={visiblePage === index} onClick={() => showPage(index)}>
+            <span aria-hidden />
+          </button>
+        ))}
       </div>
-      <nav className="pd-launcher-grid" aria-label="All workspace modules">
-        {[...NAV].sort((a, b) => Number(b.to === "/dashboard") - Number(a.to === "/dashboard")).map((item) => {
-          const Icon = item.icon;
-          const label = item.to === "/dashboard" ? "Overview" : item.label;
-          return (
-            <Link key={item.to} href={item.to} onClick={onNavigate} aria-current={isActive(path, item.to) ? "page" : undefined} className="pd-launcher-item">
-              <span className="pd-launcher-icon"><Icon size={21} strokeWidth={1.7} aria-hidden /></span>
-              <span>{label}</span>
-            </Link>
-          );
-        })}
-      </nav>
-      <InstallDreamForge />
-    </div>
+      <div className="pd-dock-rail" id="pd-dock-rail" ref={track} onScroll={(event) => {
+        const { scrollLeft, clientWidth } = event.currentTarget;
+        if (clientWidth) setVisiblePage(Math.max(0, Math.min(pages.length - 1, Math.round(scrollLeft / clientWidth))));
+      }}>
+        {pages.map(({ name, routes }, page) => (
+          <div className="pd-dock-page" key={name} role="group" aria-label={name}>
+            {routes.map((route, index) => {
+              const item = NAV.find((entry) => entry.to === route)!;
+              const Icon = route === "/orders" ? Plus : item.icon;
+              const label = shortName[route] ?? item.label;
+              return (
+                <Link key={route} href={route} className="pd-dock-item" style={{ gridColumn: index < 2 ? index + 1 : index + 2 }}
+                  aria-current={isActive(path, route) ? "page" : undefined}>
+                  <Icon size={19} strokeWidth={1.7} aria-hidden /><span>{label}</span>
+                </Link>
+              );
+            })}
+            {page === pages.length - 1 && (
+              <button type="button" className="pd-dock-item col-start-4" onClick={onActivity} aria-haspopup="dialog" aria-label="Workstation notifications">
+                <Bell size={19} strokeWidth={1.7} aria-hidden /><span>Activity</span>
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+      <button type="button" className="pd-dock-item pd-dock-find" aria-haspopup="dialog" aria-expanded={searchOpen} onClick={onSearch} aria-label="Find a page or record">
+        <span className="pd-dock-find-icon"><Search size={19} strokeWidth={1.8} aria-hidden /></span><span>Find</span>
+      </button>
+    </nav>
   );
 }

@@ -43,7 +43,7 @@ export function OperationsDesk({ orders, loading, unavailable }: { orders: Order
           {unavailable && <p className="text-sm text-muted-foreground" role="status">Order deadlines are unavailable.</p>}
           {!loading && !unavailable && needsAttention === 0 && (
             <div className="pd-attention-item">
-              <Check size={17} className="text-emerald-300" aria-hidden />
+              <Check size={17} className="text-slate-300" aria-hidden />
               <div><strong>No deadlines in the next 7 days</strong><p>Open orders with due dates appear here.</p></div>
             </div>
           )}
@@ -75,7 +75,7 @@ export function OperationsDesk({ orders, loading, unavailable }: { orders: Order
       <section className="pd-card">
         <header className="pd-section-header"><h2 className="pd-section-title">Production floor</h2><Printer size={18} className="text-primary" aria-hidden /></header>
         <div className="px-4 sm:px-5 py-4 space-y-3">
-          <div className="flex justify-between gap-3 text-sm"><span className="text-muted-foreground">Printer</span><strong className={state === "Printing" ? "text-emerald-300" : ""}>{state}</strong></div>
+          <div className="flex justify-between gap-3 text-sm"><span className="text-muted-foreground">Printer</span><strong className={state === "Printing" ? "text-slate-300" : ""}>{state}</strong></div>
           {printer?.connected && (printer.printing || printer.paused) && (
             <>
               <div className="flex justify-between gap-3 text-xs"><span className="truncate">{printer.job || "Current print"}</span><span className="tabular-nums">{progress}%</span></div>
