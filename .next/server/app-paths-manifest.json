@@ -1,18 +1,1 @@
-{
-  "/_not-found/page": "app/_not-found/page.js",
-  "/api/scraper/route": "app/api/scraper/route.js",
-  "/api/keep-alive/route": "app/api/keep-alive/route.js",
-  "/brain/page": "app/brain/page.js",
-  "/dashboard/page": "app/dashboard/page.js",
-  "/instagram/page": "app/instagram/page.js",
-  "/orders/page": "app/orders/page.js",
-  "/page": "app/page.js",
-  "/pricing/page": "app/pricing/page.js",
-  "/queue/page": "app/queue/page.js",
-  "/settings/page": "app/settings/page.js",
-  "/slicer/[id]/page": "app/slicer/[id]/page.js",
-  "/slicer/link/page": "app/slicer/link/page.js",
-  "/printer/page": "app/printer/page.js",
-  "/slicer/page": "app/slicer/page.js",
-  "/cms/page": "app/cms/page.js"
-}
+{}

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowDownToLine, ArrowUpToLine, Box, GripVertical, ListOrdered, Play, RotateCcw, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DragDropContext, Draggable, Droppable, type DropResult } from "@hello-pangea/dnd";
-import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { BatsyGate, Empty, Loading, Panel, PanelTitle, Pill, PrinterCard } from "@/components/shop/ui";
 import { useBatsyMe, useShop, useShopAction } from "@/hooks/useShop";
@@ -13,10 +12,10 @@ import { ago, grams, hrs, inr, type Job, type Overview, type Run } from "@/lib/b
 
 export function PrinterPage() {
   return (
-    <AppShell>
+    <>
       <PageHeader title="Printer" subtitle="The printer live, and every confirmed part already sliced, in the order you choose. Only the admin prints." />
       <BatsyGate><PrinterView /></BatsyGate>
-    </AppShell>
+    </>
   );
 }
 

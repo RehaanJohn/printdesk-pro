@@ -212,7 +212,7 @@ export function AddOrderForm() {
       {/* the money, always in view */}
       <aside className="pd-card overflow-hidden lg:sticky lg:top-[4.75rem]" aria-label="Price and profit">
         <div className="px-4 h-12 flex items-center border-b border-border">
-          <h2 className="pd-eyebrow text-foreground/80">Price</h2>
+          <h2 className="pd-panel-title">Price</h2>
           <span className="ml-auto text-[11px] text-muted-foreground truncate">by {me?.name || me?.login?.split("@")[0] || "you"}</span>
         </div>
         <div className="p-4 space-y-4">

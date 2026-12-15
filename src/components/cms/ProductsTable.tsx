@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatINR } from "@/lib/pricing";
 import type { Product } from "@/lib/types";
 import { Edit2, Trash2, CheckCircle2, XCircle, Search, Plus, LayoutGrid, Rows3, ImageOff, Star } from "lucide-react";
 import { ProductDialog } from "./ProductDialog";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { rememberRecord } from "@/components/layout/recentRecords";
 
 interface ProductsTableProps {
   products: Product[];
+  requestedProduct?: string | null;
   onSave: (id: string | null, data: Partial<Product>) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   uploadImage?: (file: File) => Promise<string>;
@@ -13,12 +16,22 @@ interface ProductsTableProps {
 
 const CATS = ["Gaming & Anime", "Pop Culture & Sports", "Desk & Functional", "Sculptures & Decor", "Custom Gifts & Wearables"];
 
-export function ProductsTable({ products, onSave, onDelete, uploadImage }: ProductsTableProps) {
+export function ProductsTable({ products, requestedProduct, onSave, onDelete, uploadImage }: ProductsTableProps) {
+  const { me } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
   const [cat, setCat] = useState("");
   const [view, setView] = useState<"grid" | "table">("grid");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | undefined>();
+  const requested = products.find((product) => product.id === requestedProduct);
+  const product = dialogOpen ? editingProduct : requested;
+  const login = me?.login;
+
+  useEffect(() => {
+    if (product && login) {
+      rememberRecord(login, { href: `/cms?product=${encodeURIComponent(product.id)}`, label: product.title, detail: product.category });
+    }
+  }, [login, product]);
 
   const needle = searchTerm.toLowerCase();
   const filteredProducts = products.filter(
@@ -35,7 +48,7 @@ export function ProductsTable({ products, onSave, onDelete, uploadImage }: Produ
     setDialogOpen(true);
   };
   const handleSave = async (data: Partial<Product>) => {
-    await onSave(editingProduct?.id || null, data);
+    await onSave(product?.id || null, data);
   };
   const handleDelete = async (p: Product) => {
     if (confirm(`Delete “${p.title}” from the website?`)) await onDelete(p.id);
@@ -48,7 +61,7 @@ export function ProductsTable({ products, onSave, onDelete, uploadImage }: Produ
           {["", ...CATS].map((c) => {
             const n = c ? products.filter((p) => p.category === c).length : products.length;
             return (
-              <button key={c || "all"} onClick={() => setCat(c)}
+              <button key={c || "all"} aria-pressed={cat === c} onClick={() => setCat(c)}
                 className={`h-8 px-3 rounded-md text-xs whitespace-nowrap border transition-colors ${cat === c ? "border-primary/60 bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}>
                 {c || "All"} <span className="font-mono opacity-60 ml-0.5">{n}</span>
               </button>
@@ -65,7 +78,7 @@ export function ProductsTable({ products, onSave, onDelete, uploadImage }: Produ
             <button onClick={() => setView("grid")} aria-pressed={view === "grid"} title="Grid" aria-label="Grid view" className={`size-8 grid place-items-center rounded ${view === "grid" ? "bg-accent text-foreground" : "text-muted-foreground"}`}><LayoutGrid className="size-4" /></button>
             <button onClick={() => setView("table")} aria-pressed={view === "table"} title="Table" aria-label="Table view" className={`size-8 grid place-items-center rounded ${view === "table" ? "bg-accent text-foreground" : "text-muted-foreground"}`}><Rows3 className="size-4" /></button>
           </div>
-          <button onClick={handleCreate} className="pd-btn pd-btn-primary">
+          <button onClick={handleCreate} className="pd-btn pd-btn-primary" aria-label="New product">
             <Plus /> <span className="hidden sm:inline">New product</span>
           </button>
         </div>
@@ -113,8 +126,9 @@ export function ProductsTable({ products, onSave, onDelete, uploadImage }: Produ
         </div>
       ) : (
         <div className="pd-card overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
+          <div className="pd-table-scroll" tabIndex={0} role="region" aria-label="Scrollable product catalog">
+            <table className="pd-ledger w-full text-sm text-left">
+              <caption className="sr-only">Website products</caption>
               <thead className="border-b border-border">
                 <tr className="[&>th]:px-4 [&>th]:h-10 [&>th]:font-normal [&>th]:pd-eyebrow">
                   <th className="w-14"><span className="sr-only">Image</span></th>
@@ -159,7 +173,14 @@ export function ProductsTable({ products, onSave, onDelete, uploadImage }: Produ
         </div>
       )}
 
-      <ProductDialog open={dialogOpen} onOpenChange={setDialogOpen} product={editingProduct} onSave={handleSave} uploadImage={uploadImage} />
+      <ProductDialog open={dialogOpen || !!requested} onOpenChange={(open) => {
+        setDialogOpen(open);
+        if (!open && requestedProduct) {
+          const url = new URL(window.location.href);
+          url.searchParams.delete("product");
+          window.history.replaceState(null, "", url);
+        }
+      }} product={product} onSave={handleSave} uploadImage={uploadImage} />
     </div>
   );
 }

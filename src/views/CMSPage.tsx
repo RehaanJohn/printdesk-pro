@@ -1,12 +1,13 @@
 "use client";
 
-import { AppShell } from "@/components/layout/AppShell";
+import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ProductsTable } from "@/components/cms/ProductsTable";
 import { useProducts } from "@/hooks/useProducts";
 import type { Product } from "@/lib/types";
 
 export function CMSPage() {
+  const requestedProduct = useSearchParams().get("product");
   const { products, loading, createProduct, updateProduct, removeProduct, uploadImage } = useProducts();
 
   const handleSave = async (id: string | null, data: Partial<Product>) => {
@@ -18,7 +19,7 @@ export function CMSPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <PageHeader
         title="Website"
         subtitle="The products on the public DreamForge site. Hidden ones stay here but don't show to customers."
@@ -32,12 +33,13 @@ export function CMSPage() {
         <div>
           <ProductsTable
             products={products}
+            requestedProduct={requestedProduct}
             onSave={handleSave}
             onDelete={removeProduct}
             uploadImage={uploadImage}
           />
         </div>
       )}
-    </AppShell>
+    </>
   );
 }

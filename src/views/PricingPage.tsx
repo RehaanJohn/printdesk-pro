@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Save, RotateCcw } from "lucide-react";
-import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { usePricingRates } from "@/hooks/usePricingRates";
 import { calculatePrice, formatINR, DEFAULT_RATES } from "@/lib/pricing";
@@ -81,7 +80,7 @@ export function PricingPage() {
   const total = Math.max(1, b.final_price);
 
   return (
-    <AppShell>
+    <>
       <PageHeader
         title="Pricing"
         subtitle="The formula behind every quote, on this site and in Batsy's slicer. Try it on the right before you save."
@@ -102,7 +101,7 @@ export function PricingPage() {
           {GROUPS.map((g) => (
             <section key={g.title} className="pd-card p-4 sm:p-5">
               <div className="flex items-baseline gap-2.5 mb-4">
-                <h2 className="text-sm font-semibold">{g.title}</h2>
+                <h2 className="pd-panel-title">{g.title}</h2>
                 <span className="text-xs text-muted-foreground">{g.hint}</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -134,13 +133,11 @@ export function PricingPage() {
         </div>
 
         <aside className="pd-card overflow-hidden lg:sticky lg:top-[4.75rem]" aria-label="Try the formula">
-          <div className="px-4 h-12 flex items-center border-b border-border">
-            <h2 className="pd-eyebrow text-foreground/80">Try it</h2>
-          </div>
+          <header className="pd-section-header"><h2 className="pd-section-title">Quote calculator</h2></header>
           <div className="p-4 space-y-4">
             <div className="flex gap-1.5">
               {SAMPLES.map((x) => (
-                <button key={x.label} onClick={() => { setGrams(x.g); setHours(x.h); }}
+                <button key={x.label} aria-pressed={grams === x.g && hours === x.h} onClick={() => { setGrams(x.g); setHours(x.h); }}
                   className={`flex-1 h-8 rounded text-[11px] border transition-colors ${grams === x.g && hours === x.h ? "border-primary bg-primary/10 text-primary" : "border-line text-muted-foreground hover:text-foreground"}`}>
                   {x.label}
                 </button>
@@ -175,11 +172,9 @@ export function PricingPage() {
               </dl>
             </div>
 
-            <div className="rounded-md border border-primary/30 bg-primary/[0.07] p-3">
-              <div className="flex items-end justify-between">
-                <span className="pd-eyebrow text-amber-300">Customer pays</span>
-                <span className="font-mono text-3xl font-semibold tabular-nums tracking-tight text-primary">{formatINR(b.final_price)}</span>
-              </div>
+            <div className="rounded-md border border-primary/30 bg-primary/[0.07] p-4">
+              <div className="text-sm font-medium text-primary">Customer pays</div>
+              <output className="pd-display text-primary tabular-nums block" htmlFor="try-g try-h">{formatINR(b.final_price)}</output>
               {dirty && before.final_price !== b.final_price && (
                 <div className="text-[11px] font-mono text-muted-foreground mt-1 text-right">
                   was {formatINR(before.final_price)} ({b.final_price > before.final_price ? "+" : ""}{formatINR(b.final_price - before.final_price)})
@@ -189,6 +184,6 @@ export function PricingPage() {
           </div>
         </aside>
       </div>
-    </AppShell>
+    </>
   );
 }

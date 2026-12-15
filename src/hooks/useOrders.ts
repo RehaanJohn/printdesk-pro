@@ -6,10 +6,12 @@ import { toast } from "sonner";
 export function useOrders() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [flashIds, setFlashIds] = useState<Set<string>>(new Set());
   const isFirst = useRef(true);
 
   const load = useCallback(async () => {
+    setLoadError(false);
     try {
       const { data, error } = await supabase
         .from("orders")
@@ -17,6 +19,7 @@ export function useOrders() {
         .order("created_at", { ascending: false });
 
       if (error) {
+        setLoadError(true);
         console.error("Failed to load orders:", error);
         toast.error("Failed to load orders.");
         setOrders([]);
@@ -26,6 +29,7 @@ export function useOrders() {
         setOrders([]);
       }
     } catch (err) {
+      setLoadError(true);
       console.error("Unexpected error loading orders:", err);
       setOrders([]);
     } finally {
@@ -170,5 +174,5 @@ export function useOrders() {
     }
   }, [orders]);
 
-  return { orders, loading, create, updateStatus, remove, markDelivered, getDeliveredOrders, logFailedPrint, flashIds };
+  return { orders, loading, loadError, create, updateStatus, remove, markDelivered, getDeliveredOrders, logFailedPrint, flashIds };
 }

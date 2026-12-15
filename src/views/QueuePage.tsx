@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AppShell } from "@/components/layout/AppShell";
+import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { OrderCard } from "@/components/orders/OrderCard";
+import { OrderInspection } from "@/components/orders/OrderInspection";
 import { useOrders } from "@/hooks/useOrders";
 import type { Order, OrderStatus } from "@/lib/types";
 import { Minimize2, Maximize2, Package, Plus, Printer, Search, Truck, X } from "lucide-react";
@@ -26,6 +27,9 @@ export function QueuePage() {
   const [compact, setCompact] = useState(false);
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<Col>("pending"); // phones show one column at a time
+  const requested = useSearchParams().get("order");
+  const [inspected, setInspected] = useState<string>();
+  const detail = orders.find((order) => order.id === (inspected ?? requested) && order.status !== "cancelled");
 
   const by = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -48,7 +52,7 @@ export function QueuePage() {
   };
 
   return (
-    <AppShell>
+    <>
       <PageHeader
         title="Queue"
         subtitle="Every open order from waiting to handed over. Drag a card to move it, or use its buttons."
@@ -114,9 +118,9 @@ export function QueuePage() {
             {COLS.map((c) => (
               <section key={c.id} className={`pd-card overflow-hidden ${tab === c.id ? "" : "hidden lg:block"}`} aria-label={c.title}>
                 <div className={`h-0.5 ${c.bar}`} aria-hidden />
-                <header className="flex items-center gap-2.5 px-4 h-12 border-b border-border">
+                <header className="flex items-center gap-2.5 px-4 h-14 border-b border-border bg-raised/40">
                   <c.icon className={`size-4 ${c.text}`} />
-                  <h2 className="text-sm font-semibold">{c.title}</h2>
+                  <h2 className="text-base font-semibold">{c.title}</h2>
                   <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">
                     {by[c.id].length}
                     {c.id === "pending" && by[c.id].length > 0 && <span className="text-gray-600"> · {hoursOf(by[c.id]).toFixed(1)}h</span>}
@@ -137,7 +141,7 @@ export function QueuePage() {
                         </div>
                       )}
                       {by[c.id].map((order, index) => (
-                        <OrderCard key={order.id} order={order} index={index} flash={flashIds.has(order.id)} forceCollapsed={compact} />
+                        <OrderCard key={order.id} order={order} index={index} flash={flashIds.has(order.id)} forceCollapsed={compact} onInspect={() => setInspected(order.id)} />
                       ))}
                       {provided.placeholder}
                     </div>
@@ -148,7 +152,15 @@ export function QueuePage() {
           </div>
         </DragDropContext>
       )}
-    </AppShell>
+      <OrderInspection order={detail} onClose={() => {
+        setInspected(undefined);
+        if (requested) {
+          const url = new URL(window.location.href);
+          url.searchParams.delete("order");
+          window.history.replaceState(null, "", url);
+        }
+      }} />
+    </>
   );
 }
 

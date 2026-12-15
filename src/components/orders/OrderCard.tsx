@@ -17,7 +17,8 @@ import {
   Globe,
   Phone,
   Mail,
-  MapPin
+  MapPin,
+  ArrowUpRight
 } from "lucide-react";
 import { useOrders } from "@/hooks/useOrders";
 import { usePricingRates } from "@/hooks/usePricingRates";
@@ -42,6 +43,7 @@ interface OrderCardProps {
   index: number;
   flash?: boolean;
   forceCollapsed?: boolean;
+  onInspect?: () => void;
 }
 
 
@@ -50,6 +52,7 @@ export function OrderCard({
   index,
   flash,
   forceCollapsed = false,
+  onInspect,
 }: OrderCardProps) {
   const { remove, updateStatus, markDelivered, logFailedPrint } = useOrders();
   const { rates } = usePricingRates();
@@ -158,6 +161,11 @@ export function OrderCard({
                   <ChevronUp className="size-3.5 text-gray-600" aria-hidden />
                 )}
               </div>
+              {onInspect && (
+                <button type="button" className="pd-icon-button size-7 shrink-0" onClick={onInspect} aria-label={`Inspect order for ${order.customer_name}`}>
+                  <ArrowUpRight size={14} aria-hidden />
+                </button>
+              )}
             </div>
 
             {/* the facts, always visible */}

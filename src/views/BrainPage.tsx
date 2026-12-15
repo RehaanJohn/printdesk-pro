@@ -5,7 +5,6 @@ import { Brain, Check, Send, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { BatsyGate, Spinner } from "@/components/shop/ui";
 import { useBatsyMe } from "@/hooks/useShop";
@@ -30,10 +29,10 @@ function describe(a: BrainAction): string {
 
 export function BrainPage() {
   return (
-    <AppShell>
+    <>
       <PageHeader title="Ask Batsy" subtitle="It sees the queue, orders, failures and, for the admin, the money. The local model takes quick questions; Claude on the workstation takes the hard ones." />
       <BatsyGate><Chat /></BatsyGate>
-    </AppShell>
+    </>
   );
 }
 
@@ -152,7 +151,7 @@ function Chat() {
       </div>
 
       <form onSubmit={(e) => { e.preventDefault(); ask(text); }} className="border-t border-border p-3 sm:p-4 bg-card">
-        <div className="flex items-end gap-2 rounded-lg border border-line bg-raised p-1.5 focus-within:border-ring focus-within:shadow-[0_0_0_3px_rgba(245,197,24,0.15)] transition-[border-color,box-shadow]">
+        <div className="flex items-end gap-2 rounded-lg border border-line bg-raised p-1.5 focus-within:border-ring focus-within:shadow-[var(--focus-shadow)] transition-[border-color,box-shadow]">
           <label htmlFor="ask-batsy" className="sr-only">Ask Batsy</label>
           <textarea
             id="ask-batsy"

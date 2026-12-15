@@ -21,7 +21,7 @@ export function Panel({ children, className = "" }: { children: React.ReactNode;
 export function PanelTitle({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-border">
-      <h2 className="pd-eyebrow text-foreground/80">{children}</h2>
+      <h2 className="pd-panel-title">{children}</h2>
       {right}
     </div>
   );
@@ -39,7 +39,7 @@ export function Stat({ label, value, sub, tone = "" }: { label: string; value: R
 
 export function Empty({ icon, title, sub }: { icon?: React.ReactNode; title: string; sub?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center py-10 border border-dashed border-line rounded-lg text-center px-6">
+    <div className="pd-empty">
       {icon && <div className="mb-2 text-muted-foreground/50">{icon}</div>}
       <p className="text-sm font-medium text-foreground">{title}</p>
       {sub && <p className="text-xs text-muted-foreground mt-1 max-w-sm">{sub}</p>}
@@ -52,13 +52,14 @@ export function Spinner({ className = "" }: { className?: string }) {
 }
 
 export function Loading() {
-  return <div className="flex items-center justify-center h-48"><Spinner /></div>;
+  return <div className="flex items-center justify-center h-48" role="status"><Spinner /><span className="sr-only">Loading</span></div>;
 }
 
 export function Bar({ pct, tone = "bg-primary" }: { pct: number | null | undefined; tone?: string }) {
+  const value = Math.max(0, Math.min(100, pct ?? 0));
   return (
-    <div className="h-1.5 rounded-full bg-gray-800 overflow-hidden">
-      <div className={`h-full ${tone} transition-all duration-700`} style={{ width: `${Math.max(0, Math.min(100, pct || 0))}%` }} />
+    <div className="h-1.5 rounded-sm bg-line overflow-hidden" role="progressbar" aria-label="Progress" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
+      <div className={`h-full ${tone} transition-all duration-300`} style={{ width: `${value}%` }} />
     </div>
   );
 }
@@ -76,9 +77,9 @@ function WorkstationAddress() {
         try { setWorkstationBase(v); location.reload(); } catch (x) { setErr(x instanceof Error ? x.message : "Not an address"); }
       }}
     >
-      <input value={v} onChange={(e) => setV(e.target.value)} placeholder="https://workstation.your-tailnet.ts.net" className="pd-input flex-1 font-mono" />
+      <input aria-label="Workstation HTTPS address" aria-invalid={!!err} value={v} onChange={(e) => setV(e.target.value)} placeholder="https://workstation.your-tailnet.ts.net" className="pd-input flex-1 min-w-0" />
       <button className="pd-btn pd-btn-primary" type="submit">Save &amp; retry</button>
-      {err && <p className="text-xs text-rose-400 sm:basis-full">{err}</p>}
+      {err && <p role="alert" className="text-xs text-rose-400 sm:basis-full">{err}</p>}
     </form>
   );
 }
@@ -87,23 +88,27 @@ export function BatsyGate({ children, fullScreen = false }: { children: React.Re
   const { me, error, loading } = useBatsyMe();
   if (loading) return fullScreen ? <div className="min-h-screen grid place-items-center"><Loading /></div> : <Loading />;
   if (me) return <>{children}</>;
-  const offline = !error || [0, 404, 502, 504].includes(error.status);
+  const denied = error?.status === 401 || error?.status === 403;
+  const unreachable = !error || error.status === 0;
   const remote = isRemoteCopy();
+  const title = denied ? "PrintDesk access required"
+    : unreachable ? "Can’t reach the workstation"
+    : error.status === 404 ? "PrintDesk endpoint unavailable"
+    : error.status === 504 ? "The workstation took too long to respond"
+    : "PrintDesk couldn’t complete sign-in";
+  const message = unreachable
+    ? remote
+      ? "Check that the workstation is online and that you’re on its Tailscale network. If the direct address works, check this site’s Local network access permission in your browser."
+      : "Check that the workstation and Batsy are running, then try again."
+    : error.message;
   const panel = (
     <Panel className="max-w-xl mx-auto text-center py-10">
       <div className="size-11 mx-auto rounded-lg bg-amber-500/10 text-amber-400 grid place-items-center mb-3">
-        {offline ? <Cpu className="size-5" /> : <ShieldAlert className="size-5" />}
+        {denied ? <ShieldAlert className="size-5" /> : <Cpu className="size-5" />}
       </div>
-      <h2 className="text-lg font-semibold">{offline ? "Can't reach the workstation from here" : "Batsy doesn't know you yet"}</h2>
-      <p className="text-sm text-muted-foreground mt-2">
-        {!offline
-          ? error?.message
-          : remote
-            ? "Orders, the slicer and the printer live on the workstation. This copy reaches it over Tailscale, and Batsy works out who you are from your Tailscale connection. Check this device is connected to Tailscale (signed in to the right account), that the workstation is on, and that its address below is right."
-            : "The slicer, printer and Batsy's brain live on the workstation. Open this site from the workstation's address over Tailscale (http://workstation:3000)."}
-      </p>
-      {offline && remote && <WorkstationAddress />}
-      {error?.login && <p className="text-xs text-muted-foreground mt-3">Your Tailscale login: <span className="font-mono text-foreground">{error.login}</span> — ask the admin to add it in Batsy.</p>}
+      {fullScreen ? <h1 className="pd-section-title">{title}</h1> : <h2 className="pd-section-title">{title}</h2>}
+      <p className="text-sm text-muted-foreground mt-2">{message}</p>
+      {!denied && remote && <WorkstationAddress />}
       <button className="pd-btn pd-btn-ghost mt-5" onClick={() => location.reload()}>Try again</button>
     </Panel>
   );
@@ -128,7 +133,7 @@ export function PrinterCard({ printer, running, admin, next }: { printer: Printe
       <div className={`h-0.5 ${p?.printing ? "bg-emerald-400" : p?.paused ? "bg-amber-400" : "bg-line"}`} aria-hidden />
       <div className="flex items-center gap-2.5 px-4 sm:px-5 h-12 border-b border-border">
         <span className={`${tone} ${p?.printing ? "pd-live" : "inline-block size-2 rounded-full bg-current"}`} aria-hidden />
-        <h2 className="text-sm font-semibold">Ender-5 Pro</h2>
+        <h2 className="pd-panel-title">Ender-5 Pro</h2>
         <span className={`text-xs ${tone}`}>{state}</span>
         <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
           {p?.connected ? <Wifi className="size-3.5" /> : <WifiOff className="size-3.5" />}
@@ -141,7 +146,7 @@ export function PrinterCard({ printer, running, admin, next }: { printer: Printe
           {active ? (
             <>
               <div className="flex items-end gap-4">
-                <div className="text-6xl @2xl:text-7xl font-semibold font-mono tabular-nums tracking-[-0.04em] leading-none text-primary">
+                <div className="pd-display tabular-nums text-primary">
                   {pct}
                   <span className="text-2xl text-muted-foreground tracking-normal">%</span>
                 </div>

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AppShell } from "@/components/layout/AppShell";
+import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { RevenueStats } from "@/components/dashboard/RevenueStats";
 import { MonthlyChart } from "@/components/dashboard/MonthlyChart";
+import { OperationsDesk } from "@/components/dashboard/OperationsDesk";
 import { PastOrdersTable } from "@/components/dashboard/PastOrdersTable";
 import { useOrders } from "@/hooks/useOrders";
 import type { Order } from "@/lib/types";
@@ -17,57 +18,56 @@ const PERIODS = [
 ] as const;
 
 export function DashboardPage() {
-  const { getDeliveredOrders } = useOrders();
+  const { getDeliveredOrders, orders: openOrders, loading: openLoading, loadError: openError } = useOrders();
   const [all, setAll] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [period, setPeriod] = useState<(typeof PERIODS)[number]["key"]>("90");
+  const requestedOrder = useSearchParams().get("order");
+  const selection = PERIODS.find((item) => item.key === period)!;
 
   useEffect(() => {
-    getDeliveredOrders()
-      .then(setAll)
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [getDeliveredOrders]);
+    let current = true;
+    setLoading(true);
+    setError(false);
+    getDeliveredOrders().then((orders) => { if (current) setAll(orders); })
+      .catch(() => { if (current) setError(true); })
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
+  }, [getDeliveredOrders, attempt]);
 
   const orders = useMemo(() => {
-    const p = PERIODS.find((x) => x.key === period)!;
-    if (p.days === 0) return all;
-    const from = p.days === -1 ? new Date(new Date().getFullYear(), 0, 1).getTime() : Date.now() - p.days * 864e5;
-    return all.filter((o) => new Date(o.updated_at).getTime() >= from);
-  }, [all, period]);
+    if (selection.days === 0) return all;
+    const from = selection.days === -1 ? new Date(new Date().getFullYear(), 0, 1).getTime() : Date.now() - selection.days * 864e5;
+    return all.filter((order) => new Date(order.updated_at).getTime() >= from);
+  }, [all, selection]);
 
   return (
-    <AppShell>
+    <>
       <PageHeader
-        title="Revenue"
-        subtitle="Delivered orders only: what came in, what it cost to make, and what was left."
+        title="Studio overview"
+        subtitle="Revenue, production status and the orders that need your attention."
         actions={
-          <div className="flex gap-0.5 p-1 rounded-lg border border-border bg-card" role="tablist" aria-label="Period">
-            {PERIODS.map((p) => (
-              <button
-                key={p.key}
-                role="tab"
-                aria-selected={period === p.key}
-                onClick={() => setPeriod(p.key)}
-                className={`h-8 px-3 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${period === p.key ? "bg-raised text-foreground shadow-[inset_0_-2px_0_var(--color-primary)]" : "text-muted-foreground hover:text-foreground"}`}
-              >
-                {p.label}
-              </button>
-            ))}
+          <div className="pd-segmented" role="group" aria-label="Revenue period">
+            {PERIODS.map(({ key, label }) => <button key={key} type="button" aria-pressed={period === key} onClick={() => setPeriod(key)}>{label}</button>)}
           </div>
         }
       />
-      <div className="space-y-4">
-        {loading ? (
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-px rounded-lg overflow-hidden border border-border bg-border">
-            {Array.from({ length: 5 }, (_, i) => <div key={i} className="bg-card h-[5.25rem] animate-pulse" />)}
-          </div>
-        ) : (
-          <RevenueStats orders={orders} />
-        )}
-        <MonthlyChart orders={all} loading={loading} />
-        <PastOrdersTable orders={orders} loading={loading} />
+      {error && (
+        <div role="alert" className="pd-card flex flex-wrap items-center gap-3 p-4 mb-4">
+          <span>Delivered orders couldn’t be loaded.</span>
+          <button onClick={() => setAttempt((value) => value + 1)} className="pd-btn pd-btn-outline">Retry</button>
+        </div>
+      )}
+      <div className="pd-dashboard-grid">
+        <div className="pd-financial-column">
+          <RevenueStats orders={orders} loading={loading} unavailable={error} period={selection.label} />
+          <MonthlyChart orders={all} loading={loading} unavailable={error} />
+        </div>
+        <OperationsDesk orders={openOrders} loading={openLoading} unavailable={openError} />
       </div>
-    </AppShell>
+      {!error && <div className="mt-4"><PastOrdersTable orders={orders} loading={loading} requested={all.find((order) => order.id === requestedOrder)} /></div>}
+    </>
   );
 }

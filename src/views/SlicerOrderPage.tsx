@@ -7,7 +7,7 @@ import { AlertTriangle, ArrowLeft, Box, CheckCircle2, Cpu, Link2, RefreshCw, Tra
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { AppShell } from "@/components/layout/AppShell";
+import { rememberRecord } from "@/components/layout/recentRecords";
 import { Bar, BatsyGate, Loading, Panel, PanelTitle, Pill, Spinner } from "@/components/shop/ui";
 import { useBatsyMe, useShop, useShopAction } from "@/hooks/useShop";
 import { grams, hrs, inr, uploadModel, type Options, type Part, type ShopOrder } from "@/lib/batsy";
@@ -15,14 +15,14 @@ import { grams, hrs, inr, uploadModel, type Options, type Part, type ShopOrder }
 interface Presets { processes: string[]; default: string; materials: string[]; slicer_ready: boolean; bed: number[] }
 
 export function SlicerOrderPage() {
-  return <AppShell><BatsyGate><OrderView /></BatsyGate></AppShell>;
+  return <BatsyGate><OrderView /></BatsyGate>;
 }
 
 function OrderView() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const qc = useQueryClient();
-  const { isAdmin } = useBatsyMe();
+  const { isAdmin, me } = useBatsyMe();
   const [fast, setFast] = useState(false);
   const { data: o, isLoading, error } = useShop<ShopOrder>(`order?id=${id}`, fast ? 2500 : 10000);
   const { data: presets } = useShop<Presets>("presets");
@@ -31,6 +31,16 @@ function OrderView() {
   const [drop, setDrop] = useState({ material: "PLA", qty: 1 });
   const [over, setOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const recordId = o?.id;
+  const recordTitle = o?.title;
+  const recordCode = o?.code;
+  const login = me?.login;
+
+  useEffect(() => {
+    if (login && recordId !== undefined && recordTitle && recordCode) {
+      rememberRecord(login, { href: `/slicer/${recordId}`, label: recordTitle, detail: recordCode });
+    }
+  }, [login, recordCode, recordId, recordTitle]);
 
   useEffect(() => {
     setFast(!!o?.parts.some((p) => ["new", "estimating", "slicing"].includes(p.status)) ||

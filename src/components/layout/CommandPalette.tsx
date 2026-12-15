@@ -1,144 +1,136 @@
 "use client";
 
+import * as Dialog from "@radix-ui/react-dialog";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Brain, CornerDownLeft, Search } from "lucide-react";
+import { Brain, CornerDownLeft, Globe, Package, Search, X, type LucideIcon } from "lucide-react";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { useOrders } from "@/hooks/useOrders";
+import { useProducts } from "@/hooks/useProducts";
+import { useShop } from "@/hooks/useShop";
+import type { ShopOrder } from "@/lib/batsy";
 import { NAV } from "./nav";
+import { getRecentRecords } from "./recentRecords";
 
-interface Cmd {
-  id: string;
+interface Command {
+  href: string;
   label: string;
-  hint: string;
+  detail: string;
   group: string;
-  icon: React.ComponentType<{ className?: string }>;
-  run: () => void;
+  icon: LucideIcon;
 }
 
-/** ⌘K / Ctrl-K: jump to any page, or hand whatever you typed to Batsy. Keyboard first: ↑ ↓ Enter Esc. */
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
-  const [q, setQ] = useState("");
-  const [sel, setSel] = useState(0);
+  const { me } = useAuth();
+  const { orders, loading } = useOrders();
+  const { products, loading: productsLoading } = useProducts();
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState(0);
+  const needle = query.trim().toLowerCase();
+  const { data: slicer, isFetching } = useShop<{ orders: ShopOrder[] }>(needle.length > 1 ? "orders" : null);
   const input = useRef<HTMLInputElement>(null);
-  const list = useRef<HTMLDivElement>(null);
-  const back = useRef<HTMLElement | null>(null);
+  const previous = useRef<HTMLElement | null>(null);
+  const recent = useMemo(() => me ? getRecentRecords(me.login) : [], [me]);
 
-  useEffect(() => {
-    if (open) {
-      back.current = document.activeElement as HTMLElement | null;
-      setQ("");
-      setSel(0);
-      requestAnimationFrame(() => input.current?.focus());
-    } else {
-      back.current?.focus?.();
+  const commands = useMemo(() => {
+    const entries: Command[] = NAV.filter((item) => !needle || `${item.label} ${item.group}`.toLowerCase().includes(needle))
+      .map((item) => ({ href: item.to, label: item.label, detail: `G ${item.key.toUpperCase()}`, group: "Modules", icon: item.icon }));
+    if (!needle) {
+      return [...recent.map((item) => ({ ...item, group: "Recent records", icon: Package })), ...entries];
     }
-  }, [open]);
+    const matchingOrders = needle.length < 2 ? [] : orders
+      .filter((order) => order.status !== "cancelled" && `${order.customer_name} ${order.item_description} ${order.id}`.toLowerCase().includes(needle))
+      .slice(0, 6).map((order): Command => ({
+        href: `${order.status === "delivered" ? "/dashboard" : "/queue"}?order=${encodeURIComponent(order.id)}`,
+        label: order.item_description || order.customer_name,
+        detail: order.customer_name,
+        group: "Order board",
+        icon: Package,
+      }));
+    const matchingModels = (slicer?.orders ?? [])
+      .filter((order) => `${order.code} ${order.title} ${order.customer?.name ?? ""}`.toLowerCase().includes(needle))
+      .slice(0, 6).map((order): Command => ({
+        href: `/slicer/${order.id}`, label: order.title, detail: order.code, group: "Slicer orders", icon: Package,
+      }));
+    const matchingProducts = needle.length < 2 ? [] : products
+      .filter((product) => `${product.title} ${product.category}`.toLowerCase().includes(needle))
+      .slice(0, 5).map((product): Command => ({
+        href: `/cms?product=${encodeURIComponent(product.id)}`,
+        label: product.title, detail: product.category, group: "Website products", icon: Globe,
+      }));
+    return [...matchingOrders, ...matchingModels, ...matchingProducts, ...entries, {
+      href: `/brain?q=${encodeURIComponent(query.trim())}`,
+      label: `Ask Batsy “${query.trim()}”`, detail: "", group: "Batsy", icon: Brain,
+    }];
+  }, [needle, orders, products, query, recent, slicer]);
 
-  const cmds = useMemo<Cmd[]>(() => {
-    const go: Cmd[] = NAV.map((n) => ({
-      id: n.to,
-      label: n.label,
-      hint: `G ${n.key.toUpperCase()}`,
-      group: n.group,
-      icon: n.icon,
-      run: () => router.push(n.to),
-    }));
-    const needle = q.trim().toLowerCase();
-    const hits = needle ? go.filter((c) => (c.label + " " + c.group).toLowerCase().includes(needle)) : go;
-    if (needle) {
-      hits.push({
-        id: "ask",
-        label: `Ask Batsy: “${q.trim()}”`,
-        hint: "Enter",
-        group: "Batsy",
-        icon: Brain,
-        run: () => router.push(`/brain?q=${encodeURIComponent(q.trim())}`),
-      });
-    }
-    return hits;
-  }, [q, router]);
-
-  useEffect(() => setSel(0), [q]);
+  const active = Math.min(selected, Math.max(0, commands.length - 1));
+  const isSearching = needle.length > 1 && (loading || isFetching || productsLoading);
   useEffect(() => {
-    list.current?.querySelector<HTMLElement>(`[data-i="${sel}"]`)?.scrollIntoView({ block: "nearest" });
-  }, [sel]);
+    document.getElementById(`pd-command-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [active]);
 
-  if (!open) return null;
-
-  const pick = (c?: Cmd) => {
-    if (!c) return;
+  function pick(command?: Command) {
+    if (!command) return;
     onClose();
-    c.run();
-  };
+    router.push(command.href);
+  }
 
-  let lastGroup = "";
   return (
-    <div className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[12vh]" role="presentation">
-      <div className="absolute inset-0 bg-black/70 pd-fade-in" onClick={onClose} />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Jump to a page"
-        className="relative w-full max-w-lg rounded-xl border border-line bg-popover shadow-[0_24px_80px_-12px_rgba(0,0,0,0.9)] overflow-hidden pd-pop-in"
-        onKeyDown={(e) => {
-          if (e.key === "Escape") { e.preventDefault(); onClose(); }
-          else if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(cmds.length - 1, s + 1)); }
-          else if (e.key === "ArrowUp") { e.preventDefault(); setSel((s) => Math.max(0, s - 1)); }
-          else if (e.key === "Enter") { e.preventDefault(); pick(cmds[sel]); }
-          else if (e.key === "Tab") e.preventDefault(); // focus stays in the search field
-        }}
-      >
-        <label className="flex items-center gap-3 px-4 h-14 border-b border-border">
-          <Search className="size-4 text-muted-foreground shrink-0" />
-          <span className="sr-only">Search pages or ask Batsy</span>
-          <input
-            ref={input}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Jump to a page, or ask Batsy…"
-            className="flex-1 bg-transparent text-[15px] outline-none focus-visible:outline-none placeholder:text-muted-foreground"
-            role="combobox"
-            aria-expanded="true"
-            aria-controls="pd-cmd-list"
-            aria-activedescendant={cmds[sel] ? `pd-cmd-${sel}` : undefined}
-          />
-          <span className="pd-kbd">Esc</span>
-        </label>
-        <div ref={list} id="pd-cmd-list" role="listbox" className="max-h-[50vh] overflow-y-auto p-2">
-          {cmds.map((c, i) => {
-            const head = c.group !== lastGroup ? c.group : null;
-            lastGroup = c.group;
-            const Icon = c.icon;
-            return (
-              <div key={c.id}>
-                {head && <div className="pd-eyebrow px-2.5 pt-3 pb-1.5">{head}</div>}
-                <div
-                  id={`pd-cmd-${i}`}
-                  data-i={i}
-                  role="option"
-                  aria-selected={i === sel}
-                  onMouseMove={() => setSel(i)}
-                  onClick={() => pick(c)}
-                  className={[
-                    "flex items-center gap-3 px-2.5 h-10 rounded-md cursor-pointer text-sm",
-                    i === sel ? "bg-raised text-foreground" : "text-muted-foreground",
-                  ].join(" ")}
-                >
-                  <Icon className={`size-4 ${i === sel ? "text-primary" : ""}`} />
-                  <span className="flex-1 truncate">{c.label}</span>
-                  {i === sel ? <CornerDownLeft className="size-3.5 text-muted-foreground" /> : <span className="font-mono text-[11px] text-gray-500">{c.hint}</span>}
+    <Dialog.Root open={open} onOpenChange={(value) => { if (!value) onClose(); }}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/65 pd-fade-in" />
+        <Dialog.Content
+          className="pd-command pd-pop-in"
+          onOpenAutoFocus={(event) => { event.preventDefault(); previous.current = document.activeElement as HTMLElement; input.current?.focus(); }}
+          onCloseAutoFocus={(event) => { event.preventDefault(); previous.current?.focus(); }}
+        >
+          <Dialog.Title className="sr-only">Search workspace</Dialog.Title>
+          <Dialog.Description className="sr-only">Find modules, print orders and website products, or ask Batsy.</Dialog.Description>
+          <div className="pd-command-input">
+            <Search size={19} className="text-primary shrink-0" aria-hidden />
+            <input
+              ref={input}
+              value={query}
+              onChange={(event) => { setQuery(event.target.value); setSelected(0); }}
+              onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing) return;
+                if (event.key === "ArrowDown") { event.preventDefault(); setSelected(Math.min(commands.length - 1, active + 1)); }
+                if (event.key === "ArrowUp") { event.preventDefault(); setSelected(Math.max(0, active - 1)); }
+                if (event.key === "Enter") { event.preventDefault(); pick(commands[active]); }
+              }}
+              placeholder="Search orders, products and modules"
+              aria-label="Search workspace"
+              role="combobox"
+              aria-expanded="true"
+              aria-controls="pd-command-list"
+              aria-activedescendant={commands[active] ? `pd-command-${active}` : undefined}
+            />
+            <Dialog.Close className="pd-icon-button" aria-label="Close search"><X size={17} /></Dialog.Close>
+          </div>
+          <div id="pd-command-list" role="listbox" aria-label="Results" className="pd-command-list">
+            {commands.map((command, index) => {
+              const Icon = command.icon;
+              return (
+                <div key={command.href} role="presentation">
+                  {(index === 0 || commands[index - 1].group !== command.group) && <div className="pd-nav-label" aria-hidden>{command.group}</div>}
+                  <div id={`pd-command-${index}`} role="option" aria-selected={index === active} aria-label={command.detail ? `${command.label}, ${command.detail}` : command.label}
+                    onMouseMove={() => setSelected(index)} onClick={() => pick(command)} className="pd-command-option">
+                    <Icon size={16} aria-hidden /><span className="truncate">{command.label}</span>
+                    <span className="ml-auto text-xs text-muted-foreground truncate max-w-[32%]">{command.detail}</span>
+                    {index === active && <CornerDownLeft size={14} aria-hidden />}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-          {cmds.length === 0 && <div className="px-3 py-6 text-sm text-muted-foreground text-center">Nothing matches.</div>}
-        </div>
-        <div className="flex items-center gap-4 px-4 h-10 border-t border-border text-[11px] text-muted-foreground">
-          <span className="flex items-center gap-1.5"><span className="pd-kbd">↑</span><span className="pd-kbd">↓</span>move</span>
-          <span className="flex items-center gap-1.5"><span className="pd-kbd">↵</span>open</span>
-          <span className="flex items-center gap-1.5 ml-auto"><span className="pd-kbd">G</span>then a letter jumps anywhere</span>
-        </div>
-      </div>
-    </div>
+              );
+            })}
+          </div>
+          <footer className="pd-command-footer">
+            <span role="status">{isSearching ? "Searching records…" : "↑ ↓ Navigate · Enter Open"}</span>
+            <kbd className="pd-kbd">Esc</kbd>
+          </footer>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

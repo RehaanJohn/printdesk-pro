@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Cpu, Link2, Plus, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { BatsyGate, Empty, Loading, Pill } from "@/components/shop/ui";
 import { useShop, useShopAction } from "@/hooks/useShop";
@@ -21,10 +20,10 @@ const KINDS = ["custom", "prototype", "functional", "miniature", "decor", "keych
 
 export function SlicerPage() {
   return (
-    <AppShell>
+    <>
       <PageHeader title="Slicer" subtitle="Drop in a customer's model: Batsy measures it, slices it with OrcaSlicer on the workstation and prices it. Confirm it and it joins the print queue." />
       <BatsyGate><SlicerList /></BatsyGate>
-    </AppShell>
+    </>
   );
 }
 

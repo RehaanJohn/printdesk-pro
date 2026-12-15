@@ -6,65 +6,72 @@ import { usePricingRates } from "@/hooks/usePricingRates";
 import { calculatePrice, formatINR } from "@/lib/pricing";
 import type { Order } from "@/lib/types";
 
-/** Income and profit for the last twelve months, as paired bars. Plain SVG-free CSS: no chart library. */
-export function MonthlyChart({ orders, loading }: { orders: Order[]; loading?: boolean }) {
+export function MonthlyChart({ orders, loading, unavailable }: { orders: Order[]; loading?: boolean; unavailable?: boolean }) {
   const { rates } = usePricingRates();
-  const [hover, setHover] = useState<number | null>(null);
+  const [active, setActive] = useState<number | null>(null);
 
   const months = useMemo(() => {
     const now = startOfMonth(new Date());
-    const rows = Array.from({ length: 12 }, (_, i) => {
-      const m = subMonths(now, 11 - i);
-      return { key: format(m, "yyyy-MM"), label: format(m, "MMM"), year: format(m, "yyyy"), income: 0, profit: 0, count: 0 };
+    const rows = Array.from({ length: 12 }, (_, index) => {
+      const month = subMonths(now, 11 - index);
+      return { key: format(month, "yyyy-MM"), label: format(month, "MMM"), full: format(month, "MMM yyyy"), income: 0, cost: 0, count: 0 };
     });
-    const at = new Map(rows.map((r, i) => [r.key, i]));
-    for (const o of orders) {
-      const i = at.get(format(new Date(o.updated_at), "yyyy-MM"));
-      if (i === undefined) continue;
-      const cost = calculatePrice({ filament_grams: o.filament_grams, print_hours: o.print_hours }, rates).manufacturing_cost;
-      rows[i].income += Number(o.quoted_price) || 0;
-      rows[i].profit += (Number(o.quoted_price) || 0) - cost;
-      rows[i].count += 1;
+    const byMonth = new Map(rows.map((row) => [row.key, row]));
+    for (const order of orders) {
+      const date = new Date(order.updated_at);
+      if (!Number.isFinite(date.getTime())) continue;
+      const row = byMonth.get(format(date, "yyyy-MM"));
+      if (!row) continue;
+      row.income += Number(order.quoted_price) || 0;
+      row.cost += calculatePrice({ filament_grams: order.filament_grams, print_hours: order.print_hours }, rates).manufacturing_cost;
+      row.count += 1;
     }
     return rows;
   }, [orders, rates]);
 
-  const max = Math.max(1, ...months.map((m) => m.income));
-  const shown = hover ?? months.length - 1;
-  const m = months[shown];
+  const peak = Math.max(...months.flatMap(({ income, cost }) => [income, cost]), 1);
+  const scale = 10 ** Math.floor(Math.log10(peak));
+  const maximum = Math.ceil(peak / scale) * scale;
+  const chosen = active ?? months.length - 1;
+  const selected = months[chosen];
 
   return (
-    <section className="pd-card overflow-hidden" aria-label="Income and profit by month">
-      <header className="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 sm:px-5 h-auto min-h-12 py-2 border-b border-border">
-        <h2 className="pd-eyebrow text-foreground/80">Last 12 months</h2>
-        <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="size-2 rounded-sm bg-gray-600" />Income</span>
-        <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="size-2 rounded-sm bg-primary" />Profit</span>
-        <span className="ml-auto text-xs font-mono tabular-nums text-muted-foreground">
-          <span className="text-foreground">{m.label} {m.year}</span> · {formatINR(m.income)} in · <span className={m.profit >= 0 ? "text-primary" : "text-rose-300"}>{formatINR(m.profit)}</span> profit · {m.count} orders
-        </span>
+    <section className="pd-card pd-trend" aria-labelledby="revenue-trend-heading" aria-busy={loading}>
+      <header className="pd-section-header">
+        <div><h2 className="pd-section-title" id="revenue-trend-heading">Revenue &amp; production cost</h2><p className="mt-1 text-xs text-muted-foreground">Last 12 months · delivered orders</p></div>
+        <div className="pd-chart-legend">
+          <span><i data-series="revenue" /> Revenue</span><span><i data-series="cost" /> Cost</span>
+        </div>
       </header>
-      <div className="px-4 sm:px-5 pt-5 pb-3">
-        <div className="h-44 flex items-end gap-1.5 sm:gap-3" onMouseLeave={() => setHover(null)}>
-          {months.map((r, i) => (
-            <button
-              key={r.key}
-              type="button"
-              onMouseEnter={() => setHover(i)}
-              onFocus={() => setHover(i)}
-              aria-label={`${r.label} ${r.year}: ${formatINR(r.income)} income, ${formatINR(r.profit)} profit`}
-              className={`group flex-1 h-full flex items-end justify-center gap-0.5 sm:gap-1 rounded-sm transition-colors ${shown === i && hover !== null ? "bg-white/[0.03]" : ""}`}
-            >
-              <span className={`w-1/2 max-w-5 rounded-t-sm transition-all duration-500 ${loading ? "bg-gray-800" : "bg-gray-600 group-hover:bg-gray-500"}`} style={{ height: `${loading ? 10 : Math.max(1, (100 * r.income) / max)}%` }} />
-              <span className={`w-1/2 max-w-5 rounded-t-sm transition-all duration-500 ${r.profit >= 0 ? "bg-primary" : "bg-rose-500"}`} style={{ height: `${loading ? 0 : Math.max(r.income ? 1 : 0, (100 * Math.abs(r.profit)) / max)}%` }} />
-            </button>
-          ))}
-        </div>
-        <div className="flex gap-1.5 sm:gap-3 mt-2 border-t border-border pt-2">
-          {months.map((r, i) => (
-            <span key={r.key} className={`flex-1 text-center text-[10px] font-mono ${shown === i ? "text-foreground" : "text-gray-500"}`}>{r.label}</span>
-          ))}
-        </div>
-      </div>
+      {loading || unavailable ? <div className="grid place-items-center min-h-48 text-muted-foreground">{loading ? "Loading trend…" : "Trend unavailable"}</div> :
+        <div className="pd-trend-body">
+          <div className="pd-chart">
+            <div className="pd-chart-scale tabular-nums" aria-hidden>
+              {[maximum, maximum * .5, 0].map((value) => <span key={value}>{formatINR(value)}</span>)}
+            </div>
+            <div className="pd-chart-series">
+              <div className="pd-chart-gridlines" aria-hidden />
+              {months.map((row, index) => (
+                <button key={row.key} type="button"
+                  aria-label={`${row.full}, revenue ${formatINR(row.income)}, estimated production cost ${formatINR(row.cost)}, profit ${formatINR(row.income - row.cost)}, ${row.count} orders`}
+                  aria-pressed={chosen === index} onFocus={() => setActive(index)} onClick={() => setActive(index)}
+                  className="pd-chart-month">
+                  <span className="pd-chart-bars" aria-hidden>
+                    <i data-series="revenue" style={{ height: `${Math.max(0, row.income / maximum * 100)}%` }} />
+                    <i data-series="cost" style={{ height: `${Math.max(0, row.cost / maximum * 100)}%` }} />
+                  </span>
+                  <span className="pd-chart-month-label" aria-hidden>{row.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="pd-chart-detail tabular-nums">
+            <strong>{selected.full}</strong>
+            <span>Revenue <b>{formatINR(selected.income)}</b></span>
+            <span>Est. cost <b>{formatINR(selected.cost)}</b></span>
+            <span>Profit <b className={selected.income >= selected.cost ? "text-emerald-300" : "text-rose-300"}>{formatINR(selected.income - selected.cost)}</b></span>
+          </div>
+        </div>}
     </section>
   );
 }

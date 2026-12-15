@@ -18,7 +18,6 @@ import {
   Layers,
   Share2,
 } from "lucide-react";
-import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import {
   useSocialMediaTracker,
@@ -316,7 +315,7 @@ export function InstagramPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <PageHeader
         title="Captions"
         subtitle="Find trending models to post about, write the caption, and plan the Instagram calendar."
@@ -872,7 +871,7 @@ export function InstagramPage() {
           </form>
         </DialogContent>
       </Dialog>
-    </AppShell>
+    </>
   );
 }
 

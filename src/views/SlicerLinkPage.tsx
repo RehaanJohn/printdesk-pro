@@ -4,13 +4,12 @@
 // (made once, found after), then on to the virtual slicer to add its model files.
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { AppShell } from "@/components/layout/AppShell";
 import { BatsyGate, Loading, Panel } from "@/components/shop/ui";
 import { supabase } from "@/integrations/supabase/client";
 import { api, type ShopOrder } from "@/lib/batsy";
 
 export function SlicerLinkPage() {
-  return <AppShell><BatsyGate><Linking /></BatsyGate></AppShell>;
+  return <BatsyGate><Linking /></BatsyGate>;
 }
 
 function Linking() {

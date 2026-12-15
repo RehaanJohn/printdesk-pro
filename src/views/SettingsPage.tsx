@@ -5,7 +5,6 @@ import { Info, Keyboard, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { api } from "@/lib/batsy";
-import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { NAV } from "@/components/layout/nav";
 
@@ -72,11 +71,11 @@ function StaffCard() {
 }
 
 export function SettingsPage() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, me } = useAuth();
 
   return (
-    <AppShell>
-      <PageHeader title="Settings" subtitle="Who can use the site, and the keys that get you anywhere fast." />
+    <>
+      <PageHeader title="Settings" subtitle="Your profile, workspace permissions and keyboard shortcuts." />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="space-y-5">
@@ -101,6 +100,16 @@ export function SettingsPage() {
         </div>
 
         <div className="space-y-6">
+          {me && (
+            <section className="pd-card" aria-labelledby="profile-heading">
+              <header className="pd-section-header"><h2 id="profile-heading" className="pd-section-title">Your profile</h2></header>
+              <dl className="pd-inspection-fields m-4">
+                <div><dt>Name</dt><dd>{me.name || me.login}</dd></div>
+                <div><dt>Permission</dt><dd>{isAdmin ? "Administrator" : "Staff"}</dd></div>
+                <div className="col-span-2"><dt>Tailscale login</dt><dd>{me.login}</dd></div>
+              </dl>
+            </section>
+          )}
           {isAdmin && <StaffCard />}
           <div className="pd-card p-5">
             <div className="flex items-center gap-2 mb-3 text-sm font-semibold">
@@ -112,12 +121,9 @@ export function SettingsPage() {
               panel for 3D printing studios. Built in Chennai for daily print-floor ops, pricing,
               and content.
             </div>
-            <div className="mt-3 font-mono text-[11px] text-muted-foreground">
-              v0.1.0 · pre-auth build
-            </div>
           </div>
         </div>
       </div>
-    </AppShell>
+    </>
   );
 }

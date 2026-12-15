@@ -2,29 +2,44 @@ import type { Order } from "@/lib/types";
 import { useRevenueMetrics } from "@/hooks/useRevenueMetrics";
 import { formatINR } from "@/lib/pricing";
 
-export function RevenueStats({ orders }: { orders: Order[] }) {
+export function RevenueStats({ orders, loading, unavailable, period }: {
+  orders: Order[];
+  loading: boolean;
+  unavailable: boolean;
+  period: string;
+}) {
   const { totalIncome, totalManufacturingCost, totalProfit, orderCount } = useRevenueMetrics(orders);
   const margin = totalIncome > 0 ? (totalProfit / totalIncome) * 100 : 0;
-  const lost = orders.reduce((t, o) => t + (o.failed_prints || []).reduce((s, f) => s + (f.cost || 0), 0), 0);
-  const failed = orders.reduce((t, o) => t + (o.failed_prints || []).length, 0);
+  const failed = orders.flatMap((order) => order.failed_prints || []);
+  const lost = failed.reduce((sum, item) => sum + (item.cost || 0), 0);
 
   const cells = [
-    { label: "Income", value: formatINR(totalIncome), sub: `${orderCount} delivered`, tone: "text-foreground" },
-    { label: "Cost to make", value: formatINR(totalManufacturingCost), sub: "filament, machine, power, buffers", tone: "text-muted-foreground" },
-    { label: "Profit", value: formatINR(totalProfit), sub: `${margin.toFixed(1)}% margin`, tone: totalProfit >= 0 ? "text-primary" : "text-rose-300" },
-    { label: "Per order", value: formatINR(orderCount ? totalProfit / orderCount : 0), sub: "average profit", tone: "text-foreground" },
-    { label: "Lost to failures", value: formatINR(lost), sub: `${failed} failed print${failed === 1 ? "" : "s"}`, tone: lost ? "text-rose-300" : "text-muted-foreground" },
+    { label: "Manufacturing cost", value: formatINR(totalManufacturingCost), detail: "Materials, machine and overhead" },
+    { label: "Gross profit", value: formatINR(totalProfit), detail: `${margin.toFixed(1)}% margin`, tone: totalProfit < 0 ? "text-rose-300" : "text-emerald-300" },
+    { label: "Profit per order", value: formatINR(orderCount ? totalProfit / orderCount : 0), detail: "Average across delivered orders" },
+    { label: "Print losses", value: formatINR(lost), detail: `${failed.length} failed ${failed.length === 1 ? "print" : "prints"}`, tone: lost ? "text-rose-300" : undefined },
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-5 gap-px rounded-lg overflow-hidden border border-border bg-border">
-      {cells.map((c, i) => (
-        <div key={c.label} className={`bg-card px-4 py-3.5 ${i === cells.length - 1 ? "col-span-2 lg:col-span-1" : ""}`}>
-          <div className="pd-eyebrow">{c.label}</div>
-          <div className={`mt-1.5 text-xl sm:text-2xl font-semibold font-mono tabular-nums tracking-tight ${c.tone}`}>{c.value}</div>
-          <div className="text-[11px] text-muted-foreground mt-0.5 truncate">{c.sub}</div>
+    <section className="pd-card pd-revenue" aria-labelledby="revenue-heading" aria-busy={loading}>
+      <div className="pd-revenue-hero">
+        <div className="pd-revenue-content">
+          <h2 id="revenue-heading" className="pd-revenue-label">Delivered revenue</h2>
+          <div className="pd-display tabular-nums">{loading || unavailable ? "—" : formatINR(totalIncome)}</div>
+          <p className="pd-revenue-meta">
+            {loading ? "Loading delivered orders…" : unavailable ? "Revenue is unavailable" : `${orderCount} delivered ${orderCount === 1 ? "order" : "orders"} · ${period}`}
+          </p>
         </div>
-      ))}
-    </div>
+      </div>
+      <dl className="pd-revenue-metrics">
+        {cells.map((cell) => (
+          <div key={cell.label}>
+            <dt>{cell.label}</dt>
+            <dd className={cell.tone}>{loading || unavailable ? "—" : cell.value}</dd>
+            {!loading && !unavailable && <dd className="pd-metric-detail">{cell.detail}</dd>}
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }

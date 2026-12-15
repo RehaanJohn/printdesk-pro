@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 import { ThemeProvider } from "next-themes";
 import { ErrorBoundary } from "@/components/layout/ErrorBoundary";
 import { AuthProvider } from "@/components/auth/AuthProvider";
+import { AppShell } from "@/components/layout/AppShell";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => new QueryClient());
@@ -21,7 +22,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark" enableSystem={false}>
         <AuthProvider>
-          <ErrorBoundary>{children}</ErrorBoundary>
+          <AppShell><ErrorBoundary>{children}</ErrorBoundary></AppShell>
         </AuthProvider>
         <Toaster
           position="top-right"
@@ -30,9 +31,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
             style: {
               fontFamily: "var(--font-sans)",
               borderRadius: "8px",
-              background: "#121519",
-              border: "1px solid #2a3038",
-              color: "#e6e8eb",
+              background: "var(--popover)",
+              border: "1px solid var(--line)",
+              color: "var(--foreground)",
             },
           }}
         />
