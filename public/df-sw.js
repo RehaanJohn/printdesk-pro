@@ -4,12 +4,18 @@
 const SHELL = "df-shell-v1";
 const DATA = "df-data-v1";
 const FILES = "df-files-v1";
+const OFFLINE_PAGE = "/pwa/offline.html";
 
-self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("install", (e) => {
+  e.waitUntil(
+    caches.open(SHELL).then((cache) => cache.addAll([OFFLINE_PAGE, "/pwa/icon-192.png"]))
+      .then(() => self.skipWaiting()),
+  );
+});
 self.addEventListener("activate", (e) => {
   const keep = [SHELL, DATA, FILES];
   e.waitUntil(
-    caches.keys().then((ks) => Promise.all(ks.filter((k) => !keep.includes(k)).map((k) => caches.delete(k))))
+    caches.keys().then((ks) => Promise.all(ks.filter((k) => /^df-(shell|data|files)-v\d+$/.test(k) && !keep.includes(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -39,8 +45,8 @@ async function networkFirst(req, cacheName, timeoutMs) {
     const hit = await cache.match(key);
     if (hit) return hit;
     if (req.mode === "navigate") {
-      const any = (await cache.match(new URL("/dashboard", self.location.origin).toString())) || (await cache.match(new URL("/", self.location.origin).toString()));
-      if (any) return any;
+      const offline = await cache.match(OFFLINE_PAGE);
+      if (offline) return offline;
     }
     throw err;
   }

@@ -4,11 +4,13 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { useRef } from "react";
 
-export function RecordSheet({ open, onOpenChange, title, description, children }: {
+export function RecordSheet({ open, onOpenChange, title, description, placement = "side", afterClose, children }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
+  placement?: "side" | "bottom";
+  afterClose?: () => boolean;
   children: React.ReactNode;
 }) {
   const previous = useRef<HTMLElement | null>(null);
@@ -18,9 +20,13 @@ export function RecordSheet({ open, onOpenChange, title, description, children }
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 pd-fade-in" />
         <Dialog.Content
           className="pd-sheet"
+          data-placement={placement}
           {...(!description ? { "aria-describedby": undefined } : {})}
           onOpenAutoFocus={() => { previous.current = document.activeElement as HTMLElement; }}
-          onCloseAutoFocus={(event) => { event.preventDefault(); previous.current?.focus(); }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            if (!afterClose?.()) previous.current?.focus();
+          }}
         >
           <header className="pd-section-header">
             <div className="min-w-0">

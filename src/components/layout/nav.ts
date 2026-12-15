@@ -19,16 +19,14 @@ export interface NavItem {
   /** press G then this key to jump here */
   key: string;
   group: "Production" | "Business" | "Content" | "System";
-  /** on the phone's bottom dock (the rest sit under More) */
-  phone?: boolean;
 }
 
 /** One list drives the dock, the phone dock, the command palette and the G-shortcuts. */
 export const NAV: NavItem[] = [
-  { to: "/queue", label: "Queue", icon: Layers, key: "q", group: "Production", phone: true },
-  { to: "/printer", label: "Printer", icon: Printer, key: "p", group: "Production", phone: true },
-  { to: "/orders", label: "New order", icon: PlusSquare, key: "n", group: "Production", phone: true },
-  { to: "/slicer", label: "Slicer", icon: Cpu, key: "s", group: "Production", phone: true },
+  { to: "/queue", label: "Queue", icon: Layers, key: "q", group: "Production" },
+  { to: "/printer", label: "Printer", icon: Printer, key: "p", group: "Production" },
+  { to: "/orders", label: "New order", icon: PlusSquare, key: "n", group: "Production" },
+  { to: "/slicer", label: "Slicer", icon: Cpu, key: "s", group: "Production" },
   { to: "/brain", label: "Ask Batsy", icon: Brain, key: "b", group: "Production" },
   { to: "/dashboard", label: "Revenue", icon: BarChart3, key: "r", group: "Business" },
   { to: "/pricing", label: "Pricing", icon: Banknote, key: "m", group: "Business" },

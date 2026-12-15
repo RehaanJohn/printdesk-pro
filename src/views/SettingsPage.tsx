@@ -7,6 +7,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { api } from "@/lib/batsy";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { NAV } from "@/components/layout/nav";
+import { InstallDreamForge } from "@/components/layout/InstallDreamForge";
 
 interface StaffRow { login: string; name: string; role: "admin" | "staff" }
 
@@ -100,6 +101,7 @@ export function SettingsPage() {
         </div>
 
         <div className="space-y-6">
+          <InstallDreamForge />
           {me && (
             <section className="pd-card" aria-labelledby="profile-heading">
               <header className="pd-section-header"><h2 id="profile-heading" className="pd-section-title">Your profile</h2></header>

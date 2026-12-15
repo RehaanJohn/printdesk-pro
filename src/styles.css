@@ -129,6 +129,7 @@
   --sidebar-width: 14rem;
   --sidebar-compact: 4.25rem;
   --bar-height: 4rem;
+  --dock-extent: 5.75rem;
   --control-height: 2.5rem;
   --page-gutter: clamp(1rem, 3vw, 2.5rem);
   --panel-gap: 1rem;
@@ -490,7 +491,7 @@
   .pd-topbar {
     min-height: var(--bar-height);
     padding-inline: var(--page-gutter);
-    display: flex;
+    display: none;
     align-items: center;
     gap: .75rem;
     position: sticky;
@@ -522,24 +523,103 @@
   .pd-search-trigger > span, .pd-search-trigger kbd { display: none; }
   .pd-printer-chip { color: var(--foreground); font-variant-numeric: tabular-nums; }
   .pd-top-create { display: none; }
-  .pd-main { width: 100%; max-width: 100rem; margin-inline: auto; padding: 1.5rem var(--page-gutter) 6rem; }
+  .pd-main {
+    width: 100%;
+    max-width: 100rem;
+    margin-inline: auto;
+    padding: calc(1.5rem + env(safe-area-inset-top)) max(var(--page-gutter), env(safe-area-inset-right))
+      calc(var(--dock-extent) + env(safe-area-inset-bottom)) max(var(--page-gutter), env(safe-area-inset-left));
+  }
   .pd-main:focus { outline: none; }
   .pd-page-header { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
   .pd-page-header h1 { font-size: clamp(1.875rem, 2.8vw, 2.25rem); font-weight: 680; letter-spacing: -.043em; line-height: 1.06; overflow-wrap: anywhere; }
   .pd-page-header p { max-width: 68ch; margin-top: .5rem; color: var(--muted-foreground); font-size: .875rem; line-height: 1.5; }
   .pd-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; flex: none; max-width: 100%; }
-  .pd-phone-nav {
+  .pd-mobile-dock {
     position: fixed;
-    inset: auto 0 0;
+    inset-block-end: calc(.625rem + env(safe-area-inset-bottom));
+    inset-inline: max(.625rem, env(safe-area-inset-left)) max(.625rem, env(safe-area-inset-right));
+    width: min(calc(100% - max(.625rem, env(safe-area-inset-left)) - max(.625rem, env(safe-area-inset-right))), 28rem);
+    margin-inline: auto;
     z-index: 40;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    padding-bottom: env(safe-area-inset-bottom);
-    background: var(--sidebar);
-    border-top: 1px solid var(--border);
+    gap: .125rem;
+    padding: .375rem;
+    border: 1px solid var(--line);
+    border-radius: 1.375rem;
+    background: color-mix(in srgb, var(--sidebar) 95%, transparent);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 8px 28px rgb(7 12 19 / .5), inset 0 1px 0 rgb(242 238 230 / .05);
   }
-  .pd-phone-nav > * { display: flex; min-height: 3.875rem; align-items: center; justify-content: center; gap: .25rem; flex-direction: column; color: var(--muted-foreground); font-size: .6875rem; }
-  .pd-phone-nav > *[aria-current="page"] { color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--sidebar)); }
+  .pd-dock-item {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 3.25rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .125rem;
+    border: 1px solid transparent;
+    border-radius: .875rem;
+    color: var(--muted-foreground);
+    font-size: .6875rem;
+    font-weight: 580;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: color var(--motion-fast), background-color var(--motion-fast), border-color var(--motion-fast);
+  }
+  .pd-dock-item:hover { color: var(--foreground); background: var(--raised); }
+  .pd-dock-item:is([aria-current="page"], [data-current], [aria-expanded="true"]) {
+    color: var(--primary);
+    border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+    background: color-mix(in srgb, var(--primary) 10%, var(--sidebar));
+  }
+  .pd-dock-icon { display: grid; place-items: center; width: 1.875rem; height: 1.875rem; }
+  .pd-dock-item[data-create] .pd-dock-icon { color: var(--primary-foreground); background: var(--primary); border-radius: .625rem; }
+  .pd-dock-item:active .pd-dock-icon { transform: scale(.93); }
+  .pd-launcher { display: grid; gap: 1rem; }
+  .pd-launcher-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .pd-launcher-actions > button { min-height: 2.75rem; }
+  .pd-launcher-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .625rem .25rem; }
+  .pd-launcher-item {
+    min-width: 0;
+    min-height: 4.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: .375rem;
+    padding: .25rem;
+    border-radius: var(--radius-md);
+    text-align: center;
+    font-size: .75rem;
+    font-weight: 550;
+    color: var(--muted-foreground);
+  }
+  .pd-launcher-icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--foreground); background: var(--raised); border: 1px solid var(--line); border-radius: .75rem; }
+  .pd-launcher-item:hover, .pd-launcher-item[aria-current="page"] { color: var(--primary); }
+  .pd-launcher-item[aria-current="page"] .pd-launcher-icon { color: var(--primary); border-color: var(--primary); }
+  .pd-install {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: .5rem .75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--card);
+    color: var(--primary);
+    font-size: .875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pd-install:hover, .pd-install-guide[open] .pd-install { border-color: var(--line); background: var(--raised); }
+  .pd-install:disabled { opacity: .55; cursor: default; }
+  .pd-install::-webkit-details-marker { display: none; }
+  .pd-install-guide p { color: var(--muted-foreground); font-size: .8125rem; line-height: 1.45; padding: .625rem .75rem 0; }
   .pd-segmented { display: inline-flex; flex-wrap: wrap; gap: .125rem; padding: .25rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
   .pd-segmented button { min-height: 2rem; padding: .125rem .625rem; border-radius: var(--radius-sm); font-weight: 550; font-size: .8125rem; color: var(--muted-foreground); cursor: pointer; }
   .pd-segmented button:hover { color: var(--foreground); }
@@ -645,13 +725,32 @@
     background: var(--popover);
     box-shadow: var(--shadow-dialog);
   }
-  .pd-sheet { inset: 0 0 0 auto; width: min(100%, 27rem); display: flex; flex-direction: column; animation: pdSlideIn 190ms var(--ease-out); }
+  .pd-sheet { inset: 0 0 0 auto; width: min(100%, 27rem); display: flex; flex-direction: column; padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom); animation: pdSlideIn 190ms var(--ease-out); }
   .pd-sheet-body { overflow: auto; padding: 1rem; }
+  .pd-sheet[data-placement="bottom"] {
+    inset: auto 0 0;
+    width: min(100%, 36rem);
+    max-height: calc(100dvh - env(safe-area-inset-top) - 1rem);
+    margin-inline: auto;
+    border-radius: 1.375rem 1.375rem 0 0;
+    padding: .875rem env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    animation: pdSlideUp 190ms var(--ease-out);
+  }
+  .pd-sheet[data-placement="bottom"]::before {
+    content: "";
+    position: absolute;
+    width: 2rem;
+    height: .1875rem;
+    top: .5rem;
+    left: calc(50% - 1rem);
+    border-radius: 1rem;
+    background: var(--line);
+  }
   .pd-inspection-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; gap: 1px; background: var(--border); }
   .pd-inspection-fields > div { background: var(--card); padding: .625rem .75rem; min-width: 0; }
   .pd-inspection-fields dt { color: var(--muted-foreground); font-size: .75rem; }
   .pd-inspection-fields dd { font-weight: 600; margin-top: .125rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  .pd-command { inset: max(4vh, 1rem) 0 auto; margin-inline: auto; width: min(calc(100% - 2rem), 35rem); border-radius: var(--radius-lg); overflow: hidden; }
+  .pd-command { inset: max(4vh, calc(env(safe-area-inset-top) + .625rem)) 0 auto; margin-inline: auto; width: min(calc(100% - 2rem), 35rem); border-radius: var(--radius-lg); overflow: hidden; }
   .pd-command-input { display: flex; align-items: center; gap: .625rem; padding: .625rem 1rem; border-bottom: 1px solid var(--border); }
   .pd-command-input input { min-width: 0; width: 100%; padding: .375rem .25rem; border-radius: var(--radius-sm); font-size: .9375rem; }
   .pd-command-list { padding: .5rem; max-height: min(53vh, 29rem); overflow: auto; }
@@ -662,20 +761,28 @@
   .pd-command-footer { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .5rem 1rem; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: .75rem; }
 
   @keyframes pdSlideIn { from { transform: translateX(100%); } }
+  @keyframes pdSlideUp { from { transform: translateY(100%); } }
   @media (min-width: 40rem) {
     .pd-ledger-tools { width: auto; margin-left: auto; }
     .pd-trend-body, .pd-sheet-body { padding: 1rem 1.25rem; }
     .pd-section-header { padding-inline: 1.25rem; }
     .pd-revenue-content { padding: 2rem; }
   }
-  @media (min-width: 48rem) {
+  @media (min-width: 48rem) and (pointer: fine) {
     .pd-sidebar { display: flex; }
+    .pd-topbar { display: flex; }
     .pd-workspace { padding-left: var(--sidebar-current); transition: padding-left var(--motion-fast) var(--ease-out); }
-    .pd-phone-nav { display: none; }
+    .pd-mobile-dock { display: none; }
     .pd-main { padding-block: 1.875rem 3rem; }
     .pd-breadcrumb { display: flex; }
     .pd-top-create { display: inline-flex; }
     .pd-command { top: max(8vh, 3rem); }
+  }
+  @media (display-mode: standalone) {
+    .pd-sidebar, .pd-topbar { display: none; }
+    .pd-workspace { padding-left: 0; }
+    .pd-mobile-dock { display: grid; }
+    .pd-main { padding-block: calc(1.5rem + env(safe-area-inset-top)) calc(var(--dock-extent) + env(safe-area-inset-bottom)); }
   }
   @media (min-width: 64rem) {
     .pd-page-header { flex-direction: row; align-items: flex-end; }

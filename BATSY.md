@@ -42,6 +42,15 @@ Each browser can also be pointed at the workstation from the "can't reach" scree
 - Devices shared into the tailnet from another account, or tagged devices, don't get a `Tailscale-User-Login`: use the direct address.
 - The offline cache (`df-sw.js`) also covers the Vercel copy's calls; the page shell itself comes from Vercel.
 
+## Install DreamForge on a phone
+
+Connect the phone to the workstation's Tailscale network and open the HTTPS address shown by `tailscale serve status`. Use the same address each time so the installed app shares the intended workstation origin and storage. The phone needs a Tailscale login that Batsy recognizes as staff or admin.
+
+- **iPhone and iPad.** Open the URL in Safari, tap Share → Add to Home Screen, and enable Open as Web App if shown.
+- **Android.** Open the URL in Chrome and choose Install app or Add to Home screen. When Chrome offers an install prompt, DreamForge also exposes it under Apps and Settings.
+
+The home-screen icon opens the dashboard. The dock pins Overview, Queue, New order, and Printer. Apps opens the other modules, search, and notifications. Existing cached reads can remain available when the connection drops. Live operations and unsaved changes require a workstation connection.
+
 ## The database goes through the workstation
 No logins: Batsy knows you by Tailscale address, and the browser never talks to Supabase. `/api/db/*` on the
 workstation (`db-gateway.mjs`) checks who you are, then talks to Supabase with `SUPABASE_SERVICE_ROLE_KEY`

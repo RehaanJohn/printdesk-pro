@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Bell, ChevronRight, Layers3, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Search } from "lucide-react";
+import { Bell, ChevronRight, Layers3, PanelLeftClose, PanelLeftOpen, Plus, Search } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useShop } from "@/hooks/useShop";
 import { hrs, type Overview } from "@/lib/batsy";
@@ -11,10 +11,10 @@ import { ActivityFeed } from "./ActivityFeed";
 import { CommandPalette } from "./CommandPalette";
 import { NAV, isActive, type NavItem } from "./nav";
 import { RecordSheet } from "./RecordSheet";
+import { DockLauncher, MobileDock } from "./MobileDock";
 
 const preference = "df.sidebar.collapsed";
 const groups = ["Business", "Production", "Content", "System"] as const;
-const phoneRoutes = ["/dashboard", "/queue", "/orders", "/printer"];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -23,7 +23,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { data, isLoading, isError } = useShop<Overview>("overview", 5000);
   const [palette, setPalette] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [sheet, setSheet] = useState<"activity" | "navigation" | null>(null);
+  const [sheet, setSheet] = useState<"activity" | "launcher" | null>(null);
+  const nextSurface = useRef<"activity" | "search" | null>(null);
   const gAt = useRef(0);
 
   useEffect(() => {
@@ -64,13 +65,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const section = NAV.find((item) => isActive(path, item.to));
   const name = me?.name || me?.login || "Operator";
   const initials = name.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
-  const activityButton = useRef<HTMLButtonElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
 
-  function closeSheet() {
-    const trigger = sheet === "activity" ? activityButton : menuButton;
+  function launchFromDock(surface: "activity" | "search") {
+    nextSurface.current = surface;
     setSheet(null);
-    requestAnimationFrame(() => trigger.current?.focus());
+  }
+
+  function afterLauncherClose() {
+    const surface = nextSurface.current;
+    nextSurface.current = null;
+    if (!surface) return false;
+    menuButton.current?.focus();
+    if (surface === "activity") setSheet("activity");
+    else setPalette(true);
+    return true;
   }
 
   return (
@@ -106,7 +115,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="pd-workspace">
         <header className="pd-topbar">
-          <Link href="/dashboard" className="md:hidden" aria-label="DreamForge home"><BrandMark /></Link>
           {section && (
             <nav aria-label="Breadcrumb" className="pd-breadcrumb">
               <span>{section.group}</span><ChevronRight size={13} aria-hidden />
@@ -118,7 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Search size={16} aria-hidden /><span>Search workspace</span><kbd className="pd-kbd">Ctrl K</kbd>
             </button>
             <PrinterChip data={data} />
-            <button ref={activityButton} onClick={() => setSheet("activity")} className="pd-icon-button pd-notification-button" aria-label="Workstation notifications" aria-haspopup="dialog">
+            <button onClick={() => setSheet("activity")} className="pd-icon-button pd-notification-button" aria-label="Workstation notifications" aria-haspopup="dialog">
               <Bell size={17} aria-hidden />
             </button>
             {path !== "/orders" && path !== "/queue" && <Link href="/orders" className="pd-btn pd-btn-primary pd-top-create"><Plus size={16} /> New order</Link>}
@@ -127,22 +135,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main id="main" tabIndex={-1} className="pd-main">{children}</main>
       </div>
 
-      <nav aria-label="Mobile navigation" className="pd-phone-nav">
-        {phoneRoutes.map((route) => {
-          const item = NAV.find((entry) => entry.to === route)!;
-          const Icon = item.icon;
-          const active = isActive(path, route);
-          return <Link key={route} href={route} aria-current={active ? "page" : undefined}><Icon size={19} /><span>{item.label}</span></Link>;
-        })}
-        <button ref={menuButton} onClick={() => setSheet("navigation")} aria-haspopup="dialog"><MoreHorizontal size={20} /><span>More</span></button>
-      </nav>
-      <RecordSheet open={sheet === "activity"} onOpenChange={(open) => { if (!open) closeSheet(); }} title="Notifications" description="Recent events from the workstation">
+      <MobileDock path={path} launcherOpen={sheet === "launcher"} launcherButton={menuButton} onLaunch={() => setSheet("launcher")} />
+      <RecordSheet open={sheet === "activity"} onOpenChange={(open) => { if (!open) setSheet(null); }} title="Notifications" description="Recent events from the workstation">
         {isLoading ? <p role="status" className="text-sm text-muted-foreground">Loading activity…</p> : isError ? <p role="status" className="text-sm text-muted-foreground">Workstation activity is unavailable.</p> : <ActivityFeed events={data?.events} limit={12} />}
       </RecordSheet>
-      <RecordSheet open={sheet === "navigation"} onOpenChange={(open) => { if (!open) closeSheet(); }} title="Workspace">
-        <nav aria-label="All modules" className="space-y-4">
-          {groups.map((group) => <div key={group}><div className="pd-nav-label">{group}</div>{NAV.filter((item) => item.group === group).map((item) => <SidebarLink key={item.to} item={item} active={isActive(path, item.to)} onClick={closeSheet} />)}</div>)}
-        </nav>
+      <RecordSheet open={sheet === "launcher"} onOpenChange={(open) => { if (!open) setSheet(null); }} afterClose={afterLauncherClose} title="Workspace apps" placement="bottom">
+        <DockLauncher path={path} onNavigate={() => setSheet(null)} onSearch={() => launchFromDock("search")} onActivity={() => launchFromDock("activity")} />
       </RecordSheet>
       {palette && <CommandPalette open onClose={() => setPalette(false)} />}
     </div>
@@ -153,10 +151,10 @@ function BrandMark() {
   return <span className="pd-brand-mark" aria-hidden><Layers3 size={19} strokeWidth={1.65} /></span>;
 }
 
-function SidebarLink({ item, active, onClick }: { item: NavItem; active: boolean; onClick?: () => void }) {
+function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
   const Icon = item.icon;
   return (
-    <Link href={item.to} title={item.label} onClick={onClick} aria-label={item.label} aria-current={active ? "page" : undefined} className="pd-nav-link">
+    <Link href={item.to} title={item.label} aria-label={item.label} aria-current={active ? "page" : undefined} className="pd-nav-link">
       <Icon size={17} strokeWidth={1.65} aria-hidden />
       <span className="pd-sidebar-copy">{item.label}</span>
     </Link>

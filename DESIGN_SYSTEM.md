@@ -27,7 +27,7 @@ DreamForge is a workspace for an additive manufacturing studio. The dashboard pa
 - Keep data tables scrollable with sticky headers where appropriate. Right-align comparable values, label sort direction and keep search and density controls outside the scrolling table. The delivered-order ledger persists density and column preferences in the browser. Its CSV action exports the current period and search results across all pages.
 - Use `RecordSheet` for modal inspection, with a descriptive title, Escape dismissal and focus restoration. Keep the list mounted to preserve its scroll and controls. Record links may carry an order or product ID so search can open the existing detail surface.
 - Use the native date and time inputs where already supported. Associate visible labels and error descriptions with their controls, and use the shared skeleton, spinner and empty panel patterns during loading and filtering.
-- Use the mobile navigation bar and stack dashboard regions. Preserve horizontal scrolling for dense data tables and compact stage selection for the queue.
+- Use the floating workspace dock on phones, touch devices, and in standalone mode. It pins Overview, Queue, New order, and Printer. The Apps button opens a bottom sheet with the full module grid, search, notifications, and installation. The dock and content leave space for device safe areas. Stack dashboard regions and preserve horizontal scrolling for dense data tables.
 - Provide text labels for status and progress. Charts expose exact values through their interactive controls. Shared focus and reduced-motion rules apply throughout.
 
 ## Implementation scope
