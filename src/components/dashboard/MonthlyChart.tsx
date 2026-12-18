@@ -36,7 +36,7 @@ export function MonthlyChart({ orders, loading, unavailable }: { orders: Order[]
   const selected = months[chosen];
 
   return (
-    <section className="pd-card pd-trend" aria-labelledby="revenue-trend-heading" aria-busy={loading}>
+    <section className="pd-card pd-trend df-paper" aria-labelledby="revenue-trend-heading" aria-busy={loading}>
       <header className="pd-section-header">
         <div><h2 className="pd-section-title" id="revenue-trend-heading">Revenue &amp; production cost</h2><p className="mt-1 text-xs text-muted-foreground">Last 12 months · delivered orders</p></div>
         <div className="pd-chart-legend">
@@ -54,7 +54,7 @@ export function MonthlyChart({ orders, loading, unavailable }: { orders: Order[]
               {months.map((row, index) => (
                 <button key={row.key} type="button"
                   aria-label={`${row.full}, revenue ${formatINR(row.income)}, estimated production cost ${formatINR(row.cost)}, profit ${formatINR(row.income - row.cost)}, ${row.count} orders`}
-                  aria-pressed={chosen === index} onFocus={() => setActive(index)} onClick={() => setActive(index)}
+                  aria-pressed={chosen === index} onFocus={() => setActive(index)} onPointerEnter={(event) => { if (event.pointerType === "mouse") setActive(index); }} onClick={() => setActive(index)}
                   className="pd-chart-month">
                   <span className="pd-chart-bars" aria-hidden>
                     <i data-series="revenue" style={{ height: `${Math.max(0, row.income / maximum * 100)}%` }} />

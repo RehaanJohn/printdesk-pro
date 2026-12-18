@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Pause, Play } from "lucide-react";
 import { RevenueStats } from "@/components/dashboard/RevenueStats";
 import { MonthlyChart } from "@/components/dashboard/MonthlyChart";
-import { OperationsDesk } from "@/components/dashboard/OperationsDesk";
+import { OperationsDesk, ProductionFloor } from "@/components/dashboard/OperationsDesk";
 import { PastOrdersTable } from "@/components/dashboard/PastOrdersTable";
 import { useOrders } from "@/hooks/useOrders";
 import type { Order } from "@/lib/types";
@@ -22,6 +22,7 @@ export function DashboardPage() {
   const [all, setAll] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [motionPaused, setMotionPaused] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [period, setPeriod] = useState<(typeof PERIODS)[number]["key"]>("90");
   const requestedOrder = useSearchParams().get("order");
@@ -44,30 +45,37 @@ export function DashboardPage() {
   }, [all, selection]);
 
   return (
-    <>
-      <PageHeader
-        title="Studio overview"
-        subtitle="Revenue, production status and the orders that need your attention."
-        actions={
-          <div className="pd-segmented" role="group" aria-label="Revenue period">
+    <div className="df-dashboard" data-motion={motionPaused ? "paused" : "playing"}>
+      <header className="df-dashboard-heading">
+        <div>
+          <span className="pd-official-mark df-mobile-brand" role="img" aria-label="DreamForge" />
+          <h1>Studio overview</h1>
+          <p>Revenue, production and orders</p>
+        </div>
+        <div className="df-dashboard-controls">
+          <div className="pd-segmented df-period" role="group" aria-label="Revenue period" style={{ "--period-index": PERIODS.findIndex(({ key }) => key === period) } as React.CSSProperties}>
+            <span aria-hidden className="df-period-indicator" />
             {PERIODS.map(({ key, label }) => <button key={key} type="button" aria-pressed={period === key} onClick={() => setPeriod(key)}>{label}</button>)}
           </div>
-        }
-      />
+          <button type="button" className="df-motion-toggle" onClick={() => setMotionPaused((paused) => !paused)} aria-label={motionPaused ? "Play background motion" : "Pause background motion"} title={motionPaused ? "Play background motion" : "Pause background motion"}>
+            {motionPaused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />}
+          </button>
+        </div>
+      </header>
       {error && (
         <div role="alert" className="pd-card flex flex-wrap items-center gap-3 p-4 mb-4">
           <span>Delivered orders couldn’t be loaded.</span>
           <button onClick={() => setAttempt((value) => value + 1)} className="pd-btn pd-btn-outline">Retry</button>
         </div>
       )}
+      <RevenueStats orders={orders} loading={loading} unavailable={error} period={selection.label} production={<ProductionFloor orders={openOrders} loading={openLoading} unavailable={openError} />} />
       <div className="pd-dashboard-grid">
         <div className="pd-financial-column">
-          <RevenueStats orders={orders} loading={loading} unavailable={error} period={selection.label} />
           <MonthlyChart orders={all} loading={loading} unavailable={error} />
         </div>
         <OperationsDesk orders={openOrders} loading={openLoading} unavailable={openError} />
       </div>
-      {!error && <div className="mt-4"><PastOrdersTable orders={orders} loading={loading} requested={all.find((order) => order.id === requestedOrder)} /></div>}
-    </>
+      {!error && <PastOrdersTable orders={orders} loading={loading} requested={all.find((order) => order.id === requestedOrder)} />}
+    </div>
   );
 }

@@ -12,12 +12,11 @@ import type { Order } from "@/lib/types";
 const activeStatuses = new Set(["pending", "printing", "ready_for_delivery"]);
 const lowStockGrams = 150;
 
-export function OperationsDesk({ orders, loading, unavailable }: { orders: Order[]; loading: boolean; unavailable: boolean }) {
+type DeskProps = { orders: Order[]; loading: boolean; unavailable: boolean };
+
+export function OperationsDesk({ orders, loading, unavailable }: DeskProps) {
   const { data, isLoading, isError } = useShop<Overview>("overview", 5000);
   const { isAdmin } = useBatsyMe();
-  const printer = data?.printer;
-  const state = isLoading ? "Checking" : isError ? "Unavailable" : !printer?.connected ? "Offline" : printer.paused ? "Paused" : printer.printing ? "Printing" : printer.done ? "Finished" : "Idle";
-  const progress = Math.max(0, Math.min(100, Math.round(printer?.progress ?? 0)));
   const active = orders.filter((order) => activeStatuses.has(order.status));
   const due = active.flatMap((order) => {
     if (!order.due_date) return [];
@@ -73,29 +72,47 @@ export function OperationsDesk({ orders, loading, unavailable }: { orders: Order
       </section>
 
       <section className="pd-card">
-        <header className="pd-section-header"><h2 className="pd-section-title">Production floor</h2><Printer size={18} className="text-primary" aria-hidden /></header>
-        <div className="px-4 sm:px-5 py-4 space-y-3">
-          <div className="flex justify-between gap-3 text-sm"><span className="text-muted-foreground">Printer</span><strong className={state === "Printing" ? "text-holo" : state === "Paused" ? "text-warning" : ""}>{state}</strong></div>
-          {printer?.connected && (printer.printing || printer.paused) && (
-            <>
-              <div className="flex justify-between gap-3 text-xs"><span className="truncate">{printer.job || "Current print"}</span><span className="font-mono tabular-nums text-holo">{progress}%</span></div>
-              <progress className="pd-instrument" max={100} value={progress} aria-label="Current print progress" />
-            </>
-          )}
-          <dl className="pd-production-figures">
-            <div><dt>Open orders</dt><dd>{loading || unavailable ? "—" : active.length}</dd></div>
-            <div><dt>Queued jobs</dt><dd>{data ? data.queue.filter((job) => job.status !== "printing").length : "—"}</dd></div>
-          </dl>
-        </div>
-        <Link href="/printer" className="pd-panel-link">Printer and jobs <ArrowUpRight size={14} aria-hidden /></Link>
-      </section>
-
-      <section className="pd-card">
         <header className="pd-section-header"><h2 className="pd-section-title">Recent activity</h2></header>
         <div className="p-4 sm:px-5">
           {isLoading ? <p className="text-sm text-muted-foreground" role="status">Loading activity…</p> : isError ? <p className="text-sm text-muted-foreground">Workstation activity is unavailable.</p> : <ActivityFeed events={data?.events} limit={3} />}
         </div>
       </section>
     </aside>
+  );
+}
+
+export function ProductionFloor({ orders, loading, unavailable }: DeskProps) {
+  const { data, isLoading, isError } = useShop<Overview>("overview", 5000);
+  const printer = data?.printer;
+  const state = isLoading ? "Checking" : isError ? "Unavailable" : !printer?.connected ? "Offline" : printer.paused ? "Paused" : printer.printing ? "Printing" : printer.done ? "Finished" : "Idle";
+  const progress = Math.max(0, Math.min(100, Math.round(printer?.progress ?? 0)));
+  const active = orders.filter((order) => activeStatuses.has(order.status));
+  const running = printer?.connected && (printer.printing || printer.paused);
+
+  return (
+    <section className="df-production" aria-labelledby="production-heading">
+      <header className="df-production-header">
+        <h2 id="production-heading">Production floor</h2>
+        <Printer size={20} strokeWidth={1.6} aria-hidden />
+      </header>
+      <div className="df-production-state">
+        <div className="df-production-status" data-state={state}>
+          <span className="df-status-dot" aria-hidden />
+          <span>Printer {state.toLowerCase()}</span>
+        </div>
+        {running ? <>
+          <div className="df-print-progress"><strong>{progress}<span>%</span></strong><span className="df-print-name">{printer.job || "Current print"}</span></div>
+          <div className="df-progress-track">
+            <progress max={100} value={progress} aria-label="Current print progress" />
+            <span aria-hidden style={{ transform: `scaleX(${progress / 100})` }} />
+          </div>
+        </> : <div className="df-print-idle">{state}</div>}
+      </div>
+      <dl className="df-production-figures">
+        <div><dt>Open orders</dt><dd>{loading || unavailable ? "\u2014" : active.length}</dd></div>
+        <div><dt>Queued jobs</dt><dd>{data ? data.queue.filter((job) => job.status !== "printing").length : "\u2014"}</dd></div>
+      </dl>
+      <Link href="/printer" className="df-production-link">Printer and jobs <ArrowUpRight size={17} aria-hidden /></Link>
+    </section>
   );
 }

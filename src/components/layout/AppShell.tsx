@@ -128,15 +128,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 }
 
 function BrandMark() {
-  return (
-    <span className="pd-brand-mark" aria-hidden>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <polygon points="12,3 21,19 3,19" />
-        <polygon points="12,9.5 16.5,17.5 7.5,17.5" strokeOpacity="0.65" />
-        <line x1="12" y1="3" x2="12" y2="9.5" strokeOpacity="0.55" />
-      </svg>
-    </span>
-  );
+  return <span className="pd-brand-mark pd-official-mark" aria-hidden />;
 }
 
 function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {

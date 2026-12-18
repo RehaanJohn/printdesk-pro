@@ -96,7 +96,7 @@ export function PastOrdersTable({ orders, loading, requested }: { orders: Order[
   );
 
   return (
-    <section className="pd-card overflow-hidden" aria-label="Delivered orders">
+    <section className="pd-card df-paper overflow-hidden" aria-label="Delivered orders">
       <header className="pd-section-header pd-ledger-header">
         <h2 className="pd-section-title">Delivered orders</h2>
         <span className="font-mono text-xs text-muted-foreground">{rows.length}</span>
