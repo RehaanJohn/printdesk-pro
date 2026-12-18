@@ -21,6 +21,7 @@ import { join } from "node:path";
 import next from "next";
 import nextEnv from "@next/env";
 import { clientKey, identityHeaders, corsHeaders } from "./edge.mjs";
+import { importWebsiteModels } from "./website-import.mjs";
 
 nextEnv.loadEnvConfig(process.cwd(), process.env.NODE_ENV !== "production"); // .env, before the gateway reads it
 const gateway = await import("./db-gateway.mjs");
@@ -80,6 +81,49 @@ async function me(req, res) {
   }
 }
 
+const websiteImports = new Map();
+
+async function shopRequest(ip, path, body, contentType = "application/json") {
+  const headers = { "x-shop-proxy": shopKey(), ...identityHeaders(ip) };
+  if (body !== undefined) headers["content-type"] = contentType;
+  const response = await fetch(new URL("/api/shop/" + path, batsy), {
+    method: body === undefined ? "GET" : "POST",
+    headers,
+    body: body === undefined ? undefined : contentType === "application/json" ? JSON.stringify(body) : body,
+    signal: AbortSignal.timeout(120000),
+  });
+  const result = await response.json();
+  if (!response.ok || result.error) throw new Error(result.error || `Slicer returned HTTP ${response.status}`);
+  return result;
+}
+
+async function importWebsiteOrder(req, res) {
+  const id = new URL(req.url, "http://local").searchParams.get("id")?.toLowerCase();
+  req.resume();
+  const reply = (status, body) => {
+    res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" });
+    res.end(JSON.stringify(body));
+  };
+  if (!id || !/^[a-f0-9-]{36}$/i.test(id)) return reply(400, { error: "Invalid order reference." });
+  const ip = clientIp(req);
+  try {
+    const identity = await askBatsy(ip);
+    if (identity.status !== 200) return reply(403, { error: "PrintDesk access required." });
+    let pending = websiteImports.get(id);
+    if (!pending) {
+      pending = (async () => {
+        const row = await gateway.readWebsiteOrder(id);
+        if (!row) throw new Error("Order not found.");
+        return importWebsiteModels(row, (path, body, contentType) => shopRequest(ip, path, body, contentType), gateway.readWebsiteModel);
+      })().finally(() => websiteImports.delete(id));
+      websiteImports.set(id, pending);
+    }
+    return reply(200, await pending);
+  } catch (error) {
+    return reply(502, { error: error.message || "Website model import failed. Try again." });
+  }
+}
+
 function proxy(req, res) {
   const path = req.url.replace(/^\/api\/batsy/, "/api/shop");
   const headers = {};
@@ -126,6 +170,7 @@ http
     }
     if (req.url.startsWith("/api/db/")) return gateway.handle(req, res, clientIp(req), askBatsy);
     if (req.method === "GET" && req.url.split("?")[0] === "/api/batsy/me") return me(req, res);
+    if (req.method === "POST" && req.url.split("?")[0] === "/api/batsy/website-import") return importWebsiteOrder(req, res);
     if (req.url.startsWith("/api/batsy/")) return proxy(req, res);
     handle(req, res);
   })

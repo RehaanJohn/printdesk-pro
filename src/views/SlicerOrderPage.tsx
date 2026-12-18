@@ -6,11 +6,15 @@ import { useParams, useRouter } from "next/navigation";
 import { AlertTriangle, ArrowLeft, Box, CheckCircle2, Cpu, Link2, RefreshCw, SlidersHorizontal, Trash2, Truck, Upload, XCircle } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { rememberRecord } from "@/components/layout/recentRecords";
 import { Bar, BatsyGate, Loading, Panel, PanelTitle, Pill, Spinner } from "@/components/shop/ui";
 import { useBatsyMe, useShop, useShopAction } from "@/hooks/useShop";
 import { grams, hrs, inr, uploadModel, type Options, type Part, type ShopOrder } from "@/lib/batsy";
+import { supabase } from "@/integrations/supabase/client";
+import { websiteRequest } from "@/lib/websiteOrders.mjs";
+import { WebsiteOrderDetails } from "@/components/orders/WebsiteOrderDetails";
+import type { Order } from "@/lib/types";
 
 interface Presets { processes: string[]; default: string; materials: string[]; slicer_ready: boolean; bed: number[] }
 
@@ -25,6 +29,16 @@ function OrderView() {
   const { isAdmin, me } = useBatsyMe();
   const [fast, setFast] = useState(false);
   const { data: o, isLoading, error } = useShop<ShopOrder>(`order?id=${id}`, fast ? 2500 : 10000);
+  const { data: boardOrder } = useQuery({
+    queryKey: ["slicer-board-order", o?.external_id],
+    enabled: !!o?.external_id,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("orders").select("*").eq("id", o!.external_id!).single();
+      if (error) throw error;
+      return data as unknown as Order;
+    },
+  });
+  const website = boardOrder ? websiteRequest(boardOrder) : null;
   const { data: presets } = useShop<Presets>("presets");
   const act = useShopAction("order");
   const [uploads, setUploads] = useState<{ name: string; pct: number; error?: string }[]>([]);
@@ -83,7 +97,7 @@ function OrderView() {
           <p className="text-[13px] text-muted-foreground mt-1">
             {o.customer?.name || "No customer"}{o.customer?.phone ? ` · ${o.customer.phone}` : ""}{o.due ? ` · due ${o.due}` : ""}{o.created_by ? ` · by ${o.created_by}` : ""}
           </p>
-          {o.notes && <p className="text-[13px] text-muted-foreground mt-1.5 border-l-2 border-line pl-2 max-w-prose">{o.notes}</p>}
+          {!website && o.notes && <p className="text-[13px] text-muted-foreground mt-1.5 border-l-2 border-line pl-2 max-w-prose whitespace-pre-wrap">{o.notes}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           {o.status === "quote" && (
@@ -112,6 +126,7 @@ function OrderView() {
 
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_22rem] gap-4 items-start">
         <div className="space-y-4 min-w-0">
+          {website && boardOrder && <Panel><PanelTitle right={<Link href={`/queue?order=${boardOrder.id}`} className="text-xs text-muted-foreground hover:text-foreground">View request</Link>}>Website request</PanelTitle><WebsiteOrderDetails order={boardOrder} /></Panel>}
           {editable && (
             <div
               onDragOver={(e) => { e.preventDefault(); setOver(true); }}
@@ -165,6 +180,7 @@ function OrderView() {
                 )}
                 {isAdmin && <Row k="Profit" v={inr(o.charge - q.manufacturing)} muted />}
                 <p className="text-[11px] text-muted-foreground">Rates come from the Pricing page.</p>
+                {website && o.status === "quote" && <p className="text-xs text-muted-foreground">This slicer quote covers the imported model production. Review any catalogue items, design work, finishing, or delivery charges before confirming the final price.</p>}
               </div>
             ) : <p className="text-sm text-muted-foreground">Add a model.</p>}
             {isAdmin && <AdminMoney o={o} />}

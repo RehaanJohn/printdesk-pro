@@ -473,6 +473,20 @@ async function storage(req, res, path) {
   }
 }
 
+// Used by the authenticated website-order import on this workstation.
+export async function readWebsiteOrder(id) {
+  const result = await upstream(`/rest/v1/orders?id=eq.${encodeURIComponent(id)}&select=*`);
+  if (result.status !== 200) throw new Error("Could not read the website order.");
+  return JSON.parse(result.body.toString())[0] ?? null;
+}
+
+export async function readWebsiteModel(path) {
+  const encoded = path.split("/").map(encodeURIComponent).join("/");
+  const result = await upstream(`/storage/v1/object/authenticated/website-order-models/${encoded}`, {}, 120000);
+  if (result.status !== 200 || !result.body.length) throw new Error("The uploaded website model could not be retrieved.");
+  return result.body;
+}
+
 function status(res) {
   return json(res, 200, {
     configured,

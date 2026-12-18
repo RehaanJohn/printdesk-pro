@@ -6,6 +6,9 @@ import { RecordSheet } from "@/components/layout/RecordSheet";
 import { rememberRecord } from "@/components/layout/recentRecords";
 import { formatINR } from "@/lib/pricing";
 import type { Order, OrderStatus } from "@/lib/types";
+import { websiteRequest, websiteProduction } from "@/lib/websiteOrders.mjs";
+import type { ShopOrder } from "@/lib/batsy";
+import { WebsiteOrderDetails } from "./WebsiteOrderDetails";
 
 const statuses: Record<OrderStatus, string> = {
   pending: "Pending",
@@ -17,7 +20,7 @@ const statuses: Record<OrderStatus, string> = {
 
 const dateLabel = (value: string) => new Date(value).toLocaleDateString("en-IN", { dateStyle: "medium" });
 
-export function OrderInspection({ order, onClose }: { order?: Order; onClose: () => void }) {
+export function OrderInspection({ order, onClose, slicerOrder }: { order?: Order; onClose: () => void; slicerOrder?: ShopOrder }) {
   const { me } = useAuth();
   const login = me?.login;
 
@@ -32,12 +35,14 @@ export function OrderInspection({ order, onClose }: { order?: Order; onClose: ()
   }, [login, order]);
 
   if (!order) return null;
+  const request = websiteRequest(order);
+  const production = websiteProduction(order, slicerOrder);
   const fields = [
     ["Status", statuses[order.status]],
-    ["Quoted price", formatINR(Number(order.quoted_price) || 0)],
+    ["Quoted price", request && !Number(order.quoted_price) ? "Pending review" : formatINR(Number(order.quoted_price) || 0)],
     ["Production cost", formatINR(Number(order.production_cost) || 0)],
-    ["Print time", `${Number(order.print_hours) || 0} h`],
-    ["Material", `${Number(order.filament_grams) || 0} g`],
+    ["Print time", request && !production.hours ? "Pending" : `${Number(production.hours.toFixed(2))} h`],
+    ["Material", request && !production.grams ? "Pending" : `${Number(production.grams.toFixed(2))} g`],
     ["Due date", order.due_date ? dateLabel(order.due_date) : "No due date"],
     ["Created", dateLabel(order.created_at)],
     ["Last updated", dateLabel(order.updated_at)],
@@ -45,12 +50,14 @@ export function OrderInspection({ order, onClose }: { order?: Order; onClose: ()
   const contact = [order.customer_phone, order.customer_email, order.delivery_address].filter(Boolean);
 
   return (
-    <RecordSheet open onOpenChange={(open) => { if (!open) onClose(); }} title={order.item_description || "Order details"} description={order.customer_name}>
+    <RecordSheet open onOpenChange={(open) => { if (!open) onClose(); }} title={request ? "Website request" : order.item_description || "Order details"} description={order.customer_name}>
       <dl className="pd-inspection-fields">
         {fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
+      {request && production.source && production.source !== "Recorded" && <p className="mt-2 text-xs text-muted-foreground">{production.source} for known model work.</p>}
+      {request && production.modelQuote !== undefined && !Number(order.quoted_price) && <p className="mt-2 text-sm">Slicer quote {formatINR(production.modelQuote)} for model production.</p>}
       {contact.length > 0 && <section className="mt-6"><h3 className="text-base font-semibold mb-2">Customer details</h3>{contact.map((value) => <p key={value} className="text-muted-foreground break-words">{value}</p>)}</section>}
-      {order.notes && <section className="mt-6"><h3 className="text-base font-semibold mb-2">Order notes</h3><p className="whitespace-pre-wrap break-words text-muted-foreground">{order.notes}</p></section>}
+      {request ? <section className="mt-6"><WebsiteOrderDetails order={order} /></section> : order.notes && <section className="mt-6"><h3 className="text-base font-semibold mb-2">Order notes</h3><p className="whitespace-pre-wrap break-words text-muted-foreground">{order.notes}</p></section>}
       {!!order.failed_prints?.length && (
         <section className="mt-6">
           <h3 className="text-base font-semibold mb-2">Failed prints</h3>

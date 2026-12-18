@@ -37,6 +37,10 @@ import { Label } from "@/components/ui/label";
 import { Draggable } from "@hello-pangea/dnd";
 import Link from "next/link";
 import { Cpu } from "lucide-react";
+import { websiteRequest, isWebsiteOrder, websiteProduction } from "@/lib/websiteOrders.mjs";
+import { WebsiteOrderDetails } from "./WebsiteOrderDetails";
+import { type ShopOrder } from "@/lib/batsy";
+import { formatINR } from "@/lib/pricing";
 
 interface OrderCardProps {
   order: Order;
@@ -44,6 +48,7 @@ interface OrderCardProps {
   flash?: boolean;
   forceCollapsed?: boolean;
   onInspect?: () => void;
+  slicerOrder?: ShopOrder;
 }
 
 
@@ -53,17 +58,24 @@ export function OrderCard({
   flash,
   forceCollapsed = false,
   onInspect,
+  slicerOrder,
 }: OrderCardProps) {
   const { remove, updateStatus, markDelivered, logFailedPrint } = useOrders();
   const { rates } = usePricingRates();
   
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(() => isWebsiteOrder(order));
   const [failOpen, setFailOpen] = useState(false);
   const [wastedGrams, setWastedGrams] = useState("");
   const [wastedHours, setWastedHours] = useState("");
   const [loggingFailure, setLoggingFailure] = useState(false);
 
   const effectiveCollapsed = forceCollapsed || isCollapsed;
+  const request = websiteRequest(order);
+  const { grams, hours, modelQuote, source: measurementSource } = websiteProduction(order, slicerOrder);
+  const websiteEstimate = request?.hasEstimate ? request.estimateTotal : undefined;
+  const priceLabel = Number(order.quoted_price) || !request ? formatINR(Number(order.quoted_price) || 0)
+    : modelQuote !== undefined ? `${formatINR(modelQuote)} models`
+    : websiteEstimate !== undefined ? `${formatINR(websiteEstimate)} ${request?.completeModelEstimate ? "est." : "known"}` : "Quote pending";
 
   const handleDelete = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -135,7 +147,7 @@ export function OrderCard({
               >
                 <GripVertical className="size-4" />
               </div>
-              <button type="button" onClick={() => setIsCollapsed(!isCollapsed)} className="flex-1 min-w-0 text-left" aria-expanded={!effectiveCollapsed}>
+              <button type="button" onClick={() => setIsCollapsed(!isCollapsed)} disabled={forceCollapsed} className="flex-1 min-w-0 text-left" aria-expanded={!effectiveCollapsed}>
                 <div className="flex items-center gap-1.5 min-w-0">
                   <h3 className="font-semibold text-[13px] truncate">{order.customer_name}</h3>
                   {order.is_outsourced && (
@@ -144,22 +156,26 @@ export function OrderCard({
                       {order.outsourced_vendor || "Outsourced"}
                     </span>
                   )}
-                  {order.order_mode === "website_quote" && (
+                  {request && (
                     <span className="inline-flex items-center gap-1 text-[10px] text-slate-300 bg-slate-500/10 px-1.5 rounded shrink-0" title="Quote from the website">
                       <Globe className="size-3" />
-                      Web
+                      Website
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-muted-foreground truncate mt-0.5">{order.item_description}</p>
+                <p className="text-xs text-muted-foreground truncate mt-0.5">{request?.items.length ? `${request.items[0].quantity} × ${request.items[0].title}${request.items.length > 1 ? ` + ${request.items.length - 1} more` : ""}` : order.item_description}</p>
+                {!!request?.modelItems.length && <p className="text-[11px] text-muted-foreground mt-0.5">{request.modelItems.length} model file{request.modelItems.length === 1 ? "" : "s"}</p>}
               </button>
               <div className="flex flex-col items-end gap-1 shrink-0">
-                <span className="text-[13px] font-mono font-semibold tabular-nums">₹{Number(order.quoted_price).toLocaleString("en-IN")}</span>
+                <span className="text-[13px] font-mono font-semibold tabular-nums text-right">{priceLabel}</span>
+                <button type="button" className="pd-icon-button size-7" onClick={() => setIsCollapsed(!isCollapsed)} disabled={forceCollapsed}
+                  aria-label={effectiveCollapsed ? "Expand order" : "Minimize order"} aria-expanded={!effectiveCollapsed}>
                 {effectiveCollapsed ? (
                   <ChevronDown className="size-3.5 text-gray-600" aria-hidden />
                 ) : (
                   <ChevronUp className="size-3.5 text-gray-600" aria-hidden />
                 )}
+                </button>
               </div>
               {onInspect && (
                 <button type="button" className="pd-icon-button size-7 shrink-0" onClick={onInspect} aria-label={`Inspect order for ${order.customer_name}`}>
@@ -169,9 +185,10 @@ export function OrderCard({
             </div>
 
             {/* the facts, always visible */}
-            <div className="flex items-center gap-3 px-2.5 pb-2.5 text-[11px] font-mono tabular-nums text-muted-foreground">
-              <span className="flex items-center gap-1"><Package className="size-3" />{order.filament_grams}g</span>
-              <span className="flex items-center gap-1"><Clock className="size-3" />{order.print_hours}h</span>
+            <div className="flex flex-wrap items-center gap-2 px-2.5 pb-2.5 text-[11px] font-mono tabular-nums text-muted-foreground">
+              <span className="flex items-center gap-1"><Package className="size-3" />{request && !grams ? "Material pending" : `${Number(grams.toFixed(1))}g`}</span>
+              <span className="flex items-center gap-1"><Clock className="size-3" />{request && !hours ? "Time pending" : `${Number(hours.toFixed(2))}h`}</span>
+              {request && measurementSource && measurementSource !== "Recorded" && <span>{measurementSource}</span>}
               {fails.length > 0 && (
                 <span className="flex items-center gap-1 text-rose-300" title={`${fails.length} failed print(s)`}><AlertTriangle className="size-3" />{fails.length}</span>
               )}
@@ -181,7 +198,7 @@ export function OrderCard({
             {!effectiveCollapsed && (
               <div className="border-t border-border px-2.5 py-2.5 space-y-2.5 pd-fade-in">
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span className="px-1.5 py-0.5 rounded bg-background border border-border text-muted-foreground">{order.type}</span>
+                  <span className="px-1.5 py-0.5 rounded bg-background border border-border text-muted-foreground">{request ? "Website request" : order.type}</span>
                   {marginPct !== 0 && (
                     <span className={`ml-auto font-mono font-semibold px-1.5 py-0.5 rounded ${marginPct >= 0 ? "bg-slate-500/10 text-slate-300" : "bg-rose-500/15 text-rose-300"}`}>
                       {marginPct >= 0 ? "+" : ""}
@@ -190,7 +207,7 @@ export function OrderCard({
                   )}
                 </div>
 
-                {order.notes && <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3 border-l-2 border-line pl-2">{order.notes}</p>}
+                {request ? <WebsiteOrderDetails order={order} /> : order.notes && <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap break-words border-l-2 border-line pl-2">{order.notes}</p>}
 
                 {(order.customer_phone || order.customer_email || order.delivery_address) && (
                   <div className="text-xs text-muted-foreground space-y-1">
@@ -215,14 +232,14 @@ export function OrderCard({
                 <div className="flex items-center gap-1.5 pt-0.5">
                   {order.status === "pending" && (
                     <>
-                      <Button size="sm" onClick={handleStartPrint} className="flex-1 h-8 text-xs">
+                      <Button size="sm" variant={request?.modelItems.length ? "outline" : "default"} onClick={handleStartPrint} className="flex-1 h-8 text-xs">
                         <Play className="fill-current" />
                         Start print
                       </Button>
-                      <Button asChild size="sm" variant="outline" className="h-8 text-xs" title="Add the model files: Batsy slices, prices and queues it">
+                      <Button asChild size="sm" variant={request?.modelItems.length ? "default" : "outline"} className="h-8 text-xs" title="Open the slicer to review models and prices">
                         <Link href={`/slicer/link?id=${order.id}`}>
                           <Cpu />
-                          Slice
+                          {request ? "Slice & price" : "Slice"}
                         </Link>
                       </Button>
                     </>

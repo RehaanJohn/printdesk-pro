@@ -11,6 +11,9 @@ import { Minimize2, Maximize2, Package, Plus, Printer, Search, Truck, X } from "
 import { DragDropContext, Droppable, DropResult } from "@hello-pangea/dnd";
 import Link from "next/link";
 import { formatINR } from "@/lib/pricing";
+import { isWebsiteOrder } from "@/lib/websiteOrders.mjs";
+import { useShop } from "@/hooks/useShop";
+import { type ShopOrder } from "@/lib/batsy";
 
 type Col = "pending" | "printing" | "ready_for_delivery";
 
@@ -25,19 +28,23 @@ const hoursOf = (os: Order[]) => os.reduce((t, o) => t + (Number(o.print_hours) 
 export function QueuePage() {
   const { orders, loading, updateStatus, flashIds } = useOrders();
   const [compact, setCompact] = useState(false);
+  const [source, setSource] = useState<"all" | "website" | "manual">("all");
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<Col>("pending"); // phones show one column at a time
   const requested = useSearchParams().get("order");
   const [inspected, setInspected] = useState<string>();
   const detail = orders.find((order) => order.id === (inspected ?? requested) && order.status !== "cancelled");
+  const hasWebsite = orders.some(order => order.status === "pending" && isWebsiteOrder(order));
+  const { data: slicer } = useShop<{ orders: ShopOrder[] }>(hasWebsite ? "orders?status=quote,confirmed" : null, 10000);
+  const linked = new Map((slicer?.orders ?? []).filter(order => order.external_id).map(order => [order.external_id, order]));
 
   const by = useMemo(() => {
     const needle = q.trim().toLowerCase();
     const hit = (o: Order) =>
       !needle || [o.customer_name, o.item_description, o.notes, o.type, o.outsourced_vendor].some((v) => v?.toLowerCase().includes(needle));
-    const pick = (s: Col) => orders.filter((o) => o.status === s && hit(o));
+    const pick = (s: Col) => orders.filter((o) => o.status === s && hit(o) && (source === "all" || (source === "website") === isWebsiteOrder(o)));
     return { pending: pick("pending"), printing: pick("printing"), ready_for_delivery: pick("ready_for_delivery") } as Record<Col, Order[]>;
-  }, [orders, q]);
+  }, [orders, q, source]);
 
   const count = (s: Col) => orders.filter((o) => o.status === s);
   const open = orders.filter((o) => COLS.some((c) => c.id === o.status));
@@ -65,10 +72,15 @@ export function QueuePage() {
 
       {/* the strip: what's on the floor right now */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-lg overflow-hidden border border-border bg-border mb-4">
-        <Fig label="Waiting" value={count("pending").length} sub={`${hoursOf(count("pending")).toFixed(1)} h of printing`} tone="text-slate-300" />
+        <Fig label="Waiting" value={count("pending").length} sub={`${hoursOf(count("pending")).toFixed(1)} h recorded · ${count("pending").filter(o => isWebsiteOrder(o) && !o.print_hours).length} awaiting estimate`} tone="text-slate-300" />
         <Fig label="On the printer" value={count("printing").length} sub="right now" tone="text-slate-300" />
         <Fig label="To deliver" value={count("ready_for_delivery").length} sub={overdue ? `${overdue} open past due` : "nothing past due"} tone={overdue ? "text-rose-300" : "text-slate-300"} />
-        <Fig label="Open value" value={formatINR(open.reduce((t, o) => t + (Number(o.quoted_price) || 0), 0))} sub={`${open.length} open orders`} />
+        <Fig label="Open value" value={formatINR(open.reduce((t, o) => t + (Number(o.quoted_price) || 0), 0))} sub={`${open.filter(o => isWebsiteOrder(o) && !o.quoted_price).length} website requests awaiting price`} />
+      </div>
+      <div className="flex gap-2 mb-4" role="group" aria-label="Order source">
+        {([["all", "All orders"], ["website", "Website requests"], ["manual", "Other orders"]] as const).map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={source === value} className={`pd-btn ${source === value ? "pd-btn-primary" : "pd-btn-outline"}`} onClick={() => setSource(value)}>{label}</button>
+        ))}
       </div>
 
       {/* tools */}
@@ -141,7 +153,7 @@ export function QueuePage() {
                         </div>
                       )}
                       {by[c.id].map((order, index) => (
-                        <OrderCard key={order.id} order={order} index={index} flash={flashIds.has(order.id)} forceCollapsed={compact} onInspect={() => setInspected(order.id)} />
+                        <OrderCard key={order.id} order={order} index={index} flash={flashIds.has(order.id)} forceCollapsed={compact} onInspect={() => setInspected(order.id)} slicerOrder={linked.get(order.id)} />
                       ))}
                       {provided.placeholder}
                     </div>
@@ -152,7 +164,7 @@ export function QueuePage() {
           </div>
         </DragDropContext>
       )}
-      <OrderInspection order={detail} onClose={() => {
+      <OrderInspection order={detail} slicerOrder={detail ? linked.get(detail.id) : undefined} onClose={() => {
         setInspected(undefined);
         if (requested) {
           const url = new URL(window.location.href);
