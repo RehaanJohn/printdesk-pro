@@ -85,19 +85,19 @@ function OrderView() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col lg:flex-row lg:items-end gap-4 justify-between pb-5 border-b border-border">
+      <div className="relative flex flex-col lg:flex-row lg:items-end gap-4 justify-between pb-5 border-b border-border">
         <div>
-          <Link href="/slicer" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1 mb-2"><ArrowLeft className="size-3" />Slicer</Link>
+          <Link href="/slicer" className="font-display text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 mb-2.5"><ArrowLeft className="size-3" />Slicer</Link>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono text-xs text-muted-foreground">{o.code}</span>
+            <span className="font-mono text-xs text-brass">{o.code}</span>
             <Pill status={o.status} />
-            {o.external_id && <span className="text-[11px] text-muted-foreground inline-flex items-center gap-1"><Link2 className="size-3" />on the order board</span>}
+            {o.external_id && <span className="text-[11px] text-holo inline-flex items-center gap-1"><Link2 className="size-3" />on the order board</span>}
           </div>
-          <h1 className="text-[22px] sm:text-2xl font-semibold tracking-[-0.02em] mt-1.5">{o.title}</h1>
+          <h1 className="font-display text-[22px] sm:text-2xl font-medium uppercase tracking-[0.09em] mt-2">{o.title}</h1>
           <p className="text-[13px] text-muted-foreground mt-1">
             {o.customer?.name || "No customer"}{o.customer?.phone ? ` · ${o.customer.phone}` : ""}{o.due ? ` · due ${o.due}` : ""}{o.created_by ? ` · by ${o.created_by}` : ""}
           </p>
-          {!website && o.notes && <p className="text-[13px] text-muted-foreground mt-1.5 border-l-2 border-line pl-2 max-w-prose whitespace-pre-wrap">{o.notes}</p>}
+          {!website && o.notes && <p className="text-[13px] text-muted-foreground mt-2 rounded-xs border border-border bg-card px-3 py-2 max-w-prose whitespace-pre-wrap">{o.notes}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           {o.status === "quote" && (
@@ -132,12 +132,12 @@ function OrderView() {
               onDragOver={(e) => { e.preventDefault(); setOver(true); }}
               onDragLeave={() => setOver(false)}
               onDrop={(e) => { e.preventDefault(); setOver(false); send(e.dataTransfer.files); }}
-              className={`rounded-lg border border-dashed p-4 sm:p-5 transition-colors ${over ? "border-primary bg-primary/[0.06]" : "border-line bg-card hover:border-gray-500"}`}>
+              className={`pd-holo-bay rounded-sm border border-dashed p-4 sm:p-5 transition-colors ${over ? "border-holo bg-holo/[0.1] ring-1 ring-holo/40" : "border-holo/35 hover:border-holo/70"}`}>
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                <div className="size-10 rounded-md bg-primary/10 text-primary border border-primary/20 grid place-items-center shrink-0"><Upload className="size-5" /></div>
+                <div className="size-10 bg-holo/12 text-holo border border-holo/35 grid place-items-center shrink-0 [clip-path:polygon(5px_0,100%_0,100%_calc(100%-5px),calc(100%-5px)_100%,0_100%,0_5px)]"><Upload className="size-5" /></div>
                 <div className="flex-1">
-                  <div className="text-sm font-medium">Drop STL, 3MF, OBJ or STEP files</div>
-                  <div className="text-xs text-muted-foreground">Batsy reads each one at once, then slices it with OrcaSlicer on the workstation.{presets && !presets.slicer_ready ? " (The slicer isn't set up there yet: estimates only.)" : ""}</div>
+                  <div className="font-display text-xs font-semibold uppercase tracking-[0.11em] text-foreground">Drop STL, 3MF, OBJ or STEP files</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">Batsy reads each one at once, then slices it with OrcaSlicer on the workstation.{presets && !presets.slicer_ready ? " (The slicer isn't set up there yet: estimates only.)" : ""}</div>
                 </div>
                 <select aria-label="Material" className="pd-input sm:w-28" value={drop.material} onChange={(e) => setDrop({ ...drop, material: e.target.value })}>
                   {(presets?.materials || ["PLA", "PETG"]).map((m) => <option key={m}>{m}</option>)}
@@ -149,8 +149,8 @@ function OrderView() {
               </div>
               {uploads.map((u) => (
                 <div key={u.name} className="mt-3">
-                  <div className="flex justify-between text-xs mb-1"><span>{u.name}</span><span className={u.error ? "text-rose-300" : "text-muted-foreground"}>{u.error || `${u.pct}%`}</span></div>
-                  {!u.error && <Bar pct={u.pct} />}
+                  <div className="flex justify-between text-xs mb-1 font-mono"><span>{u.name}</span><span className={u.error ? "text-rose-300" : "text-holo"}>{u.error || `${u.pct}%`}</span></div>
+                  {!u.error && <Bar pct={u.pct} tone="bg-holo" />}
                 </div>
               ))}
             </div>
@@ -161,8 +161,8 @@ function OrderView() {
         </div>
 
         <div className="space-y-4 xl:sticky xl:top-[4.75rem]">
-          <Panel>
-            <PanelTitle right={stillSlicing ? <span className="text-xs text-slate-300 flex items-center gap-1.5"><Spinner className="!h-3 !w-3" />slicing</span> : null}>Price</PanelTitle>
+          <Panel className="pd-reticle border-t-2 border-t-primary">
+            <PanelTitle right={stillSlicing ? <span className="font-mono text-xs text-holo flex items-center gap-1.5"><Spinner className="!h-3.5 !w-3.5" />slicing</span> : null}>Price</PanelTitle>
             {q && o.parts.length ? (
               <div className="space-y-2 text-sm">
                 {o.parts.map((p, i) => q.lines[i] && (
@@ -172,11 +172,11 @@ function OrderView() {
                 <Row k="Costs to make" v={inr(q.manufacturing)} muted />
                 <Row k={`Margin ${q.margin_pct}%${q.rush ? " + rush" : ""}${q.discount ? ` − ${inr(q.discount)}` : ""}`} v="" muted />
                 <div className="border-t border-border pt-3 flex items-end justify-between">
-                  <span className="text-muted-foreground">{o.status === "quote" ? "Quote" : "Agreed"}</span>
-                  <span className="text-3xl font-semibold font-mono tabular-nums tracking-tight text-primary">{inr(o.charge)}</span>
+                  <span className="pd-eyebrow">{o.status === "quote" ? "Quote" : "Agreed"}</span>
+                  <span className="font-display text-3xl font-medium tabular-nums tracking-tight text-primary">{inr(o.charge)}</span>
                 </div>
                 {o.status !== "quote" && Math.abs(q.price - o.charge) >= 1 && (
-                  <p className="text-xs text-slate-300">With the current settings it would be {inr(q.price)}.</p>
+                  <p className="text-xs text-warning font-mono">With the current settings it would be {inr(q.price)}.</p>
                 )}
                 {isAdmin && <Row k="Profit" v={inr(o.charge - q.manufacturing)} muted />}
                 <p className="text-[11px] text-muted-foreground">Rates come from the Pricing page.</p>
@@ -258,9 +258,9 @@ function PartCard({ part: p, presets, editable }: { part: Part; presets?: Preset
             // eslint-disable-next-line @next/next/no-img-element
             <img src={wsUrl(`/api/batsy/part/preview?id=${p.id}&k=${p.slice_key}`)} alt={`${p.name} sliced`} className="w-full h-full object-cover" />
           ) : busy ? (
-            <div className="flex flex-col items-center gap-2 text-xs text-slate-300"><Spinner />{p.status === "slicing" ? "Slicing…" : "Reading…"}</div>
-          ) : <Box className="size-9 text-gray-600" />}
-          {p.has_preview && busy && <div className="absolute top-2 left-2 text-[11px] bg-background/90 rounded-md px-2 py-0.5 text-slate-300">re-slicing…</div>}
+            <div className="flex flex-col items-center gap-2 font-mono text-xs text-holo"><Spinner />{p.status === "slicing" ? "Slicing…" : "Reading…"}</div>
+          ) : <Box className="size-9 text-brass/65" />}
+          {p.has_preview && busy && <div className="absolute top-2 left-2 font-mono text-[11px] bg-background/90 border border-holo/35 rounded-xs px-2 py-0.5 text-holo">re-slicing…</div>}
         </div>
         <div className="flex-1 p-4 space-y-3 min-w-0">
           <div className="flex items-start justify-between gap-3">
@@ -277,11 +277,11 @@ function PartCard({ part: p, presets, editable }: { part: Part; presets?: Preset
           </div>
           {(e.warnings?.length || p.error) ? (
             <div className="space-y-1">
-              {e.warnings?.map((w) => <div key={w} className="text-xs text-slate-300 flex gap-1.5"><AlertTriangle className="size-3.5 shrink-0 mt-px" />{w}</div>)}
-              {p.error && <div className="text-xs text-slate-300 flex gap-1.5"><AlertTriangle className="size-3.5 shrink-0 mt-px" />{p.error}</div>}
+              {e.warnings?.map((w) => <div key={w} className="text-xs text-warning flex gap-1.5"><AlertTriangle className="size-3.5 shrink-0 mt-px" />{w}</div>)}
+              {p.error && <div className="text-xs text-rose-300 flex gap-1.5"><AlertTriangle className="size-3.5 shrink-0 mt-px" />{p.error}</div>}
             </div>
           ) : null}
-          {s?.decided?.length ? <div className="text-xs text-muted-foreground flex gap-1.5"><Cpu className="size-3.5 shrink-0 mt-px text-primary" />Batsy chose {s.decided.join(", ")}.</div> : null}
+          {s?.decided?.length ? <div className="text-xs text-muted-foreground flex gap-1.5"><Cpu className="size-3.5 shrink-0 mt-px text-holo" />Batsy chose {s.decided.join(", ")}.</div> : null}
           {editable && (
             <div className="flex gap-2">
               <button className="pd-btn pd-btn-ghost text-xs" onClick={() => setOpen((x) => !x)}><SlidersHorizontal className="size-3.5" />{open ? "Hide settings" : "Print settings"}</button>
@@ -324,10 +324,10 @@ function PartCard({ part: p, presets, editable }: { part: Part; presets?: Preset
 
 function Num({ label, v, how }: { label: string; v: string; how?: string }) {
   return (
-    <div className="rounded-md bg-raised border border-border px-3 py-2">
-      <div className="text-[11px] text-muted-foreground">{label}</div>
-      <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">{v}</div>
-      {how && <div className={`text-[10px] mt-0.5 ${how === "sliced" ? "text-slate-300" : "text-muted-foreground"}`}>{how}</div>}
+    <div className="rounded-sm bg-raised border border-border px-3 py-2">
+      <div className="pd-eyebrow !text-[10px]">{label}</div>
+      <div className="font-mono text-sm font-semibold tabular-nums mt-1">{v}</div>
+      {how && <div className={`font-mono text-[10px] mt-0.5 ${how === "sliced" ? "text-holo" : "text-muted-foreground"}`}>{how}</div>}
     </div>
   );
 }
@@ -338,9 +338,9 @@ function F({ label, children }: { label: string; children: React.ReactNode }) {
 
 function Seg({ v, set, opts, labels = {} }: { v: string; set: (v: string) => void; opts: string[]; labels?: Record<string, string> }) {
   return (
-    <div className="flex h-9 rounded-md border border-input bg-raised p-0.5">
+    <div className="flex h-10 rounded-sm border border-input bg-raised p-0.5">
       {opts.map((x) => (
-        <button key={x} type="button" onClick={() => set(x)} className={`flex-1 text-xs rounded transition-colors ${v === x ? "bg-primary text-primary-foreground font-semibold" : "text-muted-foreground hover:text-foreground"}`}>{labels[x] || x}</button>
+        <button key={x} type="button" onClick={() => set(x)} className={`flex-1 font-display uppercase tracking-[0.08em] text-[10px] font-semibold rounded-xs transition-colors cursor-pointer ${v === x ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{labels[x] || x}</button>
       ))}
     </div>
   );

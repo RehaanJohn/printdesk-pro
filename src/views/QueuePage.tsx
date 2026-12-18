@@ -18,9 +18,9 @@ import { type ShopOrder } from "@/lib/batsy";
 type Col = "pending" | "printing" | "ready_for_delivery";
 
 const COLS: { id: Col; title: string; tab: string; empty: string; hint: string; icon: typeof Package; bar: string; tint: string; text: string }[] = [
-  { id: "pending", title: "Pending", tab: "Pending", empty: "Nothing waiting", hint: "New orders land here", icon: Package, bar: "bg-slate-400", tint: "bg-slate-400/[0.04] ring-slate-400/30", text: "text-slate-300" },
-  { id: "printing", title: "Printing", tab: "Printing", empty: "Printer is free", hint: "Drag an order here to start it", icon: Printer, bar: "bg-slate-400", tint: "bg-slate-400/[0.04] ring-slate-400/30", text: "text-slate-300" },
-  { id: "ready_for_delivery", title: "Ready to deliver", tab: "Ready", empty: "Nothing to hand over", hint: "Finished prints move here", icon: Truck, bar: "bg-slate-400", tint: "bg-slate-400/[0.04] ring-slate-400/30", text: "text-slate-300" },
+  { id: "pending", title: "Pending", tab: "Pending", empty: "Nothing waiting", hint: "New orders land here", icon: Package, bar: "bg-brass", tint: "bg-primary/[0.05] ring-primary/35", text: "text-primary" },
+  { id: "printing", title: "Printing", tab: "Printing", empty: "Printer is free", hint: "Drag an order here to start it", icon: Printer, bar: "bg-holo", tint: "bg-holo/[0.06] ring-holo/40", text: "text-holo" },
+  { id: "ready_for_delivery", title: "Ready to deliver", tab: "Ready", empty: "Nothing to hand over", hint: "Finished prints move here", icon: Truck, bar: "bg-success", tint: "bg-success/[0.05] ring-success/35", text: "text-success" },
 ];
 
 const hoursOf = (os: Order[]) => os.reduce((t, o) => t + (Number(o.print_hours) || 0), 0);
@@ -71,11 +71,11 @@ export function QueuePage() {
       />
 
       {/* the strip: what's on the floor right now */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-lg overflow-hidden border border-border bg-border mb-4">
-        <Fig label="Waiting" value={count("pending").length} sub={`${hoursOf(count("pending")).toFixed(1)} h recorded · ${count("pending").filter(o => isWebsiteOrder(o) && !o.print_hours).length} awaiting estimate`} tone="text-slate-300" />
-        <Fig label="On the printer" value={count("printing").length} sub="right now" tone="text-slate-300" />
-        <Fig label="To deliver" value={count("ready_for_delivery").length} sub={overdue ? `${overdue} open past due` : "nothing past due"} tone={overdue ? "text-rose-300" : "text-slate-300"} />
-        <Fig label="Open value" value={formatINR(open.reduce((t, o) => t + (Number(o.quoted_price) || 0), 0))} sub={`${open.filter(o => isWebsiteOrder(o) && !o.quoted_price).length} website requests awaiting price`} />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-sm overflow-hidden border border-border bg-border mb-4">
+        <Fig label="Waiting" value={count("pending").length} sub={`${hoursOf(count("pending")).toFixed(1)} h recorded · ${count("pending").filter(o => isWebsiteOrder(o) && !o.print_hours).length} awaiting estimate`} tone="text-foreground" />
+        <Fig label="On the printer" value={count("printing").length} sub="right now" tone="text-holo" />
+        <Fig label="To deliver" value={count("ready_for_delivery").length} sub={overdue ? `${overdue} open past due` : "nothing past due"} tone={overdue ? "text-rose-300" : "text-success"} />
+        <Fig label="Open value" value={formatINR(open.reduce((t, o) => t + (Number(o.quoted_price) || 0), 0))} sub={`${open.filter(o => isWebsiteOrder(o) && !o.quoted_price).length} website requests awaiting price`} tone="text-primary" />
       </div>
       <div className="flex gap-2 mb-4" role="group" aria-label="Order source">
         {([["all", "All orders"], ["website", "Website requests"], ["manual", "Other orders"]] as const).map(([value, label]) => (
@@ -102,16 +102,16 @@ export function QueuePage() {
       </div>
 
       {/* phone: one column at a time */}
-      <div className="lg:hidden grid grid-cols-3 gap-1 p-1 rounded-lg border border-border bg-card mb-3" role="tablist" aria-label="Queue columns">
+      <div className="lg:hidden grid grid-cols-3 gap-1 p-1 rounded-sm border border-border bg-card mb-3" role="tablist" aria-label="Queue columns">
         {COLS.map((c) => (
           <button
             key={c.id}
             role="tab"
             aria-selected={tab === c.id}
             onClick={() => setTab(c.id)}
-            className={`h-10 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${tab === c.id ? "bg-raised text-foreground" : "text-muted-foreground"}`}
+            className={`h-10 rounded-xs font-display uppercase tracking-[0.09em] text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${tab === c.id ? "bg-raised text-foreground border border-line" : "text-muted-foreground"}`}
           >
-            <span className={`size-1.5 rounded-full ${c.bar}`} aria-hidden />
+            <span className={`size-1.5 rotate-45 ${c.bar}`} aria-hidden />
             {c.tab}
             <span className="font-mono text-muted-foreground">{by[c.id].length}</span>
           </button>
@@ -130,12 +130,12 @@ export function QueuePage() {
             {COLS.map((c) => (
               <section key={c.id} className={`pd-card overflow-hidden ${tab === c.id ? "" : "hidden lg:block"}`} aria-label={c.title}>
                 <div className={`h-0.5 ${c.bar}`} aria-hidden />
-                <header className="flex items-center gap-2.5 px-4 h-14 border-b border-border bg-raised/40">
+                <header className="flex items-center gap-2.5 px-4 h-13 border-b border-border bg-sidebar/60">
                   <c.icon className={`size-4 ${c.text}`} />
-                  <h2 className="text-base font-semibold">{c.title}</h2>
+                  <h2 className="pd-panel-title">{c.title}</h2>
                   <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">
                     {by[c.id].length}
-                    {c.id === "pending" && by[c.id].length > 0 && <span className="text-gray-600"> · {hoursOf(by[c.id]).toFixed(1)}h</span>}
+                    {c.id === "pending" && by[c.id].length > 0 && <span className="text-muted-foreground/70"> · {hoursOf(by[c.id]).toFixed(1)}h</span>}
                   </span>
                 </header>
                 <Droppable droppableId={c.id}>
@@ -146,10 +146,10 @@ export function QueuePage() {
                       className={`p-2.5 min-h-56 lg:min-h-[calc(100dvh-24rem)] lg:max-h-[calc(100dvh-20rem)] lg:overflow-y-auto transition-colors ${snap.isDraggingOver ? `${c.tint} ring-1 ring-inset` : ""}`}
                     >
                       {by[c.id].length === 0 && !snap.isDraggingOver && (
-                        <div className="flex flex-col items-center justify-center h-44 rounded-md border border-dashed border-line text-center px-4">
-                          <c.icon className="size-6 mb-2 text-gray-600" />
-                          <p className="text-sm font-medium">{q ? "No match here" : c.empty}</p>
-                          <p className="text-xs text-muted-foreground mt-0.5">{q ? "Try another word" : c.hint}</p>
+                        <div className="flex flex-col items-center justify-center h-44 rounded-sm border border-dashed border-line text-center px-4">
+                          <c.icon className="size-6 mb-2 text-brass/65" />
+                          <p className="font-display text-xs font-semibold uppercase tracking-[0.12em]">{q ? "No match here" : c.empty}</p>
+                          <p className="text-xs text-muted-foreground mt-1">{q ? "Try another word" : c.hint}</p>
                         </div>
                       )}
                       {by[c.id].map((order, index) => (

@@ -62,8 +62,8 @@ export function ProductsTable({ products, requestedProduct, onSave, onDelete, up
             const n = c ? products.filter((p) => p.category === c).length : products.length;
             return (
               <button key={c || "all"} aria-pressed={cat === c} onClick={() => setCat(c)}
-                className={`h-8 px-3 rounded-md text-xs whitespace-nowrap border transition-colors ${cat === c ? "border-primary/60 bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}>
-                {c || "All"} <span className="font-mono opacity-60 ml-0.5">{n}</span>
+                className={`h-8 px-3 rounded-xs font-display uppercase tracking-[0.1em] text-[10px] font-semibold whitespace-nowrap border transition-colors cursor-pointer ${cat === c ? "border-primary bg-primary/12 text-primary" : "border-border bg-card text-muted-foreground hover:text-foreground hover:border-line"}`}>
+                {c || "All"} <span className="font-mono opacity-65 ml-1">{n}</span>
               </button>
             );
           })}
@@ -74,9 +74,9 @@ export function ProductsTable({ products, requestedProduct, onSave, onDelete, up
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
             <input className="pd-input pl-9" placeholder="Search products" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
           </label>
-          <div className="flex p-0.5 rounded-md border border-line bg-raised" role="group" aria-label="View">
-            <button onClick={() => setView("grid")} aria-pressed={view === "grid"} title="Grid" aria-label="Grid view" className={`size-8 grid place-items-center rounded ${view === "grid" ? "bg-accent text-foreground" : "text-muted-foreground"}`}><LayoutGrid className="size-4" /></button>
-            <button onClick={() => setView("table")} aria-pressed={view === "table"} title="Table" aria-label="Table view" className={`size-8 grid place-items-center rounded ${view === "table" ? "bg-accent text-foreground" : "text-muted-foreground"}`}><Rows3 className="size-4" /></button>
+          <div className="flex p-0.5 rounded-sm border border-line bg-raised" role="group" aria-label="View">
+            <button onClick={() => setView("grid")} aria-pressed={view === "grid"} title="Grid" aria-label="Grid view" className={`size-8 grid place-items-center rounded-xs cursor-pointer ${view === "grid" ? "bg-accent text-primary border border-line" : "text-muted-foreground hover:text-foreground"}`}><LayoutGrid className="size-4" /></button>
+            <button onClick={() => setView("table")} aria-pressed={view === "table"} title="Table" aria-label="Table view" className={`size-8 grid place-items-center rounded-xs cursor-pointer ${view === "table" ? "bg-accent text-primary border border-line" : "text-muted-foreground hover:text-foreground"}`}><Rows3 className="size-4" /></button>
           </div>
           <button onClick={handleCreate} className="pd-btn pd-btn-primary" aria-label="New product">
             <Plus /> <span className="hidden sm:inline">New product</span>
@@ -88,38 +88,38 @@ export function ProductsTable({ products, requestedProduct, onSave, onDelete, up
 
       {filteredProducts.length === 0 ? (
         <div className="pd-card py-14 text-center">
-          <ImageOff className="size-6 mx-auto text-gray-600" />
-          <div className="mt-3 text-sm font-medium">No products here</div>
-          <div className="text-xs text-muted-foreground mt-1">{searchTerm || cat ? "Clear the filter or try another word." : "Add the first one with New product."}</div>
+          <ImageOff className="size-6 mx-auto text-brass/70" />
+          <div className="mt-3 font-display text-xs font-semibold uppercase tracking-[0.12em]">No products here</div>
+          <div className="text-xs text-muted-foreground mt-1.5">{searchTerm || cat ? "Clear the filter or try another word." : "Add the first one with New product."}</div>
         </div>
       ) : view === "grid" ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3">
           {filteredProducts.map((p) => (
-            <article key={p.id} className={`group pd-card overflow-hidden transition-[border-color,transform] duration-150 hover:border-line ${p.is_available ? "" : "opacity-60"}`}>
-              <button onClick={() => handleEdit(p)} className="block w-full text-left" aria-label={`Edit ${p.title}`}>
-                <div className="aspect-square bg-background overflow-hidden relative">
+            <article key={p.id} className={`group pd-card overflow-hidden transition-[border-color,transform] duration-150 hover:border-brass ${p.is_available ? "" : "opacity-60"}`}>
+              <button onClick={() => handleEdit(p)} className="block w-full text-left cursor-pointer" aria-label={`Edit ${p.title}`}>
+                <div className="aspect-square bg-background overflow-hidden relative border-b border-border">
                   {p.image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={p.image_url} alt="" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" loading="lazy" />
                   ) : (
-                    <div className="w-full h-full grid place-items-center"><ImageOff className="size-6 text-gray-600" /></div>
+                    <div className="w-full h-full grid place-items-center"><ImageOff className="size-6 text-brass/60" /></div>
                   )}
                   <div className="absolute top-2 left-2 flex gap-1">
-                    {p.featured && <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-primary text-primary-foreground"><Star className="size-2.5 fill-current" />Featured</span>}
-                    {!p.is_available && <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-background/90 text-muted-foreground border border-line">Hidden</span>}
+                    {p.featured && <span className="inline-flex items-center gap-1 font-display uppercase tracking-[0.1em] text-[10px] font-semibold px-2 py-0.5 rounded-xs bg-primary text-primary-foreground"><Star className="size-2.5 fill-current" />Featured</span>}
+                    {!p.is_available && <span className="font-display uppercase tracking-[0.1em] text-[10px] font-semibold px-2 py-0.5 rounded-xs bg-background/90 text-muted-foreground border border-line">Hidden</span>}
                   </div>
                 </div>
                 <div className="p-3">
-                  <div className="text-sm font-medium truncate">{p.title}</div>
+                  <div className="text-sm font-medium truncate group-hover:text-primary transition-colors">{p.title}</div>
                   <div className="flex items-center justify-between gap-2 mt-1">
                     <span className="text-[11px] text-muted-foreground truncate">{p.category}</span>
-                    <span className="text-sm font-mono font-semibold tabular-nums">{formatINR(p.base_price)}</span>
+                    <span className="text-sm font-mono font-semibold tabular-nums text-primary">{formatINR(p.base_price)}</span>
                   </div>
                 </div>
               </button>
               <div className="flex border-t border-border">
-                <button onClick={() => handleEdit(p)} className="flex-1 h-9 text-xs text-muted-foreground hover:text-foreground hover:bg-raised flex items-center justify-center gap-1.5"><Edit2 className="size-3.5" />Edit</button>
-                <button onClick={() => handleDelete(p)} className="w-10 h-9 border-l border-border text-muted-foreground hover:text-rose-300 hover:bg-rose-500/10 grid place-items-center" aria-label={`Delete ${p.title}`}><Trash2 className="size-3.5" /></button>
+                <button onClick={() => handleEdit(p)} className="flex-1 h-9 font-display uppercase tracking-[0.1em] text-[10px] font-semibold text-muted-foreground hover:text-foreground hover:bg-raised flex items-center justify-center gap-1.5 cursor-pointer"><Edit2 className="size-3.5" />Edit</button>
+                <button onClick={() => handleDelete(p)} className="w-10 h-9 border-l border-border text-muted-foreground hover:text-rose-300 hover:bg-rose-500/10 grid place-items-center cursor-pointer" aria-label={`Delete ${p.title}`}><Trash2 className="size-3.5" /></button>
               </div>
             </article>
           ))}
@@ -156,9 +156,9 @@ export function ProductsTable({ products, requestedProduct, onSave, onDelete, up
                       {p.dimensions && <div className="text-[11px] text-muted-foreground font-normal font-mono">{p.dimensions}</div>}
                     </td>
                     <td className="px-4 py-2 text-muted-foreground text-xs">{p.category}</td>
-                    <td className="px-4 py-2 text-right font-mono tabular-nums">{formatINR(p.base_price)}</td>
-                    <td className="px-4 py-2 text-center">{p.featured ? <CheckCircle2 className="size-4 text-primary mx-auto" aria-label="Featured" /> : <span className="text-gray-600">–</span>}</td>
-                    <td className="px-4 py-2 text-center">{p.is_available ? <CheckCircle2 className="size-4 text-slate-400 mx-auto" aria-label="Live" /> : <XCircle className="size-4 text-gray-500 mx-auto" aria-label="Hidden" />}</td>
+                    <td className="px-4 py-2 text-right font-mono tabular-nums text-primary">{formatINR(p.base_price)}</td>
+                    <td className="px-4 py-2 text-center">{p.featured ? <CheckCircle2 className="size-4 text-primary mx-auto" aria-label="Featured" /> : <span className="text-muted-foreground/50">–</span>}</td>
+                    <td className="px-4 py-2 text-center">{p.is_available ? <CheckCircle2 className="size-4 text-success mx-auto" aria-label="Live" /> : <XCircle className="size-4 text-muted-foreground/55 mx-auto" aria-label="Hidden" />}</td>
                     <td className="px-4 py-2 text-right">
                       <div className="flex justify-end gap-1">
                         <button onClick={() => handleEdit(p)} className="size-8 grid place-items-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent" title="Edit" aria-label={`Edit ${p.title}`}><Edit2 className="size-4" /></button>

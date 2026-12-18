@@ -54,15 +54,15 @@ export function OrderInspection({ order, onClose, slicerOrder }: { order?: Order
       <dl className="pd-inspection-fields">
         {fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
-      {request && production.source && production.source !== "Recorded" && <p className="mt-2 text-xs text-muted-foreground">{production.source} for known model work.</p>}
-      {request && production.modelQuote !== undefined && !Number(order.quoted_price) && <p className="mt-2 text-sm">Slicer quote {formatINR(production.modelQuote)} for model production.</p>}
-      {contact.length > 0 && <section className="mt-6"><h3 className="text-base font-semibold mb-2">Customer details</h3>{contact.map((value) => <p key={value} className="text-muted-foreground break-words">{value}</p>)}</section>}
-      {request ? <section className="mt-6"><WebsiteOrderDetails order={order} /></section> : order.notes && <section className="mt-6"><h3 className="text-base font-semibold mb-2">Order notes</h3><p className="whitespace-pre-wrap break-words text-muted-foreground">{order.notes}</p></section>}
+      {request && production.source && production.source !== "Recorded" && <p className="mt-2.5 text-xs text-muted-foreground">{production.source} for known model work.</p>}
+      {request && production.modelQuote !== undefined && !Number(order.quoted_price) && <p className="mt-2 text-sm text-holo font-mono">Slicer quote {formatINR(production.modelQuote)} for model production.</p>}
+      {contact.length > 0 && <section className="mt-6"><h3 className="pd-panel-title mb-2">Customer details</h3>{contact.map((value) => <p key={value} className="text-sm text-muted-foreground break-words leading-relaxed">{value}</p>)}</section>}
+      {request ? <section className="mt-6"><WebsiteOrderDetails order={order} /></section> : order.notes && <section className="mt-6"><h3 className="pd-panel-title mb-2">Order notes</h3><p className="whitespace-pre-wrap break-words text-sm text-muted-foreground rounded-sm border border-border bg-card p-3">{order.notes}</p></section>}
       {!!order.failed_prints?.length && (
         <section className="mt-6">
-          <h3 className="text-base font-semibold mb-2">Failed prints</h3>
-          <ul className="divide-y divide-border">
-            {order.failed_prints.map((failure, index) => <li key={`${failure.date}-${index}`} className="py-2 flex flex-wrap justify-between gap-2 tabular-nums"><span>{dateLabel(failure.date)}</span><span>{failure.filament_wasted} g · {failure.hours_wasted} h · {formatINR(failure.cost)}</span></li>)}
+          <h3 className="pd-panel-title mb-2 text-rose-300">Failed prints</h3>
+          <ul className="divide-y divide-border rounded-sm border border-border bg-card px-3">
+            {order.failed_prints.map((failure, index) => <li key={`${failure.date}-${index}`} className="py-2.5 flex flex-wrap justify-between gap-2 font-mono text-xs tabular-nums"><span className="text-muted-foreground">{dateLabel(failure.date)}</span><span className="text-rose-300">{failure.filament_wasted} g · {failure.hours_wasted} h · {formatINR(failure.cost)}</span></li>)}
           </ul>
         </section>
       )}

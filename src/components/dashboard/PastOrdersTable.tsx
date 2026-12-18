@@ -128,9 +128,9 @@ export function PastOrdersTable({ orders, loading, requested }: { orders: Order[
         <div className="p-4 space-y-2">{Array.from({ length: 5 }, (_, i) => <div key={i} className="h-10 rounded bg-raised animate-pulse" />)}</div>
       ) : rows.length === 0 ? (
         <div className="py-14 text-center px-6">
-          <Inbox className="size-6 mx-auto text-gray-600" />
-          <div className="mt-3 text-sm font-medium">{q ? "No order matches" : "Nothing delivered in this period"}</div>
-          <div className="text-xs text-muted-foreground mt-1">{q ? "Try another name." : "Pick a longer period above, or mark an order delivered in the Queue."}</div>
+          <Inbox className="size-6 mx-auto text-brass/70" />
+          <div className="mt-3 font-display text-xs font-semibold uppercase tracking-[0.12em]">{q ? "No order matches" : "Nothing delivered in this period"}</div>
+          <div className="text-xs text-muted-foreground mt-1.5">{q ? "Try another name." : "Pick a longer period above, or mark an order delivered in the Queue."}</div>
         </div>
       ) : (
         <>
@@ -158,13 +158,13 @@ export function PastOrdersTable({ orders, loading, requested }: { orders: Order[
                   </td>
                   <td className="px-4 py-2.5 max-w-[260px]">
                     <div className="truncate text-muted-foreground">{o.item_description}</div>
-                    <div className="text-[11px] font-mono text-gray-500">{Number(o.filament_grams)}g · {Number(o.print_hours)}h</div>
+                    <div className="text-[11px] font-mono text-muted-foreground/75">{Number(o.filament_grams)}g · {Number(o.print_hours)}h</div>
                   </td>
                   <td className="px-4 py-2.5 text-right font-mono tabular-nums">{formatINR(income)}</td>
                   {columns.cost && <td className="px-4 py-2.5 text-right font-mono tabular-nums text-muted-foreground">{formatINR(cost)}</td>}
                   <td className={`px-4 py-2.5 text-right font-mono tabular-nums font-semibold ${profit >= 0 ? "text-primary" : "text-rose-300"}`}>{formatINR(profit)}</td>
                   {columns.margin && <td className="px-4 py-2.5 text-right">
-                    <span className={`inline-block min-w-12 px-1.5 py-0.5 rounded font-mono text-xs tabular-nums ${margin >= 40 ? "bg-slate-500/10 text-slate-300" : margin >= 15 ? "bg-raised text-foreground/80" : "bg-rose-500/15 text-rose-300"}`}>
+                    <span className={`inline-block min-w-12 px-1.5 py-0.5 rounded-xs font-mono text-xs tabular-nums ${margin >= 40 ? "bg-success/12 text-success border border-success/30" : margin >= 15 ? "bg-raised text-foreground/85 border border-border" : "bg-rose-500/15 text-rose-300 border border-rose-500/35"}`}>
                       {margin.toFixed(0)}%
                     </span>
                   </td>}

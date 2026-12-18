@@ -17,6 +17,8 @@ import {
   Check,
   Layers,
   Share2,
+  Heart,
+  Download,
 } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import {
@@ -35,18 +37,18 @@ import {
 } from "@/components/ui/dialog";
 
 const STATUSES: { id: ScheduledPostStatus; label: string; color: string }[] = [
-  { id: "draft", label: "Draft", color: "bg-gray-800 text-gray-300 border-gray-700" },
-  { id: "scheduled", label: "Scheduled", color: "bg-slate-500/15 text-slate-300 border-slate-500/30" },
-  { id: "posted", label: "Posted", color: "bg-slate-500/15 text-slate-300 border-slate-500/30" },
+  { id: "draft", label: "Draft", color: "bg-[#241e18] text-[#dfd1be] border-[#4a3e31]" },
+  { id: "scheduled", label: "Scheduled", color: "bg-primary/12 text-primary border-primary/35" },
+  { id: "posted", label: "Posted", color: "bg-success/12 text-success border-success/35" },
 ];
 
 const PUBLISH_LABEL: Record<string, { text: string; cls: string }> = {
-  queued: { text: "Approved · waiting for its time", cls: "bg-slate-500/10 text-slate-400 border-slate-500/30" },
-  processing: { text: "Instagram is processing the media", cls: "bg-slate-500/10 text-slate-400 border-slate-500/30" },
-  publishing: { text: "Sending to Instagram…", cls: "bg-slate-500/10 text-slate-400 border-slate-500/30" },
-  uncertain: { text: "Sent, awaiting confirmation from Instagram", cls: "bg-slate-500/10 text-slate-400 border-slate-500/30" },
-  published: { text: "Published", cls: "bg-slate-500/10 text-slate-400 border-slate-500/30" },
-  failed: { text: "Publishing failed", cls: "bg-rose-500/10 text-rose-400 border-rose-500/30" },
+  queued: { text: "Approved · waiting for its time", cls: "bg-primary/10 text-primary border-primary/30" },
+  processing: { text: "Instagram is processing the media", cls: "bg-holo/10 text-holo border-holo/35" },
+  publishing: { text: "Sending to Instagram…", cls: "bg-holo/10 text-holo border-holo/35" },
+  uncertain: { text: "Sent, awaiting confirmation from Instagram", cls: "bg-warning/12 text-warning border-warning/35" },
+  published: { text: "Published", cls: "bg-success/12 text-success border-success/35" },
+  failed: { text: "Publishing failed", cls: "bg-rose-500/12 text-rose-300 border-rose-500/35" },
 };
 
 /** Where a post is in Batsy's Instagram publishing. "Published" only appears once Instagram confirmed it. */
@@ -55,7 +57,7 @@ function PublishBadge({ post }: { post: { publishState?: string; permalink?: str
   if (!info) return null;
   return (
     <span className="inline-flex items-center gap-1.5 flex-wrap">
-      <span className={`text-[10px] px-2 py-0.5 rounded-md border font-medium ${info.cls}`}>{info.text}</span>
+      <span className={`font-display uppercase tracking-[0.09em] text-[10px] px-2 py-0.5 rounded-xs border font-semibold ${info.cls}`}>{info.text}</span>
       {post.permalink && (
         <a href={post.permalink} target="_blank" rel="noreferrer" className="text-[10px] underline text-primary">
           View on Instagram
@@ -87,25 +89,25 @@ function PostApproval({ post }: { post: { id: string; status: string } }) {
   return (
     <div className="space-y-1.5 text-xs">
       <div className="flex gap-2">
-        <button disabled={busy} onClick={() => run("preview")} className="h-8 px-2.5 rounded-md border border-line bg-raised hover:border-gray-500 transition-colors">
+        <button disabled={busy} onClick={() => run("preview")} className="h-8 px-2.5 rounded-xs border border-line bg-raised hover:border-brass font-display uppercase tracking-[0.09em] text-[10px] font-semibold transition-colors cursor-pointer">
           Preview for Instagram
         </button>
         {post.status === "draft" && (
-          <button disabled={busy} onClick={() => run("approve")} className="h-8 px-2.5 rounded-md border border-primary/50 text-primary hover:bg-primary/10 transition-colors">
+          <button disabled={busy} onClick={() => run("approve")} className="h-8 px-2.5 rounded-xs border border-primary/50 text-primary hover:bg-primary/12 font-display uppercase tracking-[0.09em] text-[10px] font-semibold transition-colors cursor-pointer">
             Approve &amp; schedule
           </button>
         )}
       </div>
       {r && (
-        <div className={`rounded-md border p-2 space-y-1 ${r.state === "failed" ? "border-rose-500/40" : "border-border"}`}>
+        <div className={`rounded-sm border p-2.5 space-y-1.5 ${r.state === "failed" ? "border-rose-500/40" : "border-border bg-card"}`}>
           <p>{r.say}</p>
           {r.issues.length > 0 && <ul className="list-disc pl-4 text-rose-400">{r.issues.map((i) => <li key={i}>{i}</li>)}</ul>}
           {r.state === "awaiting_approval" && r.confirm_token && (
-            <button disabled={busy} onClick={() => run("approve", r.confirm_token)} className="h-8 px-2.5 rounded-md bg-primary text-primary-foreground font-semibold">
+            <button disabled={busy} onClick={() => run("approve", r.confirm_token)} className="pd-btn pd-btn-primary h-8 text-[10px]">
               Confirm: publish publicly
             </button>
           )}
-          {r.state === "queued" && <p className="text-muted-foreground">Queued. It's only on Instagram once the status above says Published.</p>}
+          {r.state === "queued" && <p className="text-muted-foreground">Queued. It&apos;s only on Instagram once the status above says Published.</p>}
         </div>
       )}
     </div>
@@ -337,9 +339,9 @@ export function InstagramPage() {
           <div className="pd-card p-4 sm:p-5 space-y-6">
             <div className="space-y-3 pb-4 border-b border-border">
               <div className="flex items-center justify-between gap-3">
-                <h3 className="text-sm font-semibold flex items-center gap-2"><Calendar className="size-4 text-slate-300" />Schedule</h3>
+                <h3 className="pd-panel-title flex items-center gap-2"><Calendar className="size-4 text-primary" />Schedule</h3>
                 <label className="sr-only" htmlFor="ig-date">Pick a date</label>
-                <input id="ig-date" type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} className="pd-input !w-auto !h-8 text-xs" />
+                <input id="ig-date" type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} className="pd-input !w-auto !h-8 font-mono text-xs" />
               </div>
               <DayStrip selected={selectedDate} onPick={setSelectedDate} count={(d) => posts.filter((p) => p.date === d).length} />
             </div>
@@ -362,11 +364,11 @@ export function InstagramPage() {
                     return (
                       <div
                         key={post.id}
-                        className="p-4 bg-raised rounded-md border border-border space-y-3 hover:border-line transition-colors"
+                        className="p-4 bg-raised rounded-sm border border-border space-y-3 hover:border-line transition-colors"
                       >
                         <div className="flex items-start justify-between gap-3">
-                          <span className="flex flex-col gap-1 items-start">
-                            <span className={`text-xs px-2.5 py-0.5 rounded-md border font-medium ${statusInfo?.color}`}>
+                          <span className="flex flex-col gap-1.5 items-start">
+                            <span className={`font-display uppercase tracking-[0.1em] text-[10px] px-2 py-0.5 rounded-xs border font-semibold ${statusInfo?.color}`}>
                               {statusInfo?.label ?? post.status}
                             </span>
                             <PublishBadge post={post} />
@@ -428,9 +430,9 @@ export function InstagramPage() {
                   })}
                 </div>
               ) : (
-                <div className="text-center py-10 px-4 border border-dashed border-line rounded-lg space-y-3">
-                  <Calendar className="size-6 mx-auto text-gray-600" />
-                  <div className="text-sm font-medium">Nothing planned for this day</div>
+                <div className="text-center py-10 px-4 border border-dashed border-line rounded-sm space-y-3">
+                  <Calendar className="size-6 mx-auto text-brass/70" />
+                  <div className="font-display text-xs font-semibold uppercase tracking-[0.12em]">Nothing planned for this day</div>
                   <p className="text-xs text-muted-foreground max-w-xs mx-auto">
                     Pick models from the trending list, or start a post for this day.
                   </p>
@@ -449,11 +451,11 @@ export function InstagramPage() {
           {/* Upcoming Posts Feed (30 days) */}
           <div className="pd-card p-4 sm:p-5 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-border">
-              <h3 className="text-sm font-semibold flex items-center gap-2">
+              <h3 className="pd-panel-title flex items-center gap-2">
                 <Clock className="size-4 text-primary" />
                 Next 30 days
               </h3>
-              <span className="text-xs text-muted-foreground font-medium">
+              <span className="font-mono text-xs text-muted-foreground">
                 {upcomingPosts.length} scheduled
               </span>
             </div>
@@ -470,12 +472,12 @@ export function InstagramPage() {
                   return (
                     <div
                       key={post.id}
-                      className="p-3 bg-raised hover:border-line rounded-md border border-border transition-colors flex items-start justify-between gap-3"
+                      className="p-3 bg-raised hover:border-line rounded-sm border border-border transition-colors flex items-start justify-between gap-3"
                     >
                       <div className="space-y-1 min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-mono font-semibold text-slate-300">{formattedDate}</span>
-                          <span className={`text-[10px] px-2 py-0.5 rounded-md border font-medium ${statusInfo?.color}`}>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-mono font-semibold text-primary">{formattedDate}</span>
+                          <span className={`font-display uppercase tracking-[0.1em] text-[10px] px-2 py-0.5 rounded-xs border font-semibold ${statusInfo?.color}`}>
                             {statusInfo?.label ?? post.status}
                           </span>
                           <PublishBadge post={post} />
@@ -527,18 +529,18 @@ export function InstagramPage() {
 
         {/* Right Column: Trending Models Explorer (5 cols) */}
         <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-[4.75rem] self-start">
-          <div className="pd-card p-4 sm:p-5 space-y-4">
+          <div className="pd-card pd-reticle p-4 sm:p-5 space-y-4">
             <div className="flex flex-col space-y-3 pb-3 border-b border-border">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold flex items-center gap-2">
-                  <TrendingUp className="size-4 text-primary" />
+                <h3 className="pd-panel-title flex items-center gap-2">
+                  <TrendingUp className="size-4 text-holo" />
                   <span>Trending 3D Models</span>
                   {activeTopic && (
-                    <span className="flex items-center gap-1 text-xs font-medium bg-primary text-primary-foreground px-2 py-0.5 rounded-md">
+                    <span className="flex items-center gap-1 font-sans normal-case tracking-normal text-xs font-medium bg-primary text-primary-foreground px-2 py-0.5 rounded-xs">
                       {activeTopic}
                       <button
                         onClick={() => setActiveTopic("")}
-                        className="ml-0.5 hover:opacity-70"
+                        className="ml-0.5 hover:opacity-70 cursor-pointer"
                         title="Clear topic filter"
                       >
                         ×
@@ -550,7 +552,7 @@ export function InstagramPage() {
                   <button
                     onClick={() => handleTriggerScraper()}
                     disabled={isScraping}
-                    className="size-9 grid place-items-center bg-primary text-primary-foreground hover:bg-slate-300 rounded-md disabled:opacity-50 transition-colors"
+                    className="size-9 grid place-items-center bg-primary text-primary-foreground hover:bg-[#ebb267] rounded-xs disabled:opacity-50 transition-colors cursor-pointer [clip-path:polygon(4px_0,100%_0,100%_calc(100%-4px),calc(100%-4px)_100%,0_100%,0_4px)]"
                     title="Sync latest models from Printables & MakerWorld"
                   >
                     <CloudLightning className={`size-4 ${isScraping ? "animate-bounce" : ""}`} />
@@ -558,7 +560,7 @@ export function InstagramPage() {
                   <button
                     onClick={() => handleTriggerScraper(activeTopic)}
                     disabled={isRefetching}
-                    className="size-9 grid place-items-center bg-raised hover:border-gray-500 text-muted-foreground border border-line rounded-md disabled:opacity-50 transition-colors"
+                    className="size-9 grid place-items-center bg-raised hover:border-brass text-muted-foreground hover:text-foreground border border-line rounded-xs disabled:opacity-50 transition-colors cursor-pointer"
                     title="Reload from scraper"
                   >
                     <RefreshCw className={`size-4 ${isRefetching ? "animate-spin" : ""}`} />
@@ -579,7 +581,7 @@ export function InstagramPage() {
                 <button
                   onClick={handleSurpriseMe}
                   disabled={isScraping}
-                  className="pd-btn pd-btn-ghost text-slate-300 shrink-0"
+                  className="pd-btn pd-btn-ghost text-primary shrink-0"
                   title="Random trending topic"
                 >
                   <Shuffle className="size-3.5" />
@@ -590,7 +592,7 @@ export function InstagramPage() {
 
             {/* Selection Banner */}
             {selectedModels.length > 0 && (
-              <div className="p-3 bg-primary/[0.07] border border-primary/30 rounded-md flex items-center justify-between gap-3 pd-fade-in">
+              <div className="p-3 bg-primary/[0.08] border border-primary/35 rounded-sm flex items-center justify-between gap-3 pd-fade-in">
                 <div className="text-xs font-medium text-primary flex items-center gap-1.5">
                   <Check className="size-4" />
                   <span>{selectedModels.length} models selected</span>
@@ -618,10 +620,10 @@ export function InstagramPage() {
                     <div
                       key={`${model.platform ?? "unknown"}-${model.external_id ?? model.id ?? Math.random()}`}
                       onClick={() => toggleModelSelection(model)}
-                      className={`p-3.5 rounded-lg border space-y-2 cursor-pointer transition-all ${
+                      className={`p-3.5 rounded-sm border space-y-2 cursor-pointer transition-all ${
                         isSelected
-                          ? "bg-primary/5 border-primary ring-1 ring-primary/50"
-                          : "bg-card hover:bg-muted/60 border-border/70"
+                          ? "bg-primary/[0.08] border-primary ring-1 ring-primary/40"
+                          : "bg-raised/70 hover:bg-raised hover:border-line border-border"
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -629,7 +631,7 @@ export function InstagramPage() {
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => {}} // handled by parent div onClick
-                          className="mt-1 size-4 rounded text-primary focus:ring-primary cursor-pointer"
+                          className="mt-1 size-4 rounded-xs accent-[var(--color-primary)] cursor-pointer"
                         />
                         <div className="flex-1 min-w-0">
                           <div className="flex justify-between items-start gap-2">
@@ -653,17 +655,19 @@ export function InstagramPage() {
 
                           <div className="flex items-center justify-between text-xs text-muted-foreground mt-1.5">
                             <span className="truncate">by {model.creator || "Unknown"}</span>
-                            <span className="text-[10px] font-semibold bg-background px-2 py-0.5 rounded border border-line shrink-0">
+                            <span className="font-display uppercase tracking-[0.09em] text-[10px] font-semibold bg-card px-2 py-0.5 rounded-xs border border-line shrink-0">
                               {model.platform}
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-3 text-xs text-muted-foreground mt-2">
-                            <span className="flex items-center gap-1 font-medium text-xs">
-                              ❤️ {model.likes_count?.toLocaleString() || 0}
+                          <div className="flex items-center gap-3.5 font-mono text-xs text-muted-foreground mt-2 tabular-nums">
+                            <span className="flex items-center gap-1.5">
+                              <Heart className="size-3 text-primary" strokeWidth={1.7} aria-hidden />
+                              {model.likes_count?.toLocaleString() || 0}
                             </span>
-                            <span className="flex items-center gap-1 font-medium text-xs">
-                              ⬇️ {model.downloads_count?.toLocaleString() || 0}
+                            <span className="flex items-center gap-1.5">
+                              <Download className="size-3 text-holo" strokeWidth={1.7} aria-hidden />
+                              {model.downloads_count?.toLocaleString() || 0}
                             </span>
                           </div>
                         </div>
@@ -777,7 +781,7 @@ export function InstagramPage() {
 
               {/* Custom Link Input Sub-form */}
               {showCustomLinkInput && (
-                <div className="p-3 bg-raised rounded-md border border-border space-y-3 pd-fade-in">
+                <div className="p-3 bg-raised rounded-sm border border-border space-y-3 pd-fade-in">
                   <div className="text-xs font-semibold text-foreground">Add Custom Model or Resource Link</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input
@@ -820,10 +824,10 @@ export function InstagramPage() {
                   {linkedModels.map((lm) => (
                     <div
                       key={lm.id}
-                      className="flex items-center justify-between p-2.5 bg-raised rounded-md border border-border text-xs"
+                      className="flex items-center justify-between p-2.5 bg-raised rounded-sm border border-border text-xs"
                     >
                       <div className="flex items-center gap-2 min-w-0 pr-2">
-                        <span className="px-1.5 py-0.5 rounded bg-muted text-[10px] font-semibold shrink-0">
+                        <span className="px-1.5 py-0.5 rounded-xs bg-card border border-line font-display uppercase tracking-[0.09em] text-[10px] font-semibold shrink-0">
                           {lm.platform || "Link"}
                         </span>
                         <a
@@ -897,12 +901,12 @@ function DayStrip({ selected, onPick, count }: { selected: string; onPick: (d: s
             role="option"
             aria-selected={on}
             onClick={() => onPick(v)}
-            className={`h-14 rounded-md border flex flex-col items-center justify-center gap-0.5 transition-colors ${on ? "border-primary bg-primary/10" : "border-border bg-raised hover:border-line"}`}
+            className={`h-14 rounded-xs border flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${on ? "border-primary bg-primary/12" : "border-border bg-raised hover:border-brass"}`}
           >
-            <span className={`text-[10px] uppercase ${on ? "text-slate-300" : "text-gray-500"}`}>{d.toLocaleDateString("en-IN", { weekday: "short" }).slice(0, 2)}</span>
-            <span className={`text-sm font-mono font-semibold tabular-nums ${on ? "text-primary" : v === todayIso ? "text-foreground" : "text-foreground/80"}`}>{d.getDate()}</span>
-            <span className="flex gap-0.5 h-1">
-              {Array.from({ length: Math.min(n, 3) }, (_, i) => <span key={i} className="size-1 rounded-full bg-slate-400" />)}
+            <span className={`font-display text-[9px] uppercase tracking-[0.12em] ${on ? "text-primary" : "text-muted-foreground"}`}>{d.toLocaleDateString("en-IN", { weekday: "short" }).slice(0, 2)}</span>
+            <span className={`text-sm font-mono font-semibold tabular-nums ${on ? "text-primary" : v === todayIso ? "text-holo" : "text-foreground/85"}`}>{d.getDate()}</span>
+            <span className="flex gap-1 h-1.5 items-center">
+              {Array.from({ length: Math.min(n, 3) }, (_, i) => <span key={i} className={`size-1 rotate-45 ${on ? "bg-primary" : "bg-holo"}`} />)}
             </span>
           </button>
         );

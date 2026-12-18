@@ -120,10 +120,10 @@ export function OrderCard({
   const daysLeft = order.due_date ? Math.round((new Date(order.due_date).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5) : null;
   const due =
     daysLeft === null ? null
-    : daysLeft < 0 ? { text: `${-daysLeft}d late`, cls: "text-rose-300 bg-rose-500/15" }
-    : daysLeft === 0 ? { text: "Due today", cls: "text-slate-300 bg-slate-500/15" }
-    : daysLeft === 1 ? { text: "Tomorrow", cls: "text-slate-300 bg-slate-500/10" }
-    : { text: format(new Date(order.due_date!), "MMM d"), cls: "text-muted-foreground bg-raised" };
+    : daysLeft < 0 ? { text: `${-daysLeft}d late`, cls: "text-rose-300 bg-rose-500/15 border border-rose-500/35" }
+    : daysLeft === 0 ? { text: "Due today", cls: "text-warning bg-warning/12 border border-warning/35" }
+    : daysLeft === 1 ? { text: "Tomorrow", cls: "text-primary bg-primary/10 border border-primary/30" }
+    : { text: format(new Date(order.due_date!), "MMM d"), cls: "text-muted-foreground bg-card border border-border" };
   const fails = order.failed_prints || [];
 
   return (
@@ -132,9 +132,9 @@ export function OrderCard({
         <div ref={provided.innerRef} {...provided.draggableProps} className="mb-2 group">
           <div
             className={[
-              "rounded-md border bg-raised transition-[border-color,box-shadow,transform] duration-150",
-              snapshot.isDragging ? "border-primary shadow-[0_16px_40px_-8px_rgba(0,0,0,0.8)]" : "border-border hover:border-line",
-              flash ? "pd-row-flash border-slate-500/60" : "",
+              "rounded-sm border bg-raised transition-[border-color,box-shadow,transform] duration-150",
+              snapshot.isDragging ? "border-primary shadow-[0_18px_44px_-8px_rgb(3_2_1/0.85)]" : "border-border hover:border-line",
+              flash ? "pd-row-flash border-primary/60" : "",
             ].join(" ")}
           >
             {/* the line you scan */}
@@ -151,13 +151,13 @@ export function OrderCard({
                 <div className="flex items-center gap-1.5 min-w-0">
                   <h3 className="font-semibold text-[13px] truncate">{order.customer_name}</h3>
                   {order.is_outsourced && (
-                    <span className="inline-flex items-center gap-1 text-[10px] text-slate-300 bg-slate-500/10 px-1.5 rounded shrink-0" title="Outsourced">
+                    <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground bg-card border border-line px-1.5 py-px rounded-xs shrink-0" title="Outsourced">
                       <Building2 className="size-3" />
                       {order.outsourced_vendor || "Outsourced"}
                     </span>
                   )}
                   {request && (
-                    <span className="inline-flex items-center gap-1 text-[10px] text-slate-300 bg-slate-500/10 px-1.5 rounded shrink-0" title="Quote from the website">
+                    <span className="inline-flex items-center gap-1 text-[10px] text-holo bg-holo/10 border border-holo/30 px-1.5 py-px rounded-xs shrink-0" title="Quote from the website">
                       <Globe className="size-3" />
                       Website
                     </span>
@@ -192,22 +192,22 @@ export function OrderCard({
               {fails.length > 0 && (
                 <span className="flex items-center gap-1 text-rose-300" title={`${fails.length} failed print(s)`}><AlertTriangle className="size-3" />{fails.length}</span>
               )}
-              {due && <span className={`ml-auto px-1.5 py-0.5 rounded font-sans font-medium ${due.cls}`}>{due.text}</span>}
+              {due && <span className={`ml-auto px-1.5 py-0.5 rounded-xs font-display text-[10px] uppercase tracking-[0.08em] font-semibold ${due.cls}`}>{due.text}</span>}
             </div>
 
             {!effectiveCollapsed && (
               <div className="border-t border-border px-2.5 py-2.5 space-y-2.5 pd-fade-in">
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span className="px-1.5 py-0.5 rounded bg-background border border-border text-muted-foreground">{request ? "Website request" : order.type}</span>
+                  <span className="px-1.5 py-0.5 rounded-xs bg-card border border-border font-display text-[10px] uppercase tracking-[0.1em] text-muted-foreground">{request ? "Website request" : order.type}</span>
                   {marginPct !== 0 && (
-                    <span className={`ml-auto font-mono font-semibold px-1.5 py-0.5 rounded ${marginPct >= 0 ? "bg-slate-500/10 text-slate-300" : "bg-rose-500/15 text-rose-300"}`}>
+                    <span className={`ml-auto font-mono font-semibold px-1.5 py-0.5 rounded-xs border ${marginPct >= 0 ? "bg-success/12 text-success border-success/30" : "bg-rose-500/15 text-rose-300 border-rose-500/35"}`}>
                       {marginPct >= 0 ? "+" : ""}
                       {marginPct.toFixed(0)}% margin
                     </span>
                   )}
                 </div>
 
-                {request ? <WebsiteOrderDetails order={order} /> : order.notes && <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap break-words border-l-2 border-line pl-2">{order.notes}</p>}
+                {request ? <WebsiteOrderDetails order={order} /> : order.notes && <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap break-words rounded-xs border border-border bg-card/70 px-2.5 py-2">{order.notes}</p>}
 
                 {(order.customer_phone || order.customer_email || order.delivery_address) && (
                   <div className="text-xs text-muted-foreground space-y-1">

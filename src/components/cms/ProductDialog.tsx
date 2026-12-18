@@ -131,7 +131,7 @@ export function ProductDialog({ open, onOpenChange, product, onSave, uploadImage
               <label className="pd-label !mb-0">Base Price (₹) *</label>
               <input
                 type="number"
-                className="pd-input"
+                className="pd-input font-mono"
                 value={form.base_price}
                 onChange={(e) => set("base_price", e.target.value)}
                 placeholder="e.g. 1499"
@@ -154,7 +154,7 @@ export function ProductDialog({ open, onOpenChange, product, onSave, uploadImage
               <label className="pd-label !mb-0">Sort Order</label>
               <input
                 type="number"
-                className="pd-input"
+                className="pd-input font-mono"
                 value={form.sort_order}
                 onChange={(e) => set("sort_order", e.target.value)}
                 placeholder="0"
@@ -169,7 +169,7 @@ export function ProductDialog({ open, onOpenChange, product, onSave, uploadImage
                     type="file"
                     accept="image/*"
                     disabled={uploadingImg || !uploadImage}
-                    className="pd-input w-full file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-[11px] file:font-semibold file:bg-primary/15 file:text-slate-300 hover:file:bg-primary/20 cursor-pointer disabled:opacity-50"
+                    className="pd-input w-full file:mr-3 file:py-1 file:px-3 file:rounded-xs file:border-0 file:font-display file:uppercase file:tracking-[0.09em] file:text-[10px] file:font-semibold file:bg-primary/15 file:text-primary hover:file:bg-primary/25 cursor-pointer disabled:opacity-50"
                     onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (!file || !uploadImage) return;

@@ -15,7 +15,7 @@ export function RecordSheet({ open, onOpenChange, title, description, children }
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 pd-fade-in" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/72 backdrop-blur-[2px] pd-fade-in" />
         <Dialog.Content
           className="pd-sheet"
           {...(!description ? { "aria-describedby": undefined } : {})}

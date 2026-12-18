@@ -32,14 +32,14 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="p-6 pd-card border-destructive/20 bg-destructive/5 text-destructive m-6 flex flex-col items-center justify-center min-h-[300px] rounded-lg">
-          <AlertCircle className="size-10 mb-4" />
-          <h2 className="text-lg font-semibold mb-2">Something went wrong</h2>
-          <p className="text-sm opacity-80 max-w-md text-center mb-4">
+        <div className="p-6 pd-card pd-reticle border-destructive/35 bg-destructive/5 text-rose-300 m-6 flex flex-col items-center justify-center min-h-[300px]">
+          <AlertCircle className="size-9 mb-4 text-rose-400" strokeWidth={1.5} />
+          <h2 className="pd-section-title mb-2 text-foreground">Something went wrong</h2>
+          <p className="text-sm text-muted-foreground max-w-md text-center mb-5">
             {this.state.error?.message || "An unexpected error occurred in the application."}
           </p>
           <button
-            className="pd-btn pd-btn-ghost border border-destructive/30 hover:bg-destructive/10"
+            className="pd-btn pd-btn-outline border-destructive/40 text-rose-200 hover:bg-destructive/15"
             onClick={() => {
               this.setState({ hasError: false, error: null });
               window.location.reload();

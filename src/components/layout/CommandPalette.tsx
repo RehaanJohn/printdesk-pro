@@ -80,9 +80,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   return (
     <Dialog.Root open={open} onOpenChange={(value) => { if (!value) onClose(); }}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/65 pd-fade-in" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] pd-fade-in" />
         <Dialog.Content
-          className="pd-command pd-pop-in"
+          className="pd-command pd-reticle pd-pop-in"
           onOpenAutoFocus={(event) => { event.preventDefault(); previous.current = document.activeElement as HTMLElement; input.current?.focus(); }}
           onCloseAutoFocus={(event) => { event.preventDefault(); previous.current?.focus(); }}
         >
@@ -118,7 +118,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                   <div id={`pd-command-${index}`} role="option" aria-selected={index === active} aria-label={command.detail ? `${command.label}, ${command.detail}` : command.label}
                     onMouseMove={() => setSelected(index)} onClick={() => pick(command)} className="pd-command-option">
                     <Icon size={16} aria-hidden /><span className="truncate">{command.label}</span>
-                    <span className="ml-auto text-xs text-muted-foreground truncate max-w-[32%]">{command.detail}</span>
+                    <span className="ml-auto font-mono text-[11px] text-muted-foreground truncate max-w-[32%]">{command.detail}</span>
                     {index === active && <CornerDownLeft size={14} aria-hidden />}
                   </div>
                 </div>

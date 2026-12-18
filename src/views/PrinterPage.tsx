@@ -65,25 +65,28 @@ function PrinterView() {
       />
 
       {isAdmin && m && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-lg overflow-hidden border border-border bg-border">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-sm overflow-hidden border border-border bg-border">
           <Cell label="Queued" value={hrs(total)} sub={`${order.length} jobs back to back`} />
           <Cell label="Print cost · 30 d" value={inr(m.print_cost)} sub={`${grams(m.grams_used)} · ${hrs(m.print_hours)}`} />
           <Cell label="Lost · 30 d" value={inr(m.failure_loss)} tone={m.failure_loss ? "text-rose-300" : ""} sub={`${m.failed_runs} of ${m.runs} runs · ${grams(m.grams_wasted)}`} />
-          <Cell label="Busy · 30 d" value={`${Math.round(m.utilisation * 100)}%`} sub={data.today} />
+          <Cell label="Busy · 30 d" value={`${Math.round(m.utilisation * 100)}%`} tone="text-holo" sub={data.today} />
         </div>
       )}
 
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_22rem] gap-4 items-start">
         <section className="pd-card overflow-hidden" aria-label="Print queue">
-          <header className="flex items-center gap-2.5 px-4 sm:px-5 h-12 border-b border-border">
-            <ListOrdered className="size-4 text-slate-300" />
-            <h2 className="text-sm font-semibold">Up next</h2>
+          <header className="flex items-center gap-2.5 px-4 sm:px-5 h-12 border-b border-border bg-sidebar/50">
+            <ListOrdered className="size-4 text-primary" />
+            <h2 className="pd-panel-title">Up next</h2>
             {isAdmin && order.length > 1 && <span className="hidden sm:inline text-xs text-muted-foreground">drag to reorder</span>}
             <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">{order.length} · {hrs(total)}</span>
           </header>
           {printing && (
-            <div className="px-4 sm:px-5 py-3 border-b border-border bg-slate-500/[0.04]">
-              <div className="pd-eyebrow text-slate-300 mb-2">On the bed</div>
+            <div className="px-4 sm:px-5 py-3.5 border-b border-holo/30 pd-holo-bay">
+              <div className="pd-eyebrow !text-holo mb-2 flex items-center gap-1.5">
+                <span className="size-1.5 rotate-45 bg-holo inline-block" aria-hidden />
+                On the bed
+              </div>
               <JobLine j={printing} />
             </div>
           )}
@@ -100,14 +103,14 @@ function PrinterView() {
                           <li
                             ref={d.innerRef}
                             {...d.draggableProps}
-                            className={`group flex gap-3 items-center px-3 sm:px-4 py-3 bg-card transition-colors hover:bg-raised ${snap.isDragging ? "ring-1 ring-primary bg-raised shadow-[0_16px_40px_-8px_rgba(0,0,0,0.8)]" : ""} ${j.status === "failed" ? "border-l-2 border-l-rose-500" : ""}`}
+                            className={`group flex gap-3 items-center px-3 sm:px-4 py-3 bg-card transition-colors hover:bg-raised ${snap.isDragging ? "ring-1 ring-primary bg-raised shadow-[0_18px_44px_-8px_rgb(3_2_1/0.85)]" : ""} ${j.status === "failed" ? "bg-rose-500/[0.05]" : ""}`}
                           >
                             {isAdmin && (
-                              <span {...d.dragHandleProps} className="text-gray-600 group-hover:text-muted-foreground cursor-grab active:cursor-grabbing" aria-label={`Move ${j.part}`}>
+                              <span {...d.dragHandleProps} className="text-muted-foreground/50 group-hover:text-muted-foreground cursor-grab active:cursor-grabbing" aria-label={`Move ${j.part}`}>
                                 <GripVertical className="size-4" />
                               </span>
                             )}
-                            <span className="text-xs font-mono text-gray-500 w-4 shrink-0 tabular-nums">{i + 1}</span>
+                            <span className="text-xs font-mono text-brass w-5 shrink-0 tabular-nums">{i + 1}</span>
                             <div className="flex-1 min-w-0"><JobLine j={j} /></div>
                             {isAdmin && (
                               <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 shrink-0">
@@ -153,13 +156,13 @@ function PrinterView() {
                     <div key={s.id}>
                       <div className="flex justify-between text-xs">
                         <span className="flex items-center gap-1.5">
-                          {s.active ? <span className="size-1.5 rounded-full bg-slate-400" title="Loaded" /> : null}
+                          {s.active ? <span className="size-1.5 rotate-45 bg-holo" title="Loaded" /> : null}
                           {s.material} {s.color}
                         </span>
-                        <span className={`font-mono tabular-nums ${low ? "text-slate-300" : "text-muted-foreground"}`}>{Math.round(s.left_g)} g</span>
+                        <span className={`font-mono tabular-nums ${low ? "text-warning" : "text-muted-foreground"}`}>{Math.round(s.left_g)} g</span>
                       </div>
-                      <div className="h-1 rounded-full bg-gray-800 mt-1.5 overflow-hidden">
-                        <div className={`h-full ${low ? "bg-slate-500" : "bg-gray-400"}`} style={{ width: `${Math.max(0, (100 * s.left_g) / (s.weight_g || 1))}%` }} />
+                      <div className="h-1.5 rounded-xs bg-raised border border-border/70 mt-1.5 overflow-hidden">
+                        <div className={`h-full ${low ? "bg-warning" : "bg-primary"}`} style={{ width: `${Math.max(0, (100 * s.left_g) / (s.weight_g || 1))}%` }} />
                       </div>
                     </div>
                   );
@@ -174,10 +177,10 @@ function PrinterView() {
               <ol className="space-y-2.5">
                 {data.events.slice(0, 8).map((e) => (
                   <li key={e.id} className="flex gap-2.5 text-xs">
-                    <span className="mt-1.5 size-1.5 rounded-full bg-line shrink-0" aria-hidden />
+                    <span className="mt-1.5 size-1.5 rotate-45 border border-brass bg-card shrink-0" aria-hidden />
                     <div className="min-w-0">
                       <div className="text-foreground/90 leading-snug">{e.text}</div>
-                      <div className="text-gray-500 mt-0.5">{e.who} · {ago(e.t)}</div>
+                      <div className="font-mono text-[11px] text-muted-foreground mt-0.5">{e.who} · {ago(e.t)}</div>
                     </div>
                   </li>
                 ))}
@@ -202,7 +205,7 @@ function Cell({ label, value, sub, tone = "" }: { label: string; value: React.Re
 
 function IconBtn({ children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...p} aria-label={p.title} className="size-8 rounded-md border border-line bg-raised text-muted-foreground hover:text-foreground hover:border-gray-500 grid place-items-center transition-colors">
+    <button {...p} aria-label={p.title} className="size-8 rounded-xs border border-line bg-raised text-muted-foreground hover:text-foreground hover:border-brass grid place-items-center transition-colors cursor-pointer">
       {children}
     </button>
   );
@@ -216,20 +219,20 @@ function JobLine({ j }: { j: Job }) {
     <div className="flex gap-3 items-center">
       {j.has_preview ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={wsUrl(`/api/batsy/part/preview?id=${j.part_id}`)} alt="" className="size-11 rounded-md object-cover bg-background border border-border shrink-0" />
+        <img src={wsUrl(`/api/batsy/part/preview?id=${j.part_id}`)} alt="" className="size-11 rounded-xs object-cover bg-background border border-border shrink-0" />
       ) : (
-        <div className="size-11 rounded-md bg-background border border-border grid place-items-center shrink-0"><Box className="size-4 text-gray-500" /></div>
+        <div className="size-11 rounded-xs bg-background border border-border grid place-items-center shrink-0"><Box className="size-4 text-brass/70" /></div>
       )}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 min-w-0">
           <Link href={`/slicer/${j.order_id}`} className="text-sm font-medium hover:text-primary truncate">{j.part}</Link>
           <Pill status={j.status} />
-          {j.due && <span className="text-[11px] text-slate-300 whitespace-nowrap">due {j.due}</span>}
+          {j.due && <span className="font-mono text-[11px] text-warning whitespace-nowrap">due {j.due}</span>}
         </div>
         <div className="text-xs text-muted-foreground truncate mt-0.5">
           <span className="font-mono">{j.order_code}</span> · {j.customer || j.order_title} · {o.material || "PLA"}{o.color ? ` ${o.color}` : ""}{o.layer_height ? ` · ${o.layer_height} mm` : ""}{o.infill != null ? ` · ${o.infill}%` : ""}
         </div>
-        <div className="text-[11px] text-gray-500 mt-1 font-mono tabular-nums flex flex-wrap gap-x-3">
+        <div className="text-[11px] text-muted-foreground mt-1 font-mono tabular-nums flex flex-wrap gap-x-3">
           <span><span className="text-foreground/80">{j.done_copies}/{j.copies}</span> done</span>
           <span>
             {isAdmin && j.status !== "printing" ? (
@@ -242,7 +245,7 @@ function JobLine({ j }: { j: Job }) {
           <span>{grams(j.plate_grams)}</span>
           <span>{hrs(j.left_hours)} left{j.starts_in_h ? ` · starts ~${hrs(j.starts_in_h)}` : ""}</span>
         </div>
-        {j.note && <div className="text-[11px] text-slate-300 mt-1">{j.note}</div>}
+        {j.note && <div className="text-[11px] text-warning mt-1">{j.note}</div>}
       </div>
     </div>
   );
@@ -257,7 +260,7 @@ function Failures({ runs }: { runs: Run[] }) {
         {runs.map((r) => (
           <li key={r.id} className="text-sm">
             <div className="flex justify-between gap-2"><span className="truncate"><span className="font-mono text-xs text-muted-foreground">{r.code}</span> {r.part}</span><span className="font-mono text-xs text-rose-300 tabular-nums">−{inr(r.loss)}</span></div>
-            <div className="text-[11px] text-gray-500 mt-0.5 font-mono">{r.outcome} at {Math.round(r.progress || 0)}% · {grams(r.grams)} · {hrs(r.hours)} · {ago(r.started)}</div>
+            <div className="text-[11px] text-muted-foreground mt-0.5 font-mono">{r.outcome} at {Math.round(r.progress || 0)}% · {grams(r.grams)} · {hrs(r.hours)} · {ago(r.started)}</div>
             <label className="sr-only" htmlFor={`why-${r.id}`}>Why it failed</label>
             <input id={`why-${r.id}`} className="pd-input mt-1.5 !h-8 text-xs" defaultValue={r.reason || ""} placeholder="Why did it fail?"
                    onBlur={(e) => e.target.value !== (r.reason || "") && set.mutate({ id: r.id, reason: e.target.value })} />

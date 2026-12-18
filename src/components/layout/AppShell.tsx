@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Bell, ChevronRight, Layers3, PanelLeftClose, PanelLeftOpen, Plus, Search } from "lucide-react";
+import { Bell, ChevronRight, PanelLeftClose, PanelLeftOpen, Plus, Search } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useShop } from "@/hooks/useShop";
 import { hrs, type Overview } from "@/lib/batsy";
@@ -128,14 +128,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 }
 
 function BrandMark() {
-  return <span className="pd-brand-mark" aria-hidden><Layers3 size={19} strokeWidth={1.65} /></span>;
+  return (
+    <span className="pd-brand-mark" aria-hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <polygon points="12,3 21,19 3,19" />
+        <polygon points="12,9.5 16.5,17.5 7.5,17.5" strokeOpacity="0.65" />
+        <line x1="12" y1="3" x2="12" y2="9.5" strokeOpacity="0.55" />
+      </svg>
+    </span>
+  );
 }
 
 function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
   const Icon = item.icon;
   return (
     <Link href={item.to} title={item.label} aria-label={item.label} aria-current={active ? "page" : undefined} className="pd-nav-link">
-      <Icon size={17} strokeWidth={1.65} aria-hidden />
+      <Icon size={17} strokeWidth={1.6} aria-hidden />
       <span className="pd-sidebar-copy">{item.label}</span>
     </Link>
   );
@@ -146,8 +154,22 @@ function PrinterChip({ data }: { data?: Overview }) {
   const state = !data ? "Unknown" : !printer?.connected ? "Offline" : printer.paused ? "Paused" : printer.printing ? "Printing" : printer.done ? "Done" : "Idle";
   const label = state === "Printing" ? `Printing ${Math.round(printer?.progress ?? 0)}%` : state;
   const time = state === "Printing" && printer?.remaining_s ? ` · ${hrs(printer.remaining_s / 3600)} left` : "";
+  const nodeColor =
+    state === "Printing" ? "text-holo"
+    : state === "Paused" ? "text-warning"
+    : state === "Done" ? "text-success"
+    : "text-muted-foreground";
   return (
     <Link href="/printer" className="pd-printer-chip" aria-label={`Printer: ${label}${time}`}>
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none" className={`${nodeColor} shrink-0`} aria-hidden>
+        <polygon
+          points="5,0.75 9.25,5 5,9.25 0.75,5"
+          stroke="currentColor"
+          strokeWidth="1.25"
+          fill={state === "Printing" ? "currentColor" : "none"}
+          fillOpacity={state === "Printing" ? "0.35" : "0"}
+        />
+      </svg>
       <span>Printer {label.toLowerCase()}</span>
     </Link>
   );

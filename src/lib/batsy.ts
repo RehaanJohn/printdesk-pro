@@ -149,12 +149,22 @@ export const STATUS_LABEL: Record<string, string> = {
   new: "New", estimating: "Reading", estimated: "Estimated", sliced: "Sliced", manual: "Manual",
 };
 export const STATUS_TONE: Record<string, string> = {
-  // Status text distinguishes stages. Muted red marks failures and cancellations.
-  quote: "bg-gray-800 text-gray-300", new: "bg-gray-800 text-gray-300", manual: "bg-gray-800 text-gray-300", estimated: "bg-gray-800 text-gray-300",
-  estimating: "bg-slate-500/15 text-slate-300", slicing: "bg-slate-500/15 text-slate-300", confirmed: "bg-slate-500/15 text-slate-300",
-  printing: "bg-slate-500/15 text-slate-300", waiting: "bg-slate-500/15 text-slate-300", ready: "bg-slate-500/15 text-slate-300",
-  sliced: "bg-slate-500/15 text-slate-300", delivered: "bg-slate-500/10 text-slate-400", done: "bg-slate-500/10 text-slate-400",
-  cancelled: "bg-rose-500/15 text-rose-300", failed: "bg-rose-500/15 text-rose-300",
+  // Architectural material & optical telemetry tones for scannable stage identification.
+  quote: "bg-[#241e18] text-[#dfd1be] border border-[#4a3e31]",
+  new: "bg-[#241e18] text-[#dfd1be] border border-[#4a3e31]",
+  manual: "bg-[#241e18] text-[#dfd1be] border border-[#4a3e31]",
+  estimated: "bg-[#241e18] text-[#dfd1be] border border-[#4a3e31]",
+  estimating: "bg-[#4cc9d8]/12 text-[#83e3ee] border border-[#4cc9d8]/35",
+  slicing: "bg-[#4cc9d8]/12 text-[#83e3ee] border border-[#4cc9d8]/35",
+  printing: "bg-[#4cc9d8]/12 text-[#83e3ee] border border-[#4cc9d8]/35",
+  confirmed: "bg-[#dfa356]/12 text-[#f0c78a] border border-[#dfa356]/35",
+  waiting: "bg-[#dfa356]/12 text-[#f0c78a] border border-[#dfa356]/35",
+  ready: "bg-[#7db38a]/12 text-[#a6d7b1] border border-[#7db38a]/35",
+  sliced: "bg-[#7db38a]/12 text-[#a6d7b1] border border-[#7db38a]/35",
+  delivered: "bg-[#1c1814] text-[#b3a490] border border-[#352d24]",
+  done: "bg-[#1c1814] text-[#b3a490] border border-[#352d24]",
+  cancelled: "bg-[#b84a39]/15 text-[#f09c8e] border border-[#c85a48]/40",
+  failed: "bg-[#b84a39]/15 text-[#f09c8e] border border-[#c85a48]/40",
 };
 
 // --- the ERP intents (Batsy's batsy/shop/ops.py): the same door the voice tools use. Every answer is a Receipt. ---

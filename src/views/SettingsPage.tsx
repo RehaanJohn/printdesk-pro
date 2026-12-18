@@ -34,18 +34,18 @@ function StaffCard() {
   };
   return (
     <div className="pd-card p-5 space-y-4">
-      <div className="flex items-center gap-2 text-sm font-semibold"><Users className="size-4 text-primary" />Staff access</div>
-      <p className="text-xs text-muted-foreground">
+      <div className="flex items-center gap-2 pb-3 border-b border-border pd-panel-title"><Users className="size-4 text-primary" />Staff access</div>
+      <p className="text-xs text-muted-foreground leading-relaxed">
         Add the Tailscale login (usually their email). They must also be on your tailnet. Staff can quote and make orders; only you can print or see money.
       </p>
-      <ul className="divide-y divide-border/60 text-sm">
+      <ul className="divide-y divide-border text-sm">
         {rows.map((r) => (
-          <li key={r.login} className="py-2 flex items-center justify-between gap-3">
-            <span className="min-w-0"><span className="font-medium">{r.name}</span> <span className="text-muted-foreground break-all">{r.login}</span></span>
-            <span className="flex items-center gap-2 shrink-0">
-              <span className="text-[11px] px-1.5 py-0.5 rounded-md border border-line font-mono">{r.role}</span>
+          <li key={r.login} className="py-2.5 flex items-center justify-between gap-3">
+            <span className="min-w-0"><span className="font-medium">{r.name}</span> <span className="font-mono text-xs text-muted-foreground break-all ml-1">{r.login}</span></span>
+            <span className="flex items-center gap-2.5 shrink-0">
+              <span className="font-display uppercase tracking-[0.12em] text-[10px] px-2 py-0.5 rounded-xs border border-line bg-raised text-primary font-semibold">{r.role}</span>
               {r.role !== "admin" && (
-                <button disabled={busy} onClick={() => send({ action: "remove", login: r.login }, `${r.name} removed`)} className="text-xs text-rose-400 hover:underline">
+                <button disabled={busy} onClick={() => send({ action: "remove", login: r.login }, `${r.name} removed`)} className="text-xs text-rose-400 hover:underline cursor-pointer">
                   Remove
                 </button>
               )}
@@ -81,18 +81,18 @@ export function SettingsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="space-y-5">
           <div className="pd-card p-5">
-            <div className="flex items-center gap-2 mb-4 text-sm font-semibold">
+            <div className="flex items-center gap-2 pb-3 mb-3 border-b border-border pd-panel-title">
               <Keyboard className="size-4 text-primary" />
               Keyboard
             </div>
             <ul className="divide-y divide-border text-sm">
               <li className="flex items-center justify-between py-2.5">
                 <span className="text-muted-foreground">Jump to a page or ask Batsy</span>
-                <span className="flex gap-1"><span className="pd-kbd">⌘</span><span className="pd-kbd">K</span><span className="text-gray-600 px-1">or</span><span className="pd-kbd">/</span></span>
+                <span className="flex items-center gap-1"><span className="pd-kbd">⌘</span><span className="pd-kbd">K</span><span className="text-muted-foreground text-xs px-1">or</span><span className="pd-kbd">/</span></span>
               </li>
               {NAV.map((n) => (
                 <li key={n.to} className="flex items-center justify-between py-2.5">
-                  <span className="flex items-center gap-2.5 text-muted-foreground"><n.icon className="size-4" />{n.label}</span>
+                  <span className="flex items-center gap-2.5 text-muted-foreground"><n.icon className="size-4 text-brass" />{n.label}</span>
                   <span className="flex gap-1"><span className="pd-kbd">G</span><span className="pd-kbd">{n.key.toUpperCase()}</span></span>
                 </li>
               ))}
@@ -100,21 +100,21 @@ export function SettingsPage() {
           </div>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-5">
           <InstallDreamForge />
           {me && (
-            <section className="pd-card" aria-labelledby="profile-heading">
-              <header className="pd-section-header"><h2 id="profile-heading" className="pd-section-title">Your profile</h2></header>
+            <section className="pd-card pd-reticle" aria-labelledby="profile-heading">
+              <header className="pd-section-header border-t-2 border-t-primary"><h2 id="profile-heading" className="pd-section-title">Your profile</h2></header>
               <dl className="pd-inspection-fields m-4">
                 <div><dt>Name</dt><dd>{me.name || me.login}</dd></div>
-                <div><dt>Permission</dt><dd>{isAdmin ? "Administrator" : "Staff"}</dd></div>
-                <div className="col-span-2"><dt>Tailscale login</dt><dd>{me.login}</dd></div>
+                <div><dt>Permission</dt><dd className="text-primary">{isAdmin ? "Administrator" : "Staff"}</dd></div>
+                <div className="col-span-2"><dt>Tailscale login</dt><dd className="font-mono text-xs">{me.login}</dd></div>
               </dl>
             </section>
           )}
           {isAdmin && <StaffCard />}
           <div className="pd-card p-5">
-            <div className="flex items-center gap-2 mb-3 text-sm font-semibold">
+            <div className="flex items-center gap-2 pb-3 mb-3 border-b border-border pd-panel-title">
               <Info className="size-4 text-primary" />
               About
             </div>
