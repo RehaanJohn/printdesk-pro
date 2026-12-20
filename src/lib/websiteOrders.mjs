@@ -1,7 +1,7 @@
 export const WEBSITE_MODEL_BUCKET = "website-order-models";
 
 const MODEL_PATH = /^[a-f0-9-]{36}\/([a-f0-9-]{36})\.(stl|3mf|obj|step|stp)$/i;
-const PHOTO_PATH = /^[a-f0-9-]{36}\/([a-f0-9-]{36})\.(jpe?g|png|webp|heic|heif)$/i;
+const PHOTO_PATH = /^[a-f0-9-]{36}\/([a-f0-9-]{36})\.(jpe?g|jfif|png|webp|gif|avif|bmp|tiff?|heic|heif)$/i;
 const HEADER = /^(\d+)\s*×\s*(.+)$/;
 
 /** @param {{type?: string, order_mode?: string | null}} order */

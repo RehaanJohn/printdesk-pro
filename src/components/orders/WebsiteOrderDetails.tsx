@@ -18,7 +18,12 @@ export function WebsiteOrderDetails({ order }: { order: Order }) {
     try {
       const response = await fetch(wsUrl(`/api/db/storage/v1/object/authenticated/${WEBSITE_MODEL_BUCKET}/${websiteModelPath(path)}`), { cache: "no-store" });
       if (!response.ok) throw new Error("The model file could not be downloaded.");
-      const url = URL.createObjectURL(await response.blob());
+      let blob = await response.blob();
+      const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
+      if (head[0] === 0x1f && head[1] === 0x8b) {  // packed in the customer's browser (gzip): hand over the real model
+        blob = await new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).blob();
+      }
+      const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
       link.download = filename;

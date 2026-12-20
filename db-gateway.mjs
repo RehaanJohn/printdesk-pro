@@ -12,6 +12,7 @@
 //   files    storage objects (product pictures) fetched through here.
 //   people   who each address is, so a Batsy restart doesn't lock the team out.
 // Changes go out to browsers as server-sent events on /api/db/changes (the same shape Supabase Realtime sends).
+import { gunzipSync } from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
@@ -484,6 +485,8 @@ export async function readWebsiteModel(path) {
   const encoded = path.split("/").map(encodeURIComponent).join("/");
   const result = await upstream(`/storage/v1/object/authenticated/website-order-models/${encoded}`, {}, 120000);
   if (result.status !== 200 || !result.body.length) throw new Error("The uploaded website model could not be retrieved.");
+  // The website packs models in the customer's browser (dreamforge/src/lib/packFile.ts): gzip, recognised by 1f 8b.
+  if (result.body[0] === 0x1f && result.body[1] === 0x8b) return gunzipSync(result.body, { maxOutputLength: 500 * 1024 * 1024 });
   return result.body;
 }
 
