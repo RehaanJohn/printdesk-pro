@@ -1,7 +1,7 @@
 "use client";
 
-import { Download, FileBox } from "lucide-react";
-import { useState } from "react";
+import { Download, FileBox, ImageIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { formatINR } from "@/lib/pricing";
 import { type Order } from "@/lib/types";
@@ -50,6 +50,7 @@ export function WebsiteOrderDetails({ order }: { order: Order }) {
                   <FileBox className="size-4 text-holo" /><span className="min-w-0 truncate">{downloading === item.path ? "Downloading…" : item.fileName}</span><Download className="ml-auto" />
                 </button>
               ) : item.hasAttachment && <p className="text-xs text-rose-300">Model reference unavailable.</p>}
+              {item.photoPath && <ReferencePhoto path={item.photoPath} title={item.title} />}
             </li>
           ))}
         </ul>
@@ -62,5 +63,43 @@ export function WebsiteOrderDetails({ order }: { order: Order }) {
       </section>}
       {request.customerNotes && <section><h4 className="pd-eyebrow mb-1.5">Customer notes</h4><p className="text-xs whitespace-pre-wrap break-words text-muted-foreground rounded-xs border border-border bg-card p-2.5">{request.customerNotes}</p></section>}
     </div>
+  );
+}
+
+const fileUrl = (path: string) => wsUrl(`/api/db/storage/v1/object/authenticated/${WEBSITE_MODEL_BUCKET}/${websiteModelPath(path)}`);
+
+/** The customer's reference photo for a design idea: loaded when asked for (it's private), then shown in the card. */
+function ReferencePhoto({ path, title }: { path: string; title: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  const name = path.split("/").pop() ?? "photo.jpg";
+
+  async function load() {
+    setLoading(true);
+    try {
+      const response = await fetch(fileUrl(path), { cache: "no-store" });
+      if (!response.ok) throw new Error("The photo could not be loaded.");
+      setUrl(URL.createObjectURL(await response.blob()));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "The photo could not be loaded.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (!url) return (
+    <button type="button" className="pd-btn pd-btn-outline w-full justify-start" disabled={loading} onClick={() => void load()}>
+      <ImageIcon className="size-4 text-holo" /><span className="min-w-0 truncate">{loading ? "Loading photo…" : "Show reference photo"}</span>
+    </button>
+  );
+  return (
+    <figure className="space-y-1.5">
+      <a href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xs border border-border bg-card">
+        {/* HEIC won't show in most browsers: the download below still works */}
+        <img src={url} alt={`Reference photo for ${title}`} className="max-h-64 w-full object-contain" />
+      </a>
+      <a href={url} download={name} className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground"><Download className="size-3" />Download photo</a>
+    </figure>
   );
 }

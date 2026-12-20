@@ -1,6 +1,7 @@
 export const WEBSITE_MODEL_BUCKET = "website-order-models";
 
 const MODEL_PATH = /^[a-f0-9-]{36}\/([a-f0-9-]{36})\.(stl|3mf|obj|step|stp)$/i;
+const PHOTO_PATH = /^[a-f0-9-]{36}\/([a-f0-9-]{36})\.(jpe?g|png|webp|heic|heif)$/i;
 const HEADER = /^(\d+)\s*×\s*(.+)$/;
 
 /** @param {{type?: string, order_mode?: string | null}} order */
@@ -37,6 +38,8 @@ export function websiteRequest(order) {
     const block = blocks[i];
     const rawPath = /^Model file: website-order-models\/([^\r\n]+)$/m.exec(block)?.[1]?.trim();
     const path = rawPath && MODEL_PATH.test(rawPath) && rawPath.toLowerCase().startsWith(order.id.toLowerCase() + "/") ? rawPath : null;
+    const rawPhoto = /^Reference photo: website-order-models\/([^\r\n]+)$/m.exec(block)?.[1]?.trim();  // a design idea's photo (not a model)
+    const photoPath = rawPhoto && PHOTO_PATH.test(rawPhoto) && rawPhoto.toLowerCase().startsWith(order.id.toLowerCase() + "/") ? rawPhoto : null;
     const estimate = /^Website estimate: ₹([\d.,]+) \((browser|slicer), before shipping, pending verification\)$/m.exec(block);
     const metrics = /^Website metrics: ([\d.]+) g, ([\d.]+) h$/m.exec(block);
     const layer = /(?:^|,\s*)(\d+(?:\.\d+)?)mm(?:,|$)/i.exec(settings);
@@ -45,13 +48,13 @@ export function websiteRequest(order) {
     const finish = /Standard Raw Print|Hand-Sanded & Smoothed|Primer Coated & Ready to Paint/.exec(settings)?.[0];
     const fileName = path ? (title.split(/[\\/]/).pop() || path.split("/").pop() || "model.stl") : null;
     return {
-      title, quantity, settings, path, fileName, hasAttachment: Boolean(rawPath),
+      title, quantity, settings, path, fileName, hasAttachment: Boolean(rawPath), photoPath,
       estimate: estimate ? Number(estimate[1].replaceAll(",", "")) : null,
       estimateSource: estimate?.[2] ?? null,
       grams: metrics ? Number(metrics[1]) : null, hours: metrics ? Number(metrics[2]) : null,
       options: { material: "PLA", color: color || "", layer_height: layer ? Number(layer[1]) : undefined,
         infill: infill ? Number(infill[1]) : undefined, notes: path ? `Website model: ${path}${finish ? ` | Finish: ${finish}` : ""}` : undefined },
-      details: block.replace(/^Model file: .*\n?/gm, "").replace(/^Website (?:estimate|metrics): .*\n?/gm, "").trim(),
+      details: block.replace(/^(?:Model file|Reference photo): .*\n?/gm, "").replace(/^Website (?:estimate|metrics): .*\n?/gm, "").trim(),
     };
   });
   const estimateTotal = items.reduce((total, item) => total + (item.estimate ?? 0), shopSubtotal);
