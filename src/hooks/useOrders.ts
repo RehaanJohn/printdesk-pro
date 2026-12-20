@@ -103,6 +103,25 @@ export function useOrders() {
     []
   );
 
+  /** The Pending column's order: ids first to last (Suggested order, or a drag). Saved as queue_position 1, 2, 3… */
+  const applyQueueOrder = useCallback(
+    async (ids: string[]) => {
+      const place = new Map(ids.map((id, i) => [id, i + 1]));
+      const before = new Map(orders.map((o) => [o.id, o.queue_position ?? null]));
+      setOrders((prev) => prev.map((o) => (place.has(o.id) ? { ...o, queue_position: place.get(o.id)! } : o)));
+      const changed = ids.filter((id) => before.get(id) !== place.get(id));
+      const results = await Promise.all(changed.map((id) => supabase.from("orders").update({ queue_position: place.get(id)! }).eq("id", id)));
+      const failed = results.find((r) => r.error);
+      if (failed?.error) {
+        setOrders((prev) => prev.map((o) => (before.has(o.id) ? { ...o, queue_position: before.get(o.id) } : o)));
+        toast.error(/queue_position/.test(failed.error.message) ? "Run the queue_order migration in Supabase first." : failed.error.message);
+        return false;
+      }
+      return true;
+    },
+    [orders]
+  );
+
   /** The price quoted to the customer, typed by hand (website requests, or a change after talking to them). */
   const updatePrice = useCallback(
     async (id: string, price: number) => {
@@ -192,5 +211,5 @@ export function useOrders() {
     }
   }, [orders]);
 
-  return { orders, loading, loadError, create, updateStatus, updatePrice, remove, markDelivered, getDeliveredOrders, logFailedPrint, flashIds };
+  return { orders, loading, loadError, create, updateStatus, updatePrice, applyQueueOrder, remove, markDelivered, getDeliveredOrders, logFailedPrint, flashIds };
 }

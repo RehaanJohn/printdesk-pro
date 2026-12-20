@@ -14,6 +14,8 @@ import { formatINR } from "@/lib/pricing";
 import { isWebsiteOrder } from "@/lib/websiteOrders.mjs";
 import { useShop } from "@/hooks/useShop";
 import { type ShopOrder } from "@/lib/batsy";
+import { queueFromRows, schedule } from "@/lib/schedule";
+import { SuggestedOrder } from "@/components/orders/SuggestedOrder";
 
 type Col = "pending" | "printing" | "ready_for_delivery";
 
@@ -26,7 +28,7 @@ const COLS: { id: Col; title: string; tab: string; empty: string; hint: string; 
 const hoursOf = (os: Order[]) => os.reduce((t, o) => t + (Number(o.print_hours) || 0), 0);
 
 export function QueuePage() {
-  const { orders, loading, updateStatus, flashIds } = useOrders();
+  const { orders, loading, updateStatus, applyQueueOrder, flashIds } = useOrders();
   const [compact, setCompact] = useState(false);
   const [source, setSource] = useState<"all" | "website" | "manual">("all");
   const [q, setQ] = useState("");
@@ -38,13 +40,23 @@ export function QueuePage() {
   const { data: slicer } = useShop<{ orders: ShopOrder[] }>(hasWebsite ? "orders?status=quote,confirmed" : null, 10000);
   const linked = new Map((slicer?.orders ?? []).filter(order => order.external_id).map(order => [order.external_id, order]));
 
+  // Pending in its saved order (queue_position, then oldest first), and the schedule's suggestion for it.
+  const pendingAll = useMemo(() => orders.filter((o) => o.status === "pending").sort((a, b) =>
+    (a.queue_position ?? Infinity) - (b.queue_position ?? Infinity) || a.created_at.localeCompare(b.created_at)), [orders]);
+  const plan = useMemo(() => {
+    const slots = schedule(queueFromRows([...orders.filter((o) => o.status === "printing"), ...pendingAll] as unknown as Record<string, unknown>[]));
+    return new Map(slots.map((s) => [s.id, s]));
+  }, [orders, pendingAll]);
+  const suggested = useMemo(() => [...plan.values()].map((s) => s.id).filter((id) => pendingAll.some((o) => o.id === id))
+    .concat(pendingAll.filter((o) => !plan.has(o.id)).map((o) => o.id)), [plan, pendingAll]); // (outsourced ones keep the end)
+
   const by = useMemo(() => {
     const needle = q.trim().toLowerCase();
     const hit = (o: Order) =>
       !needle || [o.customer_name, o.item_description, o.notes, o.type, o.outsourced_vendor].some((v) => v?.toLowerCase().includes(needle));
-    const pick = (s: Col) => orders.filter((o) => o.status === s && hit(o) && (source === "all" || (source === "website") === isWebsiteOrder(o)));
+    const pick = (s: Col) => (s === "pending" ? pendingAll : orders).filter((o) => o.status === s && hit(o) && (source === "all" || (source === "website") === isWebsiteOrder(o)));
     return { pending: pick("pending"), printing: pick("printing"), ready_for_delivery: pick("ready_for_delivery") } as Record<Col, Order[]>;
-  }, [orders, q, source]);
+  }, [orders, pendingAll, q, source]);
 
   const count = (s: Col) => orders.filter((o) => o.status === s);
   const open = orders.filter((o) => COLS.some((c) => c.id === o.status));
@@ -55,6 +67,14 @@ export function QueuePage() {
     if (!destination) return;
     if (destination.droppableId === source.droppableId && destination.index === source.index) return;
     if (!COLS.some((c) => c.id === destination.droppableId)) return;
+    if (destination.droppableId === "pending" && source.droppableId === "pending") {  // reorder the queue by hand
+      const shown = by.pending.map((o) => o.id);
+      const [moved] = shown.splice(source.index, 1);
+      shown.splice(destination.index, 0, moved);
+      const hidden = pendingAll.map((o) => o.id).filter((id) => !shown.includes(id)); // filtered out: keep them after
+      await applyQueueOrder([...shown, ...hidden]);
+      return;
+    }
     await updateStatus(draggableId, destination.droppableId as OrderStatus);
   };
 
@@ -62,7 +82,7 @@ export function QueuePage() {
     <>
       <PageHeader
         title="Queue"
-        subtitle="Every open order from waiting to handed over. Drag a card to move it, or use its buttons."
+        subtitle="Every open order from waiting to handed over. Drag a card to move it or reorder Pending, or use its buttons."
         actions={
           <Link href="/orders" className="pd-btn pd-btn-primary">
             <Plus /> New order
@@ -82,6 +102,8 @@ export function QueuePage() {
           <button key={value} type="button" aria-pressed={source === value} className={`pd-btn ${source === value ? "pd-btn-primary" : "pd-btn-outline"}`} onClick={() => setSource(value)}>{label}</button>
         ))}
       </div>
+
+      {!loading && <SuggestedOrder current={pendingAll} suggested={suggested} plan={plan} onApply={() => applyQueueOrder(suggested)} />}
 
       {/* tools */}
       <div className="flex items-center gap-2 mb-4">
@@ -153,7 +175,7 @@ export function QueuePage() {
                         </div>
                       )}
                       {by[c.id].map((order, index) => (
-                        <OrderCard key={order.id} order={order} index={index} flash={flashIds.has(order.id)} forceCollapsed={compact} onInspect={() => setInspected(order.id)} slicerOrder={linked.get(order.id)} />
+                        <OrderCard key={order.id} order={order} index={index} flash={flashIds.has(order.id)} forceCollapsed={compact} onInspect={() => setInspected(order.id)} slicerOrder={linked.get(order.id)} plan={c.id === "printing" || c.id === "pending" ? plan.get(order.id) : undefined} />
                       ))}
                       {provided.placeholder}
                     </div>

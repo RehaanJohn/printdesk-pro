@@ -43,6 +43,7 @@ import { WebsiteOrderDetails } from "./WebsiteOrderDetails";
 import { type ShopOrder } from "@/lib/batsy";
 import { formatINR } from "@/lib/pricing";
 import { PriceDialog } from "./PriceDialog";
+import { prettyDay, type Slot } from "@/lib/schedule";
 
 interface OrderCardProps {
   order: Order;
@@ -51,6 +52,7 @@ interface OrderCardProps {
   forceCollapsed?: boolean;
   onInspect?: () => void;
   slicerOrder?: ShopOrder;
+  plan?: Slot; // where the schedule puts it: ready date, and whether it would miss its date
 }
 
 
@@ -61,6 +63,7 @@ export function OrderCard({
   forceCollapsed = false,
   onInspect,
   slicerOrder,
+  plan,
 }: OrderCardProps) {
   const { remove, updateStatus, updatePrice, markDelivered, logFailedPrint } = useOrders();
   const [priceOpen, setPriceOpen] = useState(false);
@@ -199,6 +202,8 @@ export function OrderCard({
               {fails.length > 0 && (
                 <span className="flex items-center gap-1 text-rose-300" title={`${fails.length} failed print(s)`}><AlertTriangle className="size-3" />{fails.length}</span>
               )}
+              {order.earliest_date && <span title="Customer asked us not to deliver before this">from {prettyDay(order.earliest_date)}</span>}
+              {plan && <span className={plan.late ? "text-rose-300 font-semibold" : ""} title={plan.hard ? "Ready date by the queue, against the customer's date" : "Ready date by the queue"}>{plan.late ? "At risk · " : ""}ready ~{prettyDay(plan.ready)}</span>}
               {due && <span className={`ml-auto px-1.5 py-0.5 rounded-xs font-display text-[10px] uppercase tracking-[0.08em] font-semibold ${due.cls}`}>{due.text}</span>}
             </div>
 

@@ -109,6 +109,8 @@ export type Database = {
       };
       orders: {
         Row: {
+          earliest_date?: string | null;
+          queue_position?: number | null;
           created_at: string;
           customer_name: string;
           due_date: string | null;
@@ -131,6 +133,8 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          earliest_date?: string | null;
+          queue_position?: number | null;
           created_at?: string;
           customer_name: string;
           due_date?: string | null;
@@ -153,6 +157,8 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          earliest_date?: string | null;
+          queue_position?: number | null;
           created_at?: string;
           customer_name?: string;
           due_date?: string | null;
