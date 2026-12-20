@@ -44,11 +44,13 @@ export function websiteRequest(order) {
     const metrics = /^Website metrics: ([\d.]+) g, ([\d.]+) h$/m.exec(block);
     const layer = /(?:^|,\s*)(\d+(?:\.\d+)?)mm(?:,|$)/i.exec(settings);
     const infill = /(\d+)% infill/i.exec(settings);
-    const color = /^PLA,\s*(.*?),\s*\d+(?:\.\d+)?mm/i.exec(settings)?.[1];
+    const pickedColor = /^PLA,\s*(.*?),\s*(?:\d+(?:\.\d+)?mm|team picks layer)/i.exec(settings)?.[1];
+    const color = pickedColor && !/^team picks/i.test(pickedColor) ? pickedColor : undefined;  // "team picks …": the customer left it to us
+    const teamPicks = [...settings.matchAll(/team picks (colour|infill|layer|finish)/gi)].map((m) => m[1].toLowerCase());
     const finish = /Standard Raw Print|Hand-Sanded & Smoothed|Primer Coated & Ready to Paint/.exec(settings)?.[0];
     const fileName = path ? (title.split(/[\\/]/).pop() || path.split("/").pop() || "model.stl") : null;
     return {
-      title, quantity, settings, path, fileName, hasAttachment: Boolean(rawPath), photoPath,
+      title, quantity, settings, path, fileName, hasAttachment: Boolean(rawPath), photoPath, teamPicks,
       estimate: estimate ? Number(estimate[1].replaceAll(",", "")) : null,
       estimateSource: estimate?.[2] ?? null,
       grams: metrics ? Number(metrics[1]) : null, hours: metrics ? Number(metrics[2]) : null,

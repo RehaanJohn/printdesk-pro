@@ -43,6 +43,7 @@ export function WebsiteOrderDetails({ order }: { order: Order }) {
                 {item.estimate !== null && <span className="shrink-0 font-mono text-xs tabular-nums text-primary">{formatINR(item.estimate)} est.</span>}
               </div>
               {item.settings && <p className="text-xs text-muted-foreground leading-relaxed">{item.settings}</p>}
+              {item.teamPicks.length > 0 && <p className="text-[11px] text-primary">Customer left {item.teamPicks.join(", ")} to the team: choose them when slicing.</p>}
               {item.grams !== null && item.hours !== null && <p className="font-mono text-xs text-muted-foreground">{item.grams} g · {item.hours} h estimated</p>}
               {item.details && <p className="text-xs whitespace-pre-wrap break-words text-muted-foreground">{item.details}</p>}
               {item.path && item.fileName ? (
