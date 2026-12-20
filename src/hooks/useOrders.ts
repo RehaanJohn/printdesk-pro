@@ -103,6 +103,24 @@ export function useOrders() {
     []
   );
 
+  /** The price quoted to the customer, typed by hand (website requests, or a change after talking to them). */
+  const updatePrice = useCallback(
+    async (id: string, price: number) => {
+      if (!Number.isFinite(price) || price < 0) return false;
+      const before = orders.find((o) => o.id === id)?.quoted_price;
+      setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, quoted_price: price } : o)));
+      const { error } = await supabase.from("orders").update({ quoted_price: price }).eq("id", id);
+      if (error) {
+        setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, quoted_price: before ?? o.quoted_price } : o)));
+        toast.error(error.message);
+        return false;
+      }
+      toast.success(`Price set to ₹${price.toLocaleString("en-IN")}`);
+      return true;
+    },
+    [orders]
+  );
+
   const remove = useCallback(
     async (id: string) => {
       const prev = orders;
@@ -174,5 +192,5 @@ export function useOrders() {
     }
   }, [orders]);
 
-  return { orders, loading, loadError, create, updateStatus, remove, markDelivered, getDeliveredOrders, logFailedPrint, flashIds };
+  return { orders, loading, loadError, create, updateStatus, updatePrice, remove, markDelivered, getDeliveredOrders, logFailedPrint, flashIds };
 }

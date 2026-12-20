@@ -18,7 +18,8 @@ import {
   Phone,
   Mail,
   MapPin,
-  ArrowUpRight
+  ArrowUpRight,
+  IndianRupee
 } from "lucide-react";
 import { useOrders } from "@/hooks/useOrders";
 import { usePricingRates } from "@/hooks/usePricingRates";
@@ -41,6 +42,7 @@ import { websiteRequest, isWebsiteOrder, websiteProduction } from "@/lib/website
 import { WebsiteOrderDetails } from "./WebsiteOrderDetails";
 import { type ShopOrder } from "@/lib/batsy";
 import { formatINR } from "@/lib/pricing";
+import { PriceDialog } from "./PriceDialog";
 
 interface OrderCardProps {
   order: Order;
@@ -60,7 +62,8 @@ export function OrderCard({
   onInspect,
   slicerOrder,
 }: OrderCardProps) {
-  const { remove, updateStatus, markDelivered, logFailedPrint } = useOrders();
+  const { remove, updateStatus, updatePrice, markDelivered, logFailedPrint } = useOrders();
+  const [priceOpen, setPriceOpen] = useState(false);
   const { rates } = usePricingRates();
   
   const [isCollapsed, setIsCollapsed] = useState(() => isWebsiteOrder(order));
@@ -127,6 +130,7 @@ export function OrderCard({
   const fails = order.failed_prints || [];
 
   return (
+    <>
     <Draggable draggableId={order.id} index={index}>
       {(provided, snapshot) => (
         <div ref={provided.innerRef} {...provided.draggableProps} className="mb-2 group">
@@ -167,7 +171,10 @@ export function OrderCard({
                 {!!request?.modelItems.length && <p className="text-[11px] text-muted-foreground mt-0.5">{request.modelItems.length} model file{request.modelItems.length === 1 ? "" : "s"}</p>}
               </button>
               <div className="flex flex-col items-end gap-1 shrink-0">
-                <span className="text-[13px] font-mono font-semibold tabular-nums text-right">{priceLabel}</span>
+                <button type="button" onClick={() => setPriceOpen(true)} title="Set the price" aria-label={`Set the price for ${order.customer_name}'s order (now ${priceLabel})`}
+                  className={`text-[13px] font-mono font-semibold tabular-nums text-right rounded-xs px-1 -mx-1 hover:bg-accent hover:text-primary underline-offset-4 decoration-dotted ${Number(order.quoted_price) ? "" : "underline text-warning"}`}>
+                  {priceLabel}
+                </button>
                 <button type="button" className="pd-icon-button size-7" onClick={() => setIsCollapsed(!isCollapsed)} disabled={forceCollapsed}
                   aria-label={effectiveCollapsed ? "Expand order" : "Minimize order"} aria-expanded={!effectiveCollapsed}>
                 {effectiveCollapsed ? (
@@ -298,6 +305,11 @@ export function OrderCard({
                     </Button>
                   )}
 
+                  <Button size="sm" variant="outline" onClick={() => setPriceOpen(true)} className="h-8 text-xs" title="Type the price you quoted">
+                    <IndianRupee />
+                    {Number(order.quoted_price) ? "Edit price" : "Set price"}
+                  </Button>
+
                   <Button
                     size="sm"
                     variant="ghost"
@@ -315,5 +327,12 @@ export function OrderCard({
         </div>
       )}
     </Draggable>
+    <PriceDialog open={priceOpen} onOpenChange={setPriceOpen} customer={order.customer_name} current={Number(order.quoted_price) || 0}
+      suggestions={[
+        ...(modelQuote !== undefined ? [{ label: "Batsy's slice", value: modelQuote }] : []),
+        ...(websiteEstimate !== undefined ? [{ label: request?.completeModelEstimate ? "Website estimate" : "Known items", value: websiteEstimate }] : []),
+      ]}
+      onSave={(price) => updatePrice(order.id, price)} />
+    </>
   );
 }
