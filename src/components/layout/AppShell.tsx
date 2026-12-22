@@ -9,12 +9,12 @@ import { useShop } from "@/hooks/useShop";
 import { hrs, type Overview } from "@/lib/batsy";
 import { ActivityFeed } from "./ActivityFeed";
 import { CommandPalette } from "./CommandPalette";
-import { NAV, isActive, type NavItem } from "./nav";
+import { NAV, isActive } from "./nav";
 import { RecordSheet } from "./RecordSheet";
 import { MobileDock } from "./MobileDock";
+import { WorkspaceSidebar } from "./WorkspaceSidebar";
 
-const preference = "df.sidebar.collapsed";
-const groups = ["Business", "Production", "Content", "System"] as const;
+const preference = "df.sidebar.pinned";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -22,12 +22,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { me } = useAuth();
   const { data, isLoading, isError } = useShop<Overview>("overview", 5000);
   const [palette, setPalette] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [sidebarPinned, setSidebarPinned] = useState(false);
+  const [sidebarPreview, setSidebarPreview] = useState(false);
+  const sidebarTrigger = useRef<HTMLButtonElement>(null);
   const [activityOpen, setActivityOpen] = useState(false);
   const gAt = useRef(0);
 
   useEffect(() => {
-    try { setCollapsed(localStorage.getItem(preference) === "true"); } catch { /* storage is optional */ }
+    try { setSidebarPinned(localStorage.getItem(preference) === "true"); } catch { /* storage is optional */ }
   }, []);
 
   useEffect(() => {
@@ -55,50 +57,51 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { setActivityOpen(false); setPalette(false); }, [path]);
 
+  useEffect(() => {
+    setSidebarPreview(false);
+    if (!sidebarPinned && document.getElementById("workspace-sidebar")?.contains(document.activeElement)) {
+      document.getElementById("main")?.focus();
+    }
+  }, [path, sidebarPinned]);
+
   function toggleSidebar() {
-    const next = !collapsed;
-    setCollapsed(next);
+    const next = !sidebarPinned;
+    setSidebarPinned(next);
+    setSidebarPreview(false);
     try { localStorage.setItem(preference, String(next)); } catch { /* storage is optional */ }
+    if (!next) sidebarTrigger.current?.focus();
+  }
+
+  function closeSidebarPreview() {
+    setSidebarPreview(false);
+    if (document.getElementById("workspace-sidebar")?.contains(document.activeElement)) sidebarTrigger.current?.focus();
   }
 
   const section = NAV.find((item) => isActive(path, item.to));
-  const name = me?.name || me?.login || "Operator";
-  const initials = name.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
+  const sidebarOpen = sidebarPinned || sidebarPreview;
 
   return (
-    <div className="pd-shell" data-sidebar={collapsed ? "compact" : "expanded"}>
+    <div className="pd-shell" data-sidebar={sidebarPinned ? "pinned" : "auto"}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-[70] focus:top-3 focus:left-3 pd-btn pd-btn-primary">Skip to content</a>
-      <aside aria-label="Workspace" className="pd-sidebar">
-        <Link href="/dashboard" className="pd-brand" aria-label="DreamForge home">
-          <BrandMark />
-          <span className="pd-sidebar-copy">
-            <strong>DreamForge</strong>
-            <small>Studio workspace</small>
-          </span>
-        </Link>
-        <nav aria-label="Module navigation" className="pd-sidebar-nav">
-          {groups.map((group) => (
-            <div className="pd-nav-group" key={group}>
-              <div className="pd-nav-label pd-sidebar-copy">{group}</div>
-              {NAV.filter((item) => item.group === group).map((item) => <SidebarLink key={item.to} item={item} active={isActive(path, item.to)} />)}
-            </div>
-          ))}
-        </nav>
-        <div className="pd-sidebar-footer">
-          <Link href="/settings" className="pd-profile" title={`${name} · ${me?.role === "admin" ? "Admin" : "Staff"}`}>
-            <span className="pd-avatar" aria-hidden>{initials}</span>
-            <span className="pd-sidebar-copy"><strong>{name}</strong><small>{me?.role === "admin" ? "Administrator" : "Staff"}</small></span>
-            <span className="sr-only">Profile and permissions</span>
-          </Link>
-          <button className="pd-sidebar-toggle" onClick={toggleSidebar} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed}>
-            {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
-          </button>
-        </div>
-      </aside>
+      <WorkspaceSidebar
+        path={path}
+        me={me}
+        pinned={sidebarPinned}
+        open={sidebarOpen}
+        onPreviewChange={setSidebarPreview}
+        onTogglePin={toggleSidebar}
+        onDismiss={closeSidebarPreview}
+      />
 
       <div className="pd-workspace">
         <header className="pd-topbar">
-          {section && (
+          <button ref={sidebarTrigger} type="button" className="pd-icon-button pd-sidebar-trigger"
+            onClick={toggleSidebar} aria-controls="workspace-sidebar" aria-expanded={sidebarOpen}
+            aria-label={sidebarPinned ? "Hide sidebar" : "Show and pin sidebar"}
+            title={sidebarPinned ? "Hide sidebar" : "Show and pin sidebar"}>
+            {sidebarPinned ? <PanelLeftClose size={19} aria-hidden /> : <PanelLeftOpen size={19} aria-hidden />}
+          </button>
+          {section && path !== "/dashboard" && (
             <nav aria-label="Breadcrumb" className="pd-breadcrumb">
               <span>{section.group}</span><ChevronRight size={13} aria-hidden />
               {path === section.to ? <span aria-current="page">{section.label}</span> : <><Link href={section.to}>{section.label}</Link><ChevronRight size={13} aria-hidden /><span aria-current="page">{path.endsWith("/link") ? "Link order" : "Order detail"}</span></>}
@@ -108,7 +111,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button onClick={() => setPalette(true)} className="pd-search-trigger" aria-label="Search records and commands" aria-haspopup="dialog">
               <Search size={16} aria-hidden /><span>Search workspace</span><kbd className="pd-kbd">Ctrl K</kbd>
             </button>
-            <PrinterChip data={data} />
+            {path !== "/dashboard" && <PrinterChip data={data} />}
             <button onClick={() => setActivityOpen(true)} className="pd-icon-button pd-notification-button" aria-label="Workstation notifications" aria-haspopup="dialog">
               <Bell size={17} aria-hidden />
             </button>
@@ -124,20 +127,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </RecordSheet>
       {palette && <CommandPalette open onClose={() => setPalette(false)} />}
     </div>
-  );
-}
-
-function BrandMark() {
-  return <span className="pd-brand-mark pd-official-mark" aria-hidden />;
-}
-
-function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
-  const Icon = item.icon;
-  return (
-    <Link href={item.to} title={item.label} aria-label={item.label} aria-current={active ? "page" : undefined} className="pd-nav-link">
-      <Icon size={17} strokeWidth={1.6} aria-hidden />
-      <span className="pd-sidebar-copy">{item.label}</span>
-    </Link>
   );
 }
 

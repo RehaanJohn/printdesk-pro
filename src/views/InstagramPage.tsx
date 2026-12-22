@@ -37,7 +37,7 @@ import {
 } from "@/components/ui/dialog";
 
 const STATUSES: { id: ScheduledPostStatus; label: string; color: string }[] = [
-  { id: "draft", label: "Draft", color: "bg-[#241e18] text-[#dfd1be] border-[#4a3e31]" },
+  { id: "draft", label: "Draft", color: "bg-muted text-muted-foreground border-border" },
   { id: "scheduled", label: "Scheduled", color: "bg-primary/12 text-primary border-primary/35" },
   { id: "posted", label: "Posted", color: "bg-success/12 text-success border-success/35" },
 ];
@@ -115,7 +115,7 @@ function PostApproval({ post }: { post: { id: string; status: string } }) {
 }
 
 export function InstagramPage() {
-  const { posts, addPost, updatePost, deletePost, getPostsByDate, getUpcomingPosts } =
+  const { posts, loading, loadError, reload, addPost, updatePost, deletePost, getPostsByDate, getUpcomingPosts } =
     useSocialMediaTracker();
   
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split("T")[0]);
@@ -329,6 +329,14 @@ export function InstagramPage() {
         }
       />
 
+      {loadError && (
+        <section className="pd-card p-4 mb-4 space-y-2" role="alert">
+          <h2 className="pd-section-title">Could not load scheduled posts</h2>
+          <p className="text-sm text-muted-foreground">Check the workstation connection. {loadError}</p>
+          <button className="pd-btn pd-btn-outline" disabled={loading} onClick={() => void reload()}>Retry</button>
+        </section>
+      )}
+
       {/* Main Grid Layout - Spacious 12-col grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         
@@ -529,7 +537,7 @@ export function InstagramPage() {
 
         {/* Right Column: Trending Models Explorer (5 cols) */}
         <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-[4.75rem] self-start">
-          <div className="pd-card pd-reticle p-4 sm:p-5 space-y-4">
+          <div className="pd-card p-4 sm:p-5 space-y-4">
             <div className="flex flex-col space-y-3 pb-3 border-b border-border">
               <div className="flex items-center justify-between">
                 <h3 className="pd-panel-title flex items-center gap-2">
@@ -552,7 +560,7 @@ export function InstagramPage() {
                   <button
                     onClick={() => handleTriggerScraper()}
                     disabled={isScraping}
-                    className="size-9 grid place-items-center bg-primary text-primary-foreground hover:bg-[#ebb267] rounded-xs disabled:opacity-50 transition-colors cursor-pointer [clip-path:polygon(4px_0,100%_0,100%_calc(100%-4px),calc(100%-4px)_100%,0_100%,0_4px)]"
+                    className="size-9 grid place-items-center bg-primary text-primary-foreground hover:bg-primary/80 rounded-xs disabled:opacity-50 transition-colors cursor-pointer [clip-path:polygon(4px_0,100%_0,100%_calc(100%-4px),calc(100%-4px)_100%,0_100%,0_4px)]"
                     title="Sync latest models from Printables & MakerWorld"
                   >
                     <CloudLightning className={`size-4 ${isScraping ? "animate-bounce" : ""}`} />

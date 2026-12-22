@@ -77,7 +77,7 @@ export function QueuePage() {
         <Fig label="To deliver" value={count("ready_for_delivery").length} sub={overdue ? `${overdue} open past due` : "nothing past due"} tone={overdue ? "text-rose-300" : "text-success"} />
         <Fig label="Open value" value={formatINR(open.reduce((t, o) => t + (Number(o.quoted_price) || 0), 0))} sub={`${open.filter(o => isWebsiteOrder(o) && !o.quoted_price).length} website requests awaiting price`} tone="text-primary" />
       </div>
-      <div className="flex gap-2 mb-4" role="group" aria-label="Order source">
+      <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="Order source">
         {([["all", "All orders"], ["website", "Website requests"], ["manual", "Other orders"]] as const).map(([value, label]) => (
           <button key={value} type="button" aria-pressed={source === value} className={`pd-btn ${source === value ? "pd-btn-primary" : "pd-btn-outline"}`} onClick={() => setSource(value)}>{label}</button>
         ))}
@@ -109,7 +109,7 @@ export function QueuePage() {
             role="tab"
             aria-selected={tab === c.id}
             onClick={() => setTab(c.id)}
-            className={`h-10 rounded-xs font-display uppercase tracking-[0.09em] text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${tab === c.id ? "bg-raised text-foreground border border-line" : "text-muted-foreground"}`}
+            className={`h-10 rounded-xs text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${tab === c.id ? "bg-raised text-foreground border border-line" : "text-muted-foreground"}`}
           >
             <span className={`size-1.5 rotate-45 ${c.bar}`} aria-hidden />
             {c.tab}
@@ -130,7 +130,7 @@ export function QueuePage() {
             {COLS.map((c) => (
               <section key={c.id} className={`pd-card overflow-hidden ${tab === c.id ? "" : "hidden lg:block"}`} aria-label={c.title}>
                 <div className={`h-0.5 ${c.bar}`} aria-hidden />
-                <header className="flex items-center gap-2.5 px-4 h-13 border-b border-border bg-sidebar/60">
+                <header className="pd-module-heading px-4 min-h-13">
                   <c.icon className={`size-4 ${c.text}`} />
                   <h2 className="pd-panel-title">{c.title}</h2>
                   <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">

@@ -85,7 +85,7 @@ function OrderView() {
 
   return (
     <div className="space-y-5">
-      <div className="relative flex flex-col lg:flex-row lg:items-end gap-4 justify-between pb-5 border-b border-border">
+      <div className="pd-page-header">
         <div>
           <Link href="/slicer" className="font-display text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 mb-2.5"><ArrowLeft className="size-3" />Slicer</Link>
           <div className="flex items-center gap-2 flex-wrap">
@@ -93,7 +93,7 @@ function OrderView() {
             <Pill status={o.status} />
             {o.external_id && <span className="text-[11px] text-holo inline-flex items-center gap-1"><Link2 className="size-3" />on the order board</span>}
           </div>
-          <h1 className="font-display text-[22px] sm:text-2xl font-medium uppercase tracking-[0.09em] mt-2">{o.title}</h1>
+          <h1 className="mt-2">{o.title}</h1>
           <p className="text-[13px] text-muted-foreground mt-1">
             {o.customer?.name || "No customer"}{o.customer?.phone ? ` · ${o.customer.phone}` : ""}{o.due ? ` · due ${o.due}` : ""}{o.created_by ? ` · by ${o.created_by}` : ""}
           </p>
@@ -161,7 +161,7 @@ function OrderView() {
         </div>
 
         <div className="space-y-4 xl:sticky xl:top-[4.75rem]">
-          <Panel className="pd-reticle border-t-2 border-t-primary">
+          <Panel className="border-t-2 border-t-primary">
             <PanelTitle right={stillSlicing ? <span className="font-mono text-xs text-holo flex items-center gap-1.5"><Spinner className="!h-3.5 !w-3.5" />slicing</span> : null}>Price</PanelTitle>
             {q && o.parts.length ? (
               <div className="space-y-2 text-sm">
@@ -173,7 +173,7 @@ function OrderView() {
                 <Row k={`Margin ${q.margin_pct}%${q.rush ? " + rush" : ""}${q.discount ? ` − ${inr(q.discount)}` : ""}`} v="" muted />
                 <div className="border-t border-border pt-3 flex items-end justify-between">
                   <span className="pd-eyebrow">{o.status === "quote" ? "Quote" : "Agreed"}</span>
-                  <span className="font-display text-3xl font-medium tabular-nums tracking-tight text-primary">{inr(o.charge)}</span>
+                  <span className="font-mono text-3xl font-semibold tabular-nums tracking-tight text-primary">{inr(o.charge)}</span>
                 </div>
                 {o.status !== "quote" && Math.abs(q.price - o.charge) >= 1 && (
                   <p className="text-xs text-warning font-mono">With the current settings it would be {inr(q.price)}.</p>

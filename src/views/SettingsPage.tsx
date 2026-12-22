@@ -103,7 +103,7 @@ export function SettingsPage() {
         <div className="space-y-5">
           <InstallDreamForge />
           {me && (
-            <section className="pd-card pd-reticle" aria-labelledby="profile-heading">
+            <section className="pd-card" aria-labelledby="profile-heading">
               <header className="pd-section-header border-t-2 border-t-primary"><h2 id="profile-heading" className="pd-section-title">Your profile</h2></header>
               <dl className="pd-inspection-fields m-4">
                 <div><dt>Name</dt><dd>{me.name || me.login}</dd></div>

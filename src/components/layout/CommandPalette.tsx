@@ -82,7 +82,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] pd-fade-in" />
         <Dialog.Content
-          className="pd-command pd-reticle pd-pop-in"
+          className="pd-command pd-pop-in"
           onOpenAutoFocus={(event) => { event.preventDefault(); previous.current = document.activeElement as HTMLElement; input.current?.focus(); }}
           onCloseAutoFocus={(event) => { event.preventDefault(); previous.current?.focus(); }}
         >

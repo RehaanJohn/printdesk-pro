@@ -72,9 +72,9 @@ export function PricingPage() {
   const parts = [
     { label: "Filament", v: b.filament_cost, c: "bg-holo" },
     { label: "Machine", v: b.machine_cost, c: "bg-brass" },
-    { label: "Electricity", v: b.electricity_cost, c: "bg-[#c6ae8d]" },
-    { label: "Buffers", v: b.buffer_amount, c: "bg-[#6e5a44]" },
-    { label: "Packaging", v: b.packaging, c: "bg-[#43372a]" },
+    { label: "Electricity", v: b.electricity_cost, c: "bg-[#b8a991]" },
+    { label: "Buffers", v: b.buffer_amount, c: "bg-[#927462]" },
+    { label: "Packaging", v: b.packaging, c: "bg-[#503d33]" },
     { label: "Profit", v: b.final_price - b.manufacturing_cost, c: "bg-primary" },
   ];
   const total = Math.max(1, b.final_price);
@@ -100,7 +100,7 @@ export function PricingPage() {
         <div className="space-y-4">
           {GROUPS.map((g) => (
             <section key={g.title} className="pd-card p-4 sm:p-5">
-              <div className="flex items-baseline gap-2.5 mb-4">
+              <div className="pd-module-heading pd-panel-inset-heading">
                 <h2 className="pd-panel-title">{g.title}</h2>
                 <span className="text-xs text-muted-foreground">{g.hint}</span>
               </div>
@@ -132,7 +132,7 @@ export function PricingPage() {
           ))}
         </div>
 
-        <aside className="pd-card pd-reticle overflow-hidden lg:sticky lg:top-[4.75rem]" aria-label="Try the formula">
+        <aside className="pd-card overflow-hidden lg:sticky lg:top-[4.75rem]" aria-label="Try the formula">
           <header className="pd-section-header border-t-2 border-t-primary"><h2 className="pd-section-title">Quote calculator</h2></header>
           <div className="p-4 space-y-4">
             <div className="flex gap-1.5">
@@ -172,8 +172,8 @@ export function PricingPage() {
               </dl>
             </div>
 
-            <div className="rounded-sm border border-primary/40 bg-primary/[0.08] p-4">
-              <div className="font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">Customer pays</div>
+            <div className="df-paper p-4 border border-border">
+              <div className="pd-eyebrow font-semibold text-primary">Customer pays</div>
               <output className="pd-display text-primary tabular-nums block" htmlFor="try-g try-h">{formatINR(b.final_price)}</output>
               {dirty && before.final_price !== b.final_price && (
                 <div className="text-[11px] font-mono text-muted-foreground mt-1 text-right">
