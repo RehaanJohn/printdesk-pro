@@ -104,7 +104,7 @@ Use a single primary action per local decision area. Destructive controls use th
 ## 8. Module applications
 
 - **Dashboard** — asymmetric operations and finance modules, cream trend and history surfaces, walnut section headings.
-- **Software** ? compact enquiry inbox with a cream summary, walnut section heading, search, customer contact, quoted price and structured questionnaire details in the record sheet.
+- **Software** ? compact enquiry inbox with a cream summary, walnut section heading, search, customer contact, quoted price and structured questionnaire details in a full-page workspace with a customer and quote column.
 - **Queue** — petrol columns with walnut headings, status bands, compact and expanded order cards, responsive tabs and readable request details.
 - **New order** — connected form sections with contextual price summary, cream profit display, shared labelled controls.
 - **Slicer** — recessed upload bay, a clear job list and model detail layout, production and quote panels using the common components.

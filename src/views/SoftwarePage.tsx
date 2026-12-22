@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowUpRight, Code2, Inbox, Mail, Phone, RefreshCw, Search } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ArrowUpRight, Code2, Inbox, Mail, Phone, RefreshCw, Search } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { RecordSheet } from "@/components/layout/RecordSheet";
 import { PriceDialog } from "@/components/orders/PriceDialog";
 import { useOrders } from "@/hooks/useOrders";
 import { formatINR } from "@/lib/pricing";
@@ -32,7 +32,20 @@ const dateFormat = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "sh
 const isClosed = (order: Order) => order.status === "delivered" || order.status === "cancelled";
 const hasQuote = (order: Order) => Number(order.quoted_price) > 0;
 
+const questionnaireLabels: Record<string, string> = {
+  project: "Project type",
+  topic: "Service requested",
+  goal: "Project goal",
+  stage: "Current stage",
+  tools: "Tools and technologies",
+  budget: "Budget",
+  date: "Preferred deadline",
+  organisation: "Organisation",
+};
+const questionnaireOrder = ["project", "topic", "goal", "stage", "tools", "budget", "date", "organisation"];
+
 function labelFor(key: string) {
+  if (questionnaireLabels[key]) return questionnaireLabels[key];
   const words = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").trim();
   return words ? words[0].toUpperCase() + words.slice(1) : "Response";
 }
@@ -41,7 +54,7 @@ function hasQuestionnaire(value: Json | undefined) {
   return value != null && value !== "" && (typeof value !== "object" || Object.keys(value).length > 0);
 }
 
-function QuestionnaireValue({ value }: { value: Json | undefined }) {
+function QuestionnaireValue({ value, overview = false }: { value: Json | undefined; overview?: boolean }) {
   if (value === null || value === undefined || value === "") return <span className="text-muted-foreground">Not provided</span>;
   if (Array.isArray(value)) {
     if (!value.length) return <span className="text-muted-foreground">Not provided</span>;
@@ -49,9 +62,14 @@ function QuestionnaireValue({ value }: { value: Json | undefined }) {
   }
   if (typeof value === "object") {
     if (!Object.keys(value).length) return <span className="text-muted-foreground">Not provided</span>;
-    return <dl className="divide-y divide-border">{Object.entries(value).map(([key, answer]) => (
-      <div key={key} className="py-3 first:pt-0 last:pb-0">
-        <dt className="text-xs font-medium text-muted-foreground mb-1">{labelFor(key)}</dt>
+    const entries = Object.entries(value);
+    if (overview) entries.sort(([a], [b]) => {
+      const position = (key: string) => questionnaireOrder.includes(key) ? questionnaireOrder.indexOf(key) : questionnaireOrder.length;
+      return position(a) - position(b);
+    });
+    return <dl className={overview ? "grid grid-cols-1 sm:grid-cols-2 bg-card rounded-md overflow-hidden border border-border" : "divide-y divide-border"}>{entries.map(([key, answer]) => (
+      <div key={key} className={overview ? `bg-card p-4 sm:p-5 min-w-0 border-b border-border sm:border-r last:border-b-0 ${typeof answer === "object" && answer !== null || typeof answer === "string" && answer.length > 140 ? "sm:col-span-2" : ""}` : "py-3 first:pt-0 last:pb-0"}>
+        <dt className="text-sm font-medium text-muted-foreground mb-1.5">{labelFor(key)}</dt>
         <dd className="text-sm leading-relaxed break-words"><QuestionnaireValue value={answer} /></dd>
       </div>
     ))}</dl>;
@@ -62,11 +80,11 @@ function QuestionnaireValue({ value }: { value: Json | undefined }) {
 export function SoftwarePage() {
   const { orders, loading, loadError, reload, updatePrice } = useOrders("enquiry");
   const requested = useSearchParams().get("order");
-  const [selected, setSelected] = useState<string | null | undefined>();
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
   const [quoteOpen, setQuoteOpen] = useState(false);
-  const detail = orders.find((order) => order.id === (selected === undefined ? requested : selected));
+  useEffect(() => { setQuoteOpen(false); }, [requested]);
+  const detail = orders.find((order) => order.id === requested);
   const active = orders.filter((order) => !isClosed(order));
   const awaiting = active.filter((order) => !hasQuote(order));
   const quoted = active.filter(hasQuote);
@@ -79,14 +97,54 @@ export function SoftwarePage() {
     }).sort((a, b) => b.created_at.localeCompare(a.created_at));
   }, [orders, filter, search]);
 
-  function closeDetail() {
-    setSelected(null);
-    setQuoteOpen(false);
-    if (requested) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("order");
-      window.history.replaceState(null, "", url);
-    }
+  if (requested) {
+    return (
+      <>
+        <Link href="/software" className="pd-btn pd-btn-outline mb-4"><ArrowLeft /> All enquiries</Link>
+        {detail && !loading && !loadError ? (
+          <>
+            <PageHeader title={projectTitle(detail)} subtitle={`${detail.customer_name} \u00b7 Received ${dateFormat.format(new Date(detail.created_at))}`}
+              actions={<span className="inline-flex items-center px-3 py-2 rounded-md border border-border bg-card text-sm font-medium">{statusLabel[detail.status] ?? detail.status}</span>} />
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,25rem)] gap-4 items-start">
+              <section className="df-module" aria-labelledby="questionnaire-heading">
+                <header className="df-module-heading"><h2 id="questionnaire-heading">Project requirements</h2></header>
+                <div className="p-4 sm:p-5">
+                  {hasQuestionnaire(detail.enquiry_details) ? <QuestionnaireValue value={detail.enquiry_details} overview /> : <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">{detail.notes || "No questionnaire submitted."}</p>}
+                  {hasQuestionnaire(detail.enquiry_details) && detail.notes && (
+                    <details className="mt-4 border-t border-border pt-4">
+                      <summary className="cursor-pointer text-sm font-medium">Original submission notes</summary>
+                      <p className="mt-3 whitespace-pre-wrap break-words text-sm text-muted-foreground leading-relaxed">{detail.notes}</p>
+                    </details>
+                  )}
+                </div>
+              </section>
+              <aside className="space-y-4 min-w-0 order-first lg:order-last" aria-label="Customer and quote">
+                <section className="df-paper p-5 border border-border" aria-label="Project quote">
+                  <p className="pd-eyebrow">Quoted price</p>
+                  <p className={hasQuote(detail) ? "font-mono text-3xl font-semibold tracking-tight break-words mt-2" : "font-display text-xl font-semibold mt-2"}>{hasQuote(detail) ? formatINR(Number(detail.quoted_price)) : "Awaiting quote"}</p>
+                  <button className="pd-btn pd-btn-primary w-full mt-4" onClick={() => setQuoteOpen(true)}>{hasQuote(detail) ? "Edit quote" : "Set quote"}</button>
+                </section>
+                <section className="df-module" aria-labelledby="customer-heading">
+                  <header className="df-module-heading"><h2 id="customer-heading">Customer</h2></header>
+                  <div className="p-4 sm:p-5 space-y-3">
+                    <p className="font-display text-lg font-semibold break-words">{detail.customer_name}</p>
+                    {detail.customer_email && <p className="flex items-start gap-2.5 text-sm break-all"><Mail className="size-4 mt-0.5 shrink-0 text-muted-foreground" aria-hidden />{detail.customer_email}</p>}
+                    {detail.customer_phone && <p className="flex items-center gap-2.5 text-sm break-words"><Phone className="size-4 shrink-0 text-muted-foreground" aria-hidden />{detail.customer_phone}</p>}
+                    {detail.delivery_address && <p className="text-sm whitespace-pre-wrap break-words">{detail.delivery_address}</p>}
+                  </div>
+                </section>
+              </aside>
+            </div>
+            <PriceDialog open={quoteOpen} onOpenChange={setQuoteOpen} customer={detail.customer_name} current={Number(detail.quoted_price)} suggestions={[]} priceDescription={`Project quote for ${detail.customer_name}.`} onSave={(price) => updatePrice(detail.id, price)} />
+          </>
+        ) : (
+          <section className="pd-card p-6" role={loadError ? "alert" : "status"}>
+            <h1 className="pd-section-title">{loading ? "Loading enquiry..." : loadError ? "Could not load enquiry" : "Enquiry not found"}</h1>
+            {loadError && <button className="pd-btn pd-btn-primary mt-4" onClick={() => void reload()}>Retry</button>}
+          </section>
+        )}
+      </>
+    );
   }
 
   return (
@@ -136,12 +194,12 @@ export function SoftwarePage() {
           <ul className="divide-y divide-border">
             {displayed.map((order) => (
               <li key={order.id}>
-                <button type="button" className="w-full text-left grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_10rem_10rem_auto] gap-3 items-center p-4 sm:px-5 hover:bg-raised transition-colors cursor-pointer"
-                  onClick={() => { setSelected(order.id); setQuoteOpen(false); }} aria-label={`View enquiry from ${order.customer_name}`}>
+                <Link href={`/software?order=${encodeURIComponent(order.id)}`} className="w-full text-left grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_10rem_10rem_auto] gap-3 items-center p-4 sm:px-5 hover:bg-raised transition-colors cursor-pointer"
+                  aria-label={`View enquiry from ${order.customer_name}`}>
                   <div className="flex items-start gap-3 min-w-0">
                     <span className="grid place-items-center size-10 rounded-md bg-raised border border-border text-holo shrink-0"><Code2 size={19} aria-hidden /></span>
                     <div className="min-w-0">
-                      <p className="font-display font-semibold text-base break-words">{order.item_description || "Software project"}</p>
+                      <p className="font-display font-semibold text-base break-words">{projectTitle(order)}</p>
                       <p className="text-sm text-muted-foreground break-words">{order.customer_name}</p>
                       <p className="text-xs text-muted-foreground mt-1">{dateFormat.format(new Date(order.created_at))}</p>
                     </div>
@@ -151,44 +209,21 @@ export function SoftwarePage() {
                   </div>
                   <div className="text-sm font-mono sm:text-right text-primary">{hasQuote(order) ? formatINR(Number(order.quoted_price)) : "Awaiting quote"}</div>
                   <ArrowUpRight className="size-4 text-muted-foreground justify-self-end" aria-hidden />
-                </button>
+                </Link>
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <RecordSheet open={!!detail} onOpenChange={(open) => { if (!open) closeDetail(); }} title={detail?.item_description || "Project enquiry"} description={detail?.customer_name}>
-        {detail && (
-          <div className="space-y-5">
-            <section className="df-paper p-4 flex flex-wrap items-center justify-between gap-4">
-              <div><p className="pd-eyebrow">Quoted price</p><p className="font-mono text-2xl font-semibold">{hasQuote(detail) ? formatINR(Number(detail.quoted_price)) : "Awaiting quote"}</p></div>
-              <button className="pd-btn pd-btn-primary" onClick={() => setQuoteOpen(true)}>{hasQuote(detail) ? "Edit quote" : "Set quote"}</button>
-            </section>
-            <section className="pd-card p-4">
-              <h3 className="pd-panel-title mb-3">Customer</h3>
-              <p className="font-semibold break-words">{detail.customer_name}</p>
-              {detail.customer_email && <p className="flex items-start gap-2 text-sm mt-2 break-all"><Mail className="size-4 mt-0.5 shrink-0 text-muted-foreground" aria-hidden />{detail.customer_email}</p>}
-              {detail.customer_phone && <p className="flex items-center gap-2 text-sm mt-2 break-words"><Phone className="size-4 shrink-0 text-muted-foreground" aria-hidden />{detail.customer_phone}</p>}
-              {detail.delivery_address && <p className="text-sm mt-2 whitespace-pre-wrap break-words">{detail.delivery_address}</p>}
-              <p className="text-xs text-muted-foreground mt-3">{statusLabel[detail.status] ?? detail.status} · Received {dateFormat.format(new Date(detail.created_at))}</p>
-            </section>
-            <section className="pd-card p-4">
-              <h3 className="pd-panel-title mb-3">Project questionnaire</h3>
-              {hasQuestionnaire(detail.enquiry_details) ? <QuestionnaireValue value={detail.enquiry_details} /> : <p className="text-sm whitespace-pre-wrap break-words">{detail.notes || "No questionnaire submitted."}</p>}
-              {hasQuestionnaire(detail.enquiry_details) && detail.notes && (
-                <details className="mt-4 border-t border-border pt-3">
-                  <summary className="cursor-pointer text-sm font-medium">Original submission notes</summary>
-                  <p className="mt-3 whitespace-pre-wrap break-words text-sm text-muted-foreground">{detail.notes}</p>
-                </details>
-              )}
-            </section>
-          </div>
-        )}
-      </RecordSheet>
-      {detail && <PriceDialog open={quoteOpen} onOpenChange={setQuoteOpen} customer={detail.customer_name} current={Number(detail.quoted_price)} suggestions={[]} priceDescription={`Project quote for ${detail.customer_name}.`} onSave={(price) => updatePrice(detail.id, price)} />}
     </>
   );
+}
+
+function projectTitle(order: Order) {
+  const details = order.enquiry_details;
+  if (details && typeof details === "object" && !Array.isArray(details) && typeof details.project === "string" && details.project.trim()) return details.project.trim();
+  return order.item_description?.trim() || "Software project";
 }
 
 function Summary({ label, value }: { label: string; value: string | number }) {
