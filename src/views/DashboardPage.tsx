@@ -7,6 +7,7 @@ import { MonthlyChart } from "@/components/dashboard/MonthlyChart";
 import { OperationsDesk } from "@/components/dashboard/OperationsDesk";
 import { PastOrdersTable } from "@/components/dashboard/PastOrdersTable";
 import { useOrders } from "@/hooks/useOrders";
+import { isSoftwareEnquiry } from "@/lib/websiteOrders.mjs";
 import type { Order } from "@/lib/types";
 
 const PERIODS = [
@@ -17,7 +18,8 @@ const PERIODS = [
 ] as const;
 
 export function DashboardPage() {
-  const { getDeliveredOrders, orders: openOrders, loading: openLoading, loadError: openError } = useOrders();
+  const { getDeliveredOrders, orders: allOpenOrders, loading: openLoading, loadError: openError } = useOrders();
+  const openOrders = useMemo(() => allOpenOrders.filter((order) => !isSoftwareEnquiry(order)), [allOpenOrders]);
   const [all, setAll] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -30,7 +32,7 @@ export function DashboardPage() {
     let current = true;
     setLoading(true);
     setError(false);
-    getDeliveredOrders().then((orders) => { if (current) setAll(orders); })
+    getDeliveredOrders().then((orders) => { if (current) setAll(orders.filter((order) => !isSoftwareEnquiry(order))); })
       .catch(() => { if (current) setError(true); })
       .finally(() => { if (current) setLoading(false); });
     return () => { current = false; };
@@ -67,7 +69,7 @@ export function DashboardPage() {
         <div className="df-finance-column">
           <section className="df-module df-finance-module" aria-label="Financial overview">
             <header className="df-module-heading">
-              <h2>Financial overview</h2>
+              <h2>Print financial overview</h2>
               <div className="df-dashboard-controls">
                 <div className="pd-segmented df-period" role="group" aria-label="Revenue period" style={{ "--period-index": PERIODS.findIndex(({ key }) => key === period) } as React.CSSProperties}>
                   <span aria-hidden className="df-period-indicator" />

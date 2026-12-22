@@ -17,8 +17,18 @@ CREATE TABLE public.orders (
     quoted_price NUMERIC DEFAULT 0 NOT NULL,
     failed_prints JSONB DEFAULT '[]'::jsonb NOT NULL,
     is_outsourced BOOLEAN DEFAULT false NOT NULL,
-    outsourced_vendor TEXT
+    outsourced_vendor TEXT,
+    customer_phone TEXT,
+    customer_email TEXT,
+    delivery_address TEXT,
+    order_mode TEXT,
+    enquiry_details JSONB
 );
+
+COMMENT ON COLUMN public.orders.enquiry_details IS
+    'Structured website project questionnaire. A human-readable copy is also stored in notes for PrintDesk Pro.';
+CREATE INDEX IF NOT EXISTS orders_website_enquiry_created_idx
+    ON public.orders (created_at DESC) WHERE order_mode = 'enquiry';
 
 -- Set up Row Level Security (RLS) for Orders
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;

@@ -2,8 +2,9 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { supabase, subscribeTable } from "@/integrations/supabase/client";
 import type { Order, OrderStatus } from "@/lib/types";
 import { toast } from "sonner";
+import { isSoftwareEnquiry } from "@/lib/websiteOrders.mjs";
 
-export function useOrders() {
+export function useOrders(scope: "all" | "enquiry" = "all") {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -12,11 +13,11 @@ export function useOrders() {
 
   const load = useCallback(async () => {
     setLoadError(false);
+    setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from("orders")
-        .select("*")
-        .order("created_at", { ascending: false });
+      let query = supabase.from("orders").select("*");
+      if (scope === "enquiry") query = query.eq("order_mode", "enquiry");
+      const { data, error } = await query.order("created_at", { ascending: false });
 
       if (error) {
         setLoadError(true);
@@ -35,7 +36,7 @@ export function useOrders() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [scope]);
 
   const flash = (id: string) => {
     setFlashIds((prev) => new Set(prev).add(id));
@@ -52,16 +53,20 @@ export function useOrders() {
     const stop = subscribeTable("orders", (payload) => {
       if (payload.eventType === "INSERT") {
         const row = payload.new as unknown as Order;
+        if (scope === "enquiry" && !isSoftwareEnquiry(row)) return;
         setOrders((prev) =>
           prev.some((o) => o.id === row.id) ? prev : [row, ...prev]
         );
         if (!isFirst.current) {
           flash(row.id);
-          toast.success(`New order from ${row.customer_name}`);
+          toast.success(`New ${isSoftwareEnquiry(row) ? "software enquiry" : "order"} from ${row.customer_name}`);
         }
       } else if (payload.eventType === "UPDATE") {
         const row = payload.new as unknown as Order;
-        setOrders((prev) => prev.map((o) => (o.id === row.id ? row : o)));
+        setOrders((prev) => {
+          if (scope === "enquiry" && !isSoftwareEnquiry(row)) return prev.filter((o) => o.id !== row.id);
+          return prev.some((o) => o.id === row.id) ? prev.map((o) => o.id === row.id ? row : o) : [row, ...prev];
+        });
         flash(row.id);
       } else if (payload.eventType === "DELETE") {
         const oldRow = payload.old as { id: string };
@@ -72,7 +77,7 @@ export function useOrders() {
     isFirst.current = false;
 
     return stop;
-  }, [load]);
+  }, [load, scope]);
 
   const create = useCallback(
     async (input: Omit<Order, "id" | "created_at" | "updated_at">) => {
@@ -192,5 +197,5 @@ export function useOrders() {
     }
   }, [orders]);
 
-  return { orders, loading, loadError, create, updateStatus, updatePrice, remove, markDelivered, getDeliveredOrders, logFailedPrint, flashIds };
+  return { orders, loading, loadError, reload: load, create, updateStatus, updatePrice, remove, markDelivered, getDeliveredOrders, logFailedPrint, flashIds };
 }

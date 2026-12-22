@@ -123,6 +123,7 @@ export type Database = {
           customer_email?: string | null;
           delivery_address?: string | null;
           order_mode?: string | null;
+          enquiry_details?: Json | null;
           item_description: string;
           notes: string | null;
           print_hours: number;
@@ -145,6 +146,7 @@ export type Database = {
           customer_email?: string | null;
           delivery_address?: string | null;
           order_mode?: string | null;
+          enquiry_details?: Json | null;
           item_description: string;
           notes?: string | null;
           print_hours?: number;
@@ -167,6 +169,7 @@ export type Database = {
           customer_email?: string | null;
           delivery_address?: string | null;
           order_mode?: string | null;
+          enquiry_details?: Json | null;
           item_description?: string;
           notes?: string | null;
           print_hours?: number;

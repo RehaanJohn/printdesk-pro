@@ -11,7 +11,7 @@ import { Minimize2, Maximize2, Package, Plus, Printer, Search, Truck, X } from "
 import { DragDropContext, Droppable, DropResult } from "@hello-pangea/dnd";
 import Link from "next/link";
 import { formatINR } from "@/lib/pricing";
-import { isWebsiteOrder } from "@/lib/websiteOrders.mjs";
+import { isSoftwareEnquiry, isWebsiteOrder } from "@/lib/websiteOrders.mjs";
 import { useShop } from "@/hooks/useShop";
 import { type ShopOrder } from "@/lib/batsy";
 
@@ -26,7 +26,8 @@ const COLS: { id: Col; title: string; tab: string; empty: string; hint: string; 
 const hoursOf = (os: Order[]) => os.reduce((t, o) => t + (Number(o.print_hours) || 0), 0);
 
 export function QueuePage() {
-  const { orders, loading, updateStatus, flashIds } = useOrders();
+  const { orders: allOrders, loading, updateStatus, flashIds } = useOrders();
+  const orders = useMemo(() => allOrders.filter((order) => !isSoftwareEnquiry(order)), [allOrders]);
   const [compact, setCompact] = useState(false);
   const [source, setSource] = useState<"all" | "website" | "manual">("all");
   const [q, setQ] = useState("");

@@ -1,10 +1,10 @@
-﻿# DreamForge ERP Design System
+# DreamForge ERP Design System
 
 ## 1. Design direction
 
 The approved dashboard is the visual reference for every ERP module. The workspace draws on architectural material studies and the ribbed, sculptural form in the DreamForge background photograph. Petrol-blue metal, honed limestone cream and smoked walnut create a professional, tactile environment for a 3D-printing studio.
 
-The interface prioritizes production decisions, active work, deadlines and financial records. The same vocabulary applies to Dashboard, Queue, New order, Slicer (including individual models), Printer, Pricing, Website catalogue, Instagram, Ask Batsy, Settings and the connection/error states.
+The interface prioritizes production decisions, active work, deadlines and financial records. The same vocabulary applies to Dashboard, Software enquiries, Queue, New order, Slicer (including individual models), Printer, Pricing, Website catalogue, Instagram, Ask Batsy, Settings and the connection/error states.
 
 - Use the official DreamForge mark in `public/logo/company-logo.jpeg`. Preserve the symbol's proportions and high contrast.
 - Keep controls, forms and operational records readable against solid surfaces.
@@ -104,6 +104,7 @@ Use a single primary action per local decision area. Destructive controls use th
 ## 8. Module applications
 
 - **Dashboard** — asymmetric operations and finance modules, cream trend and history surfaces, walnut section headings.
+- **Software** ? compact enquiry inbox with a cream summary, walnut section heading, search, customer contact, quoted price and structured questionnaire details in the record sheet.
 - **Queue** — petrol columns with walnut headings, status bands, compact and expanded order cards, responsive tabs and readable request details.
 - **New order** — connected form sections with contextual price summary, cream profit display, shared labelled controls.
 - **Slicer** — recessed upload bay, a clear job list and model detail layout, production and quote panels using the common components.
