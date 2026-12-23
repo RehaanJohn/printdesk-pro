@@ -7,8 +7,9 @@ import { NAV, isActive } from "./nav";
 
 const pages = [
   { name: "Daily work", routes: ["/dashboard", "/queue", "/orders", "/printer"] },
-  { name: "Studio tools", routes: ["/slicer", "/pricing", "/cms", "/instagram"] },
-  { name: "Workspace", routes: ["/brain", "/settings", "/feedback"] },
+  { name: "Studio tools", routes: ["/slicer", "/pricing", "/software"] },
+  { name: "Website", routes: ["/cms", "/feedback", "/instagram"] },
+  { name: "Workspace", routes: ["/brain", "/settings"] },
 ] as const;
 
 const shortName: Record<string, string> = { "/dashboard": "Overview", "/orders": "New order", "/brain": "Batsy" };
@@ -27,26 +28,32 @@ export function MobileDock({ path, searchOpen, onSearch, onActivity }: {
     const rail = track.current;
     if (!rail) return;
     const align = () => {
-      rail.scrollTo({ left: rail.clientWidth * activePage, behavior: "instant" });
+      const page = rail.children[activePage] as HTMLElement | undefined;
+      if (!page || !rail.clientWidth) return;
+      rail.scrollTo({ left: page.offsetLeft - rail.offsetLeft, behavior: "instant" });
       setVisiblePage(activePage);
     };
-    align();
-    // The desktop sidebar can hide the rail until the viewport becomes touch-sized.
+    // Measure after layout so a hidden or newly resized dock lands on a full page.
+    let frame = requestAnimationFrame(align);
     let width = rail.clientWidth;
     const observer = new ResizeObserver(() => {
       const nextWidth = rail.clientWidth;
-      if (!width && nextWidth) align();
+      if (nextWidth && nextWidth !== width) {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(align);
+      }
       width = nextWidth;
     });
     observer.observe(rail);
-    return () => observer.disconnect();
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); };
   }, [activePage, path]);
 
   function showPage(index: number) {
     const rail = track.current;
     if (!rail) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    rail.scrollTo({ left: rail.clientWidth * index, behavior: reduceMotion ? "instant" : "smooth" });
+    const page = rail.children[index] as HTMLElement | undefined;
+    if (page) rail.scrollTo({ left: page.offsetLeft - rail.offsetLeft, behavior: reduceMotion ? "instant" : "smooth" });
   }
 
   return (

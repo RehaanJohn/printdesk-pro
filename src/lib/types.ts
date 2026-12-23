@@ -1,3 +1,5 @@
+import type { Json } from "@/integrations/supabase/types";
+
 export type OrderStatus = "pending" | "printing" | "ready_for_delivery" | "delivered" | "cancelled";
 
 export interface Order {
@@ -21,6 +23,7 @@ export interface Order {
   order_mode?: string | null;
   earliest_date?: string | null; // the customer's "deliver no earlier than" (website)
   queue_position?: number | null; // place in the Pending column (Suggested order / drag)
+  enquiry_details?: Json | null;
   created_at: string;
   updated_at: string;
 }

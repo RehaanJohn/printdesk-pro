@@ -32,7 +32,7 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="p-6 pd-card pd-reticle border-destructive/35 bg-destructive/5 text-rose-300 m-6 flex flex-col items-center justify-center min-h-[300px]">
+        <div className="p-6 pd-card border-destructive/35 bg-destructive/5 text-rose-300 m-6 flex flex-col items-center justify-center min-h-[300px]">
           <AlertCircle className="size-9 mb-4 text-rose-400" strokeWidth={1.5} />
           <h2 className="pd-section-title mb-2 text-foreground">Something went wrong</h2>
           <p className="text-sm text-muted-foreground max-w-md text-center mb-5">

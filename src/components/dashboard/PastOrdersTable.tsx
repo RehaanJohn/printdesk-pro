@@ -106,16 +106,16 @@ export function PastOrdersTable({ orders, loading, requested }: { orders: Order[
           <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
           <input value={q} onChange={(event) => { setQ(event.target.value); setPage(1); }} className="pd-input pl-9" placeholder="Customer or item" />
         </label>
-        <button type="button" className="pd-btn pd-btn-outline" onClick={toggleDensity} aria-pressed={compact}>Compact</button>
         <details className="pd-ledger-options" onKeyDown={(event) => {
           if (event.key !== "Escape" || !event.currentTarget.open) return;
           event.stopPropagation();
           event.currentTarget.open = false;
           event.currentTarget.querySelector("summary")?.focus();
         }}>
-          <summary className="pd-btn pd-btn-outline" aria-label="Ledger columns"><Columns3 aria-hidden /><span className="hidden xl:inline">Columns</span></summary>
+          <summary className="pd-btn pd-btn-outline" aria-label="Ledger view options"><Columns3 aria-hidden /><span>View</span></summary>
           <fieldset>
-            <legend className="sr-only">Visible ledger columns</legend>
+            <legend className="sr-only">Ledger view options</legend>
+            <label><input type="checkbox" checked={compact} onChange={toggleDensity} /> Compact rows</label>
             <label><input type="checkbox" checked={columns.cost} onChange={() => toggleColumn("cost")} /> Production cost</label>
             <label><input type="checkbox" checked={columns.margin} onChange={() => toggleColumn("margin")} /> Profit margin</label>
           </fieldset>
@@ -129,7 +129,7 @@ export function PastOrdersTable({ orders, loading, requested }: { orders: Order[
       ) : rows.length === 0 ? (
         <div className="py-14 text-center px-6">
           <Inbox className="size-6 mx-auto text-brass/70" />
-          <div className="mt-3 font-display text-xs font-semibold uppercase tracking-[0.12em]">{q ? "No order matches" : "Nothing delivered in this period"}</div>
+          <div className="mt-3 font-display text-sm font-semibold">{q ? "No order matches" : "Nothing delivered in this period"}</div>
           <div className="text-xs text-muted-foreground mt-1.5">{q ? "Try another name." : "Pick a longer period above, or mark an order delivered in the Queue."}</div>
         </div>
       ) : (

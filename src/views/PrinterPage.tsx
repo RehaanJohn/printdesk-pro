@@ -75,7 +75,7 @@ function PrinterView() {
 
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_22rem] gap-4 items-start">
         <section className="pd-card overflow-hidden" aria-label="Print queue">
-          <header className="flex items-center gap-2.5 px-4 sm:px-5 h-12 border-b border-border bg-sidebar/50">
+          <header className="pd-module-heading px-4 sm:px-5 min-h-12">
             <ListOrdered className="size-4 text-primary" />
             <h2 className="pd-panel-title">Up next</h2>
             {isAdmin && order.length > 1 && <span className="hidden sm:inline text-xs text-muted-foreground">drag to reorder</span>}

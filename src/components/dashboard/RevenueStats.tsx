@@ -1,24 +1,22 @@
-import type { ReactNode } from "react";
 import type { Order } from "@/lib/types";
 import { useRevenueMetrics } from "@/hooks/useRevenueMetrics";
 import { formatINR } from "@/lib/pricing";
 
-export function RevenueStats({ orders, loading, unavailable, period, production }: {
+export function RevenueStats({ orders, loading, unavailable, period }: {
   orders: Order[];
   loading: boolean;
   unavailable: boolean;
   period: string;
-  production: ReactNode;
 }) {
   const { totalIncome, totalManufacturingCost, totalProfit, orderCount } = useRevenueMetrics(orders);
-  const margin = totalIncome > 0 ? (totalProfit / totalIncome) * 100 : 0;
+  const margin = orderCount > 0 && totalIncome > 0 ? (totalProfit / totalIncome) * 100 : null;
   const failed = orders.flatMap((order) => order.failed_prints || []);
   const lost = failed.reduce((sum, item) => sum + (item.cost || 0), 0);
 
   const cells = [
     { label: "Manufacturing cost", value: formatINR(totalManufacturingCost), detail: "Materials, machine and overhead" },
-    { label: "Gross profit", value: formatINR(totalProfit), detail: `${margin.toFixed(1)}% margin`, tone: totalProfit < 0 ? "text-rose-300" : "text-success" },
-    { label: "Profit per order", value: formatINR(orderCount ? totalProfit / orderCount : 0), detail: "Average across delivered orders" },
+    { label: "Gross profit", value: formatINR(totalProfit), detail: margin === null ? "\u2014 margin" : `${margin.toFixed(1)}% margin`, tone: totalProfit < 0 ? "text-rose-300" : totalProfit > 0 ? "text-success" : undefined },
+    { label: "Profit per order", value: orderCount ? formatINR(totalProfit / orderCount) : "\u2014", detail: "Average across delivered orders" },
     { label: "Print losses", value: formatINR(lost), detail: `${failed.length} failed ${failed.length === 1 ? "print" : "prints"}`, tone: lost ? "text-rose-300" : undefined },
   ];
 
@@ -43,7 +41,6 @@ export function RevenueStats({ orders, loading, unavailable, period, production 
             </div>
           ))}
         </dl>
-        {production}
       </div>
     </div>
   );

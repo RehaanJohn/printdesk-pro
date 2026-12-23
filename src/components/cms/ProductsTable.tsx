@@ -125,7 +125,7 @@ export function ProductsTable({ products, requestedProduct, onSave, onDelete, up
           ))}
         </div>
       ) : (
-        <div className="pd-card overflow-hidden">
+        <div className="pd-card df-paper overflow-hidden">
           <div className="pd-table-scroll" tabIndex={0} role="region" aria-label="Scrollable product catalog">
             <table className="pd-ledger w-full text-sm text-left">
               <caption className="sr-only">Website products</caption>

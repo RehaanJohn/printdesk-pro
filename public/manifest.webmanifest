@@ -7,8 +7,8 @@
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
-  "theme_color": "#0e0c0a",
-  "background_color": "#0e0c0a",
+  "theme_color": "#102029",
+  "background_color": "#102029",
   "icons": [
     { "src": "/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

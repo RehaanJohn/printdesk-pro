@@ -149,22 +149,22 @@ export const STATUS_LABEL: Record<string, string> = {
   new: "New", estimating: "Reading", estimated: "Estimated", sliced: "Sliced", manual: "Manual",
 };
 export const STATUS_TONE: Record<string, string> = {
-  // Architectural material & optical telemetry tones for scannable stage identification.
-  quote: "bg-[#241e18] text-[#dfd1be] border border-[#4a3e31]",
-  new: "bg-[#241e18] text-[#dfd1be] border border-[#4a3e31]",
-  manual: "bg-[#241e18] text-[#dfd1be] border border-[#4a3e31]",
-  estimated: "bg-[#241e18] text-[#dfd1be] border border-[#4a3e31]",
-  estimating: "bg-[#4cc9d8]/12 text-[#83e3ee] border border-[#4cc9d8]/35",
-  slicing: "bg-[#4cc9d8]/12 text-[#83e3ee] border border-[#4cc9d8]/35",
-  printing: "bg-[#4cc9d8]/12 text-[#83e3ee] border border-[#4cc9d8]/35",
-  confirmed: "bg-[#dfa356]/12 text-[#f0c78a] border border-[#dfa356]/35",
-  waiting: "bg-[#dfa356]/12 text-[#f0c78a] border border-[#dfa356]/35",
-  ready: "bg-[#7db38a]/12 text-[#a6d7b1] border border-[#7db38a]/35",
-  sliced: "bg-[#7db38a]/12 text-[#a6d7b1] border border-[#7db38a]/35",
-  delivered: "bg-[#1c1814] text-[#b3a490] border border-[#352d24]",
-  done: "bg-[#1c1814] text-[#b3a490] border border-[#352d24]",
-  cancelled: "bg-[#b84a39]/15 text-[#f09c8e] border border-[#c85a48]/40",
-  failed: "bg-[#b84a39]/15 text-[#f09c8e] border border-[#c85a48]/40",
+  // Material palette for scannable stage identification.
+  quote: "bg-muted text-muted-foreground border border-border",
+  new: "bg-muted text-muted-foreground border border-border",
+  manual: "bg-muted text-muted-foreground border border-border",
+  estimated: "bg-muted text-muted-foreground border border-border",
+  estimating: "bg-holo/12 text-holo border border-holo/35",
+  slicing: "bg-holo/12 text-holo border border-holo/35",
+  printing: "bg-holo/12 text-holo border border-holo/35",
+  confirmed: "bg-warning/12 text-warning border border-warning/35",
+  waiting: "bg-warning/12 text-warning border border-warning/35",
+  ready: "bg-success/12 text-success border border-success/35",
+  sliced: "bg-success/12 text-success border border-success/35",
+  delivered: "bg-muted text-muted-foreground border border-border",
+  done: "bg-muted text-muted-foreground border border-border",
+  cancelled: "bg-destructive/15 text-rose-300 border border-destructive/40",
+  failed: "bg-destructive/15 text-rose-300 border border-destructive/40",
 };
 
 // --- the ERP intents (Batsy's batsy/shop/ops.py): the same door the voice tools use. Every answer is a Receipt. ---

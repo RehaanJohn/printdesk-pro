@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 
@@ -24,10 +24,12 @@ export interface ScheduledPost {
 export function useSocialMediaTracker() {
   const [posts, setPosts] = useState<ScheduledPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Load posts from Supabase on mount
-  useEffect(() => {
-    const fetchPosts = async () => {
+  const fetchPosts = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
       const { data, error } = await supabase
         .from("social_posts")
         .select("*")
@@ -51,11 +53,16 @@ export function useSocialMediaTracker() {
         setPosts(formatted);
       } else if (error) {
         console.error("Failed to load posts:", error);
+        setLoadError(error.message || "The workstation could not be reached.");
       }
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : "The workstation could not be reached.");
+    } finally {
       setLoading(false);
-    };
-    fetchPosts();
+    }
   }, []);
+
+  useEffect(() => { void fetchPosts(); }, [fetchPosts]);
 
   const addPost = async (post: Omit<ScheduledPost, "id" | "createdAt">) => {
     // Generate a temporary ID for optimistic UI
@@ -151,6 +158,8 @@ export function useSocialMediaTracker() {
   return {
     posts,
     loading,
+    loadError,
+    reload: fetchPosts,
     addPost,
     updatePost,
     deletePost,

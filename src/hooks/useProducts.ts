@@ -6,10 +6,13 @@ import { toast } from "sonner";
 export function useProducts() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [flashIds, setFlashIds] = useState<Set<string>>(new Set());
   const isFirst = useRef(true);
 
   const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
     try {
       const { data, error } = await supabase
         .from("dreamforge_products")
@@ -19,16 +22,13 @@ export function useProducts() {
 
       if (error) {
         console.error("Failed to load products:", error);
-        toast.error("Failed to load products.");
-        setProducts([]);
-      } else if (data) {
-        setProducts(data as unknown as Product[]);
+        setLoadError(error.message || "The workstation could not be reached.");
       } else {
-        setProducts([]);
+        setProducts((data ?? []) as unknown as Product[]);
       }
     } catch (err) {
       console.error("Unexpected error loading products:", err);
-      setProducts([]);
+      setLoadError(err instanceof Error ? err.message : "The workstation could not be reached.");
     } finally {
       setLoading(false);
     }
@@ -134,5 +134,5 @@ export function useProducts() {
     return publicFileUrl("Website_Showcase_pics", filePath);
   }, []);
 
-  return { products, loading, createProduct, updateProduct, removeProduct, uploadImage, flashIds };
+  return { products, loading, loadError, reload: load, createProduct, updateProduct, removeProduct, uploadImage, flashIds };
 }

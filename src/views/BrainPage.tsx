@@ -88,7 +88,7 @@ function Chat() {
   };
 
   return (
-    <section className="pd-card pd-reticle flex flex-col h-[calc(100dvh-16rem)] min-h-[26rem] md:h-[calc(100dvh-14.5rem)] overflow-hidden" aria-label="Chat with Batsy">
+    <section className="pd-card flex flex-col h-[calc(100dvh-16rem)] min-h-[26rem] md:h-[calc(100dvh-14.5rem)] overflow-hidden" aria-label="Chat with Batsy">
       <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-6" aria-live="polite">
         {msgs.length === 0 && (
           <div className="h-full flex flex-col justify-end">

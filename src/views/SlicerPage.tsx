@@ -53,7 +53,7 @@ function SlicerList() {
   return (
     <div className="space-y-4">
       {open && (
-        <form onSubmit={submit} className="pd-card pd-reticle overflow-hidden pd-pop-in">
+        <form onSubmit={submit} className="pd-card overflow-hidden pd-pop-in">
           <div className="flex items-center gap-2.5 px-4 sm:px-5 h-12 border-b border-border bg-sidebar/50">
             <h2 className="pd-panel-title">New quote</h2>
             <span className="hidden sm:inline text-xs text-muted-foreground">You add the model files on the next screen.</span>

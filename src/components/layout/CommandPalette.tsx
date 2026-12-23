@@ -9,6 +9,7 @@ import { useOrders } from "@/hooks/useOrders";
 import { useProducts } from "@/hooks/useProducts";
 import { useShop } from "@/hooks/useShop";
 import type { ShopOrder } from "@/lib/batsy";
+import { isSoftwareEnquiry } from "@/lib/websiteOrders.mjs";
 import { NAV } from "./nav";
 import { getRecentRecords } from "./recentRecords";
 
@@ -42,10 +43,10 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     const matchingOrders = needle.length < 2 ? [] : orders
       .filter((order) => order.status !== "cancelled" && `${order.customer_name} ${order.item_description} ${order.id}`.toLowerCase().includes(needle))
       .slice(0, 6).map((order): Command => ({
-        href: `${order.status === "delivered" ? "/dashboard" : "/queue"}?order=${encodeURIComponent(order.id)}`,
+        href: `${isSoftwareEnquiry(order) ? "/software" : order.status === "delivered" ? "/dashboard" : "/queue"}?order=${encodeURIComponent(order.id)}`,
         label: order.item_description || order.customer_name,
         detail: order.customer_name,
-        group: "Order board",
+        group: isSoftwareEnquiry(order) ? "Software enquiries" : "Order board",
         icon: Package,
       }));
     const matchingModels = (slicer?.orders ?? [])
@@ -82,7 +83,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] pd-fade-in" />
         <Dialog.Content
-          className="pd-command pd-reticle pd-pop-in"
+          className="pd-command pd-pop-in"
           onOpenAutoFocus={(event) => { event.preventDefault(); previous.current = document.activeElement as HTMLElement; input.current?.focus(); }}
           onCloseAutoFocus={(event) => { event.preventDefault(); previous.current?.focus(); }}
         >

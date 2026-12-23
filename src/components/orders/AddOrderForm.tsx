@@ -121,7 +121,7 @@ export function AddOrderForm() {
       className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem] gap-4 items-start"
     >
       <div className="space-y-4 min-w-0">
-        <Section n="1" title="Customer and item">
+        <Section title="Customer and item">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label="Customer" error={show("customer_name")}>
               {(id, describedBy) => (
@@ -148,7 +148,7 @@ export function AddOrderForm() {
           </div>
         </Section>
 
-        <Section n="2" title="The print" hint="From the slicer. The cost and suggested price follow these.">
+        <Section title="The print" hint="From the slicer. The cost and suggested price follow these.">
           <div className="grid grid-cols-2 gap-4">
             <Field label="Filament" error={show("filament_grams")}>
               {(id, describedBy) => (
@@ -180,7 +180,7 @@ export function AddOrderForm() {
           )}
         </Section>
 
-        <Section n="3" title="When and notes">
+        <Section title="When and notes">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label="Due">
               {(id) => (
@@ -210,8 +210,8 @@ export function AddOrderForm() {
       </div>
 
       {/* the money, always in view */}
-      <aside className="pd-card pd-reticle overflow-hidden lg:sticky lg:top-[4.75rem]" aria-label="Price and profit">
-        <div className="px-4 h-12 flex items-center border-b border-border border-t-2 border-t-primary bg-sidebar/45">
+      <aside className="pd-card overflow-hidden lg:sticky lg:top-[4.75rem]" aria-label="Price and profit">
+        <div className="pd-module-heading px-4 min-h-12">
           <h2 className="pd-panel-title">Price</h2>
           <span className="ml-auto font-mono text-[11px] text-muted-foreground truncate">by {me?.name || me?.login?.split("@")[0] || "you"}</span>
         </div>
@@ -242,11 +242,11 @@ export function AddOrderForm() {
             )}
           </Field>
 
-          <div className="rounded-sm border border-border bg-background p-3">
+          <div className="df-paper border border-border p-3">
             <div className="flex items-end justify-between">
               <div>
                 <div className="pd-eyebrow">Profit</div>
-                <div className={`mt-1 text-2xl font-semibold font-mono tabular-nums tracking-tight ${quoted ? (profit >= 0 ? "text-success" : "text-rose-300") : "text-muted-foreground/60"}`}>{formatINR(profit)}</div>
+                <div className={`mt-1 text-2xl font-semibold font-mono tabular-nums tracking-tight ${quoted ? (profit >= 0 ? "text-success" : "text-rose-300") : "text-muted-foreground"}`}>{formatINR(profit)}</div>
               </div>
               {quoted > 0 && (
                 <span className={`flex items-center gap-1 text-xs font-mono font-semibold px-2 py-1 rounded-xs border ${profit >= 0 ? "bg-success/12 text-success border-success/30" : "bg-rose-500/15 text-rose-300 border-rose-500/35"}`}>
@@ -274,11 +274,10 @@ export function AddOrderForm() {
   );
 }
 
-function Section({ n, title, hint, children }: { n: string; title: string; hint?: string; children: React.ReactNode }) {
+function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <section className="pd-card p-4 sm:p-5">
-      <div className="flex items-center gap-2.5 pb-3 mb-4 border-b border-border">
-        <span className="inline-grid place-items-center size-5 border border-line bg-raised font-mono text-[10px] font-semibold text-primary">{n}</span>
+      <div className="pd-module-heading pd-panel-inset-heading">
         <h2 className="pd-panel-title">{title}</h2>
         {hint && <span className="hidden sm:inline text-xs text-muted-foreground truncate ml-auto">{hint}</span>}
       </div>

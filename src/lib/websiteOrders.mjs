@@ -9,6 +9,11 @@ export function isWebsiteOrder(order) {
   return order.type === "website_order" || ["website_quote", "cart", "upload", "custom_design", "enquiry"].includes(order.order_mode ?? "");
 }
 
+/** Software enquiries use the website's explicit order mode. */
+export function isSoftwareEnquiry(order) {
+  return order.order_mode === "enquiry";
+}
+
 /** Recover the website's existing checkout format, including records created before the ERP integration.
  * @param {{id: string, type?: string, order_mode?: string | null, item_description: string, notes: string | null}} order
  */

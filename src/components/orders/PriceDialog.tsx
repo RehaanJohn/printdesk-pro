@@ -14,10 +14,11 @@ interface Props {
   customer: string;
   current: number;
   suggestions: { label: string; value: number }[];
+  priceDescription?: string;
   onSave: (price: number) => Promise<boolean>;
 }
 
-export function PriceDialog({ open, onOpenChange, customer, current, suggestions, onSave }: Props) {
+export function PriceDialog({ open, onOpenChange, customer, current, suggestions, onSave, priceDescription }: Props) {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -50,7 +51,7 @@ export function PriceDialog({ open, onOpenChange, customer, current, suggestions
           <DialogHeader>
             <DialogTitle>Set the price</DialogTitle>
             <DialogDescription className="text-xs">
-              What {customer} pays, shipping included. {current ? `Now ${formatINR(current)}.` : "No price yet."}
+              {priceDescription ?? `What ${customer} pays, shipping included.`} {current ? `Now ${formatINR(current)}.` : "No price yet."}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-2 py-4">

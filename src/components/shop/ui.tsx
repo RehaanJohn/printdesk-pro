@@ -10,17 +10,9 @@ export function Pill({ status, className = "" }: { status: string; className?: s
   const filled = ["printing", "slicing", "estimating", "ready"].includes(status);
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-xs px-2 py-0.5 font-display text-[10px] font-semibold uppercase tracking-[0.12em] whitespace-nowrap ${STATUS_TONE[status] || "bg-muted text-muted-foreground border border-border"} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap ${STATUS_TONE[status] || "bg-muted text-muted-foreground border border-border"} ${className}`}
     >
-      <svg width="7" height="7" viewBox="0 0 8 8" fill="none" aria-hidden className="shrink-0">
-        <polygon
-          points="4,0.75 7.25,4 4,7.25 0.75,4"
-          stroke="currentColor"
-          strokeWidth="1.25"
-          fill={filled ? "currentColor" : "none"}
-          fillOpacity={filled ? "0.4" : "0"}
-        />
-      </svg>
+      <span aria-hidden className={`size-1.5 rounded-full border border-current ${filled ? "bg-current" : ""}`} />
       {STATUS_LABEL[status] || status}
     </span>
   );
@@ -32,7 +24,7 @@ export function Panel({ children, className = "" }: { children: React.ReactNode;
 
 export function PanelTitle({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-border">
+    <div className="pd-module-heading pd-panel-inset-heading">
       <h2 className="pd-panel-title">{children}</h2>
       {right}
     </div>
@@ -130,7 +122,7 @@ export function BatsyGate({ children, fullScreen = false }: { children: React.Re
       : "Check that the workstation and Batsy are running, then try again."
     : error.message;
   const panel = (
-    <Panel className="pd-reticle max-w-xl mx-auto text-center py-11 px-6">
+    <Panel className="max-w-xl mx-auto text-center py-11 px-6">
       <div className="size-12 mx-auto border border-line bg-raised text-primary grid place-items-center mb-4 [clip-path:polygon(6px_0,100%_0,100%_calc(100%-6px),calc(100%-6px)_100%,0_100%,0_6px)]">
         {denied ? <ShieldAlert className="size-5" strokeWidth={1.6} /> : <Cpu className="size-5" strokeWidth={1.6} />}
       </div>
@@ -142,8 +134,6 @@ export function BatsyGate({ children, fullScreen = false }: { children: React.Re
   );
   return fullScreen ? <div className="min-h-screen grid place-items-center px-4">{panel}</div> : panel;
 }
-
-const TICKS = Array.from({ length: 24 }, (_, i) => i * 15);
 
 function AstrolabeDial({
   pct,
@@ -186,29 +176,10 @@ function AstrolabeDial({
       aria-hidden
       className="size-20 sm:size-24 shrink-0 select-none"
     >
-      {/* Outer machined brass ring */}
-      <circle cx="50" cy="50" r="47" stroke="var(--border)" strokeWidth="1" />
-      <circle cx="50" cy="50" r="38" stroke="var(--line)" strokeWidth="1" strokeOpacity="0.65" />
-      <circle cx="50" cy="50" r="29" stroke="var(--border)" strokeWidth="1" strokeDasharray="2 3" />
+      <circle cx="50" cy="50" r="38" stroke="var(--line)" strokeWidth="4" />
+      <circle cx="50" cy="50" r="29" stroke="var(--border)" strokeWidth="2" />
 
-      {/* 24 calibrated Vernier degree ticks */}
-      {TICKS.map((deg) => {
-        const major = deg % 90 === 0;
-        return (
-          <line
-            key={deg}
-            x1="50"
-            y1={major ? "3.5" : "5.5"}
-            x2="50"
-            y2={major ? "9.5" : "8.5"}
-            stroke={major ? "var(--brass)" : "var(--line)"}
-            strokeWidth={major ? "1.3" : "0.85"}
-            transform={`rotate(${deg} 50 50)`}
-          />
-        );
-      })}
-
-      {/* Inner molten-amber thermal readiness arc */}
+      {/* Thermal readiness */}
       {connected && thermalPct > 2 && (
         <circle
           cx="50"
@@ -239,17 +210,6 @@ function AstrolabeDial({
         />
       )}
 
-      {/* Center sacred geometry & azimuth crosshairs */}
-      <line x1="50" y1="22" x2="50" y2="78" stroke="var(--line)" strokeWidth="0.75" strokeOpacity="0.5" />
-      <line x1="22" y1="50" x2="78" y2="50" stroke="var(--line)" strokeWidth="0.75" strokeOpacity="0.5" />
-      <polygon
-        points="50,38 62,50 50,62 38,50"
-        stroke={arcColor}
-        strokeWidth="1.15"
-        fill={active ? arcColor : "none"}
-        fillOpacity={active ? "0.1" : "0"}
-      />
-      <circle cx="50" cy="50" r="2.2" fill={arcColor} />
     </svg>
   );
 }
@@ -280,11 +240,11 @@ export function PrinterCard({ printer, running, admin, next }: { printer: Printe
   const thermalPct = p?.connected ? Math.min(100, Math.round(((p.hotend || 0) / Math.max(p.hotend_target || 210, 1)) * 100)) : 0;
 
   return (
-    <section className="pd-card pd-reticle relative overflow-hidden @container" aria-label="Printer">
+    <section className="pd-card relative overflow-hidden @container" aria-label="Printer">
       <div className={`h-0.5 ${lintel}`} aria-hidden />
-      <div className="flex items-center gap-3 px-4 sm:px-5 h-12 border-b border-border bg-sidebar/55">
+      <div className="flex items-center gap-3 px-4 sm:px-5 h-12 pd-module-heading">
         <h2 className="pd-panel-title">Ender-5 Pro</h2>
-        <span className={`inline-flex items-center gap-1.5 font-display text-[11px] font-semibold uppercase tracking-[0.14em] ${tone}`}>
+        <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${tone}`}>
           <svg width="7" height="7" viewBox="0 0 8 8" fill="none" aria-hidden>
             <polygon points="4,0.75 7.25,4 4,7.25 0.75,4" stroke="currentColor" strokeWidth="1.25" fill={active ? "currentColor" : "none"} fillOpacity="0.4" />
           </svg>
@@ -325,7 +285,7 @@ export function PrinterCard({ printer, running, admin, next }: { printer: Printe
               </>
             ) : (
               <div>
-                <div className="font-display text-lg sm:text-xl font-medium uppercase tracking-[0.08em]">
+                <div className="font-display text-lg sm:text-xl font-semibold tracking-tight">
                   {!p?.connected ? "Printer offline" : p.done ? "Print finished" : "Ready for the next job"}
                 </div>
                 <div className="text-sm text-muted-foreground mt-1 leading-relaxed">
