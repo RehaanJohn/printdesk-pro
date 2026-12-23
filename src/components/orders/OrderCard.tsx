@@ -21,7 +21,7 @@ import {
   ArrowUpRight,
   IndianRupee
 } from "lucide-react";
-import { useOrders } from "@/hooks/useOrders";
+import type { useOrders } from "@/hooks/useOrders";
 import { usePricingRates } from "@/hooks/usePricingRates";
 import { calculatePrice } from "@/lib/pricing";
 import {
@@ -47,6 +47,8 @@ import { prettyDay, type Slot } from "@/lib/schedule";
 
 interface OrderCardProps {
   order: Order;
+  /** The board's own actions, so a change made here moves the card on the board at once. */
+  actions: Pick<ReturnType<typeof useOrders>, "remove" | "updateStatus" | "updatePrice" | "markDelivered" | "logFailedPrint">;
   index: number;
   flash?: boolean;
   forceCollapsed?: boolean;
@@ -58,6 +60,7 @@ interface OrderCardProps {
 
 export function OrderCard({
   order,
+  actions,
   index,
   flash,
   forceCollapsed = false,
@@ -65,7 +68,7 @@ export function OrderCard({
   slicerOrder,
   plan,
 }: OrderCardProps) {
-  const { remove, updateStatus, updatePrice, markDelivered, logFailedPrint } = useOrders();
+  const { remove, updateStatus, updatePrice, markDelivered, logFailedPrint } = actions;
   const [priceOpen, setPriceOpen] = useState(false);
   const { rates } = usePricingRates();
   

@@ -28,7 +28,8 @@ const COLS: { id: Col; title: string; tab: string; empty: string; hint: string; 
 const hoursOf = (os: Order[]) => os.reduce((t, o) => t + (Number(o.print_hours) || 0), 0);
 
 export function QueuePage() {
-  const { orders: allOrders, loading, updateStatus, applyQueueOrder, flashIds } = useOrders();
+  const board = useOrders();
+  const { orders: allOrders, loading, updateStatus, applyQueueOrder, flashIds } = board;
   const orders = useMemo(() => allOrders.filter((order) => !isSoftwareEnquiry(order)), [allOrders]);
   const [compact, setCompact] = useState(false);
   const [source, setSource] = useState<"all" | "website" | "manual">("all");
@@ -176,7 +177,7 @@ export function QueuePage() {
                         </div>
                       )}
                       {by[c.id].map((order, index) => (
-                        <OrderCard key={order.id} order={order} index={index} flash={flashIds.has(order.id)} forceCollapsed={compact} onInspect={() => setInspected(order.id)} slicerOrder={linked.get(order.id)} plan={c.id === "printing" || c.id === "pending" ? plan.get(order.id) : undefined} />
+                        <OrderCard key={order.id} order={order} actions={board} index={index} flash={flashIds.has(order.id)} forceCollapsed={compact} onInspect={() => setInspected(order.id)} slicerOrder={linked.get(order.id)} plan={c.id === "printing" || c.id === "pending" ? plan.get(order.id) : undefined} />
                       ))}
                       {provided.placeholder}
                     </div>

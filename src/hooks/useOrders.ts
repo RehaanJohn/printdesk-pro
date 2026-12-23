@@ -98,14 +98,20 @@ export function useOrders(scope: "all" | "enquiry" = "all") {
 
   const updateStatus = useCallback(
     async (id: string, status: OrderStatus) => {
+      const before = orders.find((o) => o.id === id)?.status;
       setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
       const { error } = await supabase
         .from("orders")
         .update({ status })
         .eq("id", id);
-      if (error) toast.error(error.message);
+      if (error) {
+        if (before) setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status: before } : o)));
+        toast.error(error.message);
+        return false;
+      }
+      return true;
     },
-    []
+    [orders]
   );
 
   /** The Pending column's order: ids first to last (Suggested order, or a drag). Saved as queue_position 1, 2, 3… */
@@ -162,18 +168,9 @@ export function useOrders(scope: "all" | "enquiry" = "all") {
 
   const markDelivered = useCallback(
     async (id: string) => {
-      setOrders((prev) => prev.filter((o) => o.id !== id));
-      const { error } = await supabase
-        .from("orders")
-        .update({ status: "delivered" })
-        .eq("id", id);
-      if (error) {
-        toast.error("Failed to mark as delivered.");
-        throw error;
-      }
-      toast.success("Order delivered!");
+      if (await updateStatus(id, "delivered")) toast.success("Order delivered!");
     },
-    []
+    [updateStatus]
   );
 
   const getDeliveredOrders = useCallback(async () => {

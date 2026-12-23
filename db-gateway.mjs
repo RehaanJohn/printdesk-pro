@@ -20,8 +20,8 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
-const LIVE = ["orders", "pricing_rates", "social_posts", "dreamforge_products", "trending_models"]; // Supabase Realtime sends their changes
-const TABLES = [...LIVE, "website_feedback"]; // not live: that table isn't in the Realtime publication; its page re-reads every minute
+const LIVE = ["orders", "dreamforge_products"]; // the tables in the supabase_realtime publication: Supabase sends their changes
+const TABLES = [...LIVE, "pricing_rates", "social_posts", "trending_models", "website_feedback"];
 const UPSTREAM_TIMEOUT = 6000; // a read waits this long for Supabase before the cache answers
 const DOWN_FOR = 15000; // after a failure, skip Supabase this long (no 6 s wait on every click)
 const MIRROR_EVERY = 5 * 60 * 1000;
@@ -311,8 +311,9 @@ let realtime;
 function listen() {
   if (!configured) return;
   realtime = createClient(SUPA, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-  const ch = realtime.channel("dreamforge-gateway");
   for (const t of LIVE) {
+    // One channel per table: Supabase refuses a whole channel if any table on it can't be listened to.
+    const ch = realtime.channel(`dreamforge-gateway-${t}`);
     ch.on("postgres_changes", { event: "*", schema: "public", table: t }, (p) => {
       if (!sql.outFor.get(t).n) {
         // keep the mirror live (unless local writes are still queued for this table)
@@ -321,10 +322,13 @@ function listen() {
       }
       emit(t, p.eventType, p.new, p.old);
     });
+    ch.on("system", {}, (m) => {
+      if (m.status === "error") console.warn(`[db] no live changes for ${t}: ${m.message}`);
+    });
+    ch.subscribe((status) => {
+      if (status === "SUBSCRIBED") remirror(t); // catch up on anything missed while disconnected
+    });
   }
-  ch.subscribe((status) => {
-    if (status === "SUBSCRIBED") mirrorAll(); // catch up on anything missed while disconnected
-  });
 }
 
 // ---- the outbox --------------------------------------------------------------------------------------------------
