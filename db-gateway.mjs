@@ -20,7 +20,8 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
-const TABLES = ["orders", "pricing_rates", "social_posts", "dreamforge_products", "trending_models"];
+const LIVE = ["orders", "pricing_rates", "social_posts", "dreamforge_products", "trending_models"]; // Supabase Realtime sends their changes
+const TABLES = [...LIVE, "website_feedback"]; // not live: that table isn't in the Realtime publication; its page re-reads every minute
 const UPSTREAM_TIMEOUT = 6000; // a read waits this long for Supabase before the cache answers
 const DOWN_FOR = 15000; // after a failure, skip Supabase this long (no 6 s wait on every click)
 const MIRROR_EVERY = 5 * 60 * 1000;
@@ -311,7 +312,7 @@ function listen() {
   if (!configured) return;
   realtime = createClient(SUPA, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   const ch = realtime.channel("dreamforge-gateway");
-  for (const t of TABLES) {
+  for (const t of LIVE) {
     ch.on("postgres_changes", { event: "*", schema: "public", table: t }, (p) => {
       if (!sql.outFor.get(t).n) {
         // keep the mirror live (unless local writes are still queued for this table)

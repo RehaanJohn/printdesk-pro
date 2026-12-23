@@ -6,6 +6,7 @@ import {
   Globe,
   Instagram,
   Layers,
+  MessageSquareQuote,
   PlusSquare,
   Printer,
   Settings as SettingsIcon,
@@ -31,6 +32,7 @@ export const NAV: NavItem[] = [
   { to: "/dashboard", label: "Revenue", icon: BarChart3, key: "r", group: "Business" },
   { to: "/pricing", label: "Pricing", icon: Banknote, key: "m", group: "Business" },
   { to: "/cms", label: "Website", icon: Globe, key: "w", group: "Content" },
+  { to: "/feedback", label: "Feedback", icon: MessageSquareQuote, key: "f", group: "Content" },
   { to: "/instagram", label: "Captions", icon: Instagram, key: "c", group: "Content" },
   { to: "/settings", label: "Settings", icon: SettingsIcon, key: ",", group: "System" },
 ];

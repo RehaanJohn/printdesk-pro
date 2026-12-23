@@ -8,7 +8,7 @@ import { NAV, isActive } from "./nav";
 const pages = [
   { name: "Daily work", routes: ["/dashboard", "/queue", "/orders", "/printer"] },
   { name: "Studio tools", routes: ["/slicer", "/pricing", "/cms", "/instagram"] },
-  { name: "Workspace", routes: ["/brain", "/settings"] },
+  { name: "Workspace", routes: ["/brain", "/settings", "/feedback"] },
 ] as const;
 
 const shortName: Record<string, string> = { "/dashboard": "Overview", "/orders": "New order", "/brain": "Batsy" };
@@ -77,7 +77,7 @@ export function MobileDock({ path, searchOpen, onSearch, onActivity }: {
               );
             })}
             {page === pages.length - 1 && (
-              <button type="button" className="pd-dock-item col-start-4" onClick={onActivity} aria-haspopup="dialog" aria-label="Workstation notifications">
+              <button type="button" className="pd-dock-item col-start-5" onClick={onActivity} aria-haspopup="dialog" aria-label="Workstation notifications">
                 <Bell size={19} strokeWidth={1.7} aria-hidden /><span>Activity</span>
               </button>
             )}

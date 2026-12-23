@@ -318,6 +318,34 @@ export type Database = {
         Relationships: [];
       };
 
+      website_feedback: {
+        Row: {
+          created_at: string;
+          email: string | null;
+          id: string;
+          may_publish: boolean;
+          message: string;
+          name: string;
+          organisation: string | null;
+          published: boolean;
+          rating: number;
+          service: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          email?: string | null;
+          id: string;
+          may_publish?: boolean;
+          message: string;
+          name: string;
+          organisation?: string | null;
+          published?: boolean;
+          rating: number;
+          service?: string | null;
+        };
+        Update: { published?: boolean };
+        Relationships: [];
+      };
       trending_models: {
         Row: {
           creator: string | null;
