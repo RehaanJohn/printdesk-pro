@@ -7,6 +7,17 @@ export type Feedback = Database["public"]["Tables"]["website_feedback"]["Row"];
 
 const KEY = ["website_feedback"];
 
+/** Asks the website to re-read its customer cards now. If it can't be reached, the site catches up by itself. */
+async function refreshWebsite() {
+  try {
+    const r = await fetch("https://www.dreamforge.tech/api/feedback/refresh", { method: "POST", signal: AbortSignal.timeout(8000) });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+const when = (now: boolean) => (now ? "Reload the website to see it." : "The website may take five minutes or more to catch up.");
+
 /** Customer feedback from the website's /feedback page, newest first. Checked every minute and when you return to the tab. */
 export function useFeedback() {
   const cache = useQueryClient();
@@ -27,8 +38,9 @@ export function useFeedback() {
       const { data, error } = await supabase.from("website_feedback").update({ published }).eq("id", id).select("id");
       if (error) throw new Error(error.message);
       if (!data.length) throw new Error("That feedback no longer exists.");
+      return refreshWebsite();
     },
-    onSuccess: (_, { published }) => { toast.success(published ? "Published. It appears on the website within a few minutes." : "Hidden. It leaves the website within a few minutes."); },
+    onSuccess: (now, { published }) => { toast.success(`${published ? "Published" : "Hidden"}. ${when(now)}`); },
     onError: failed,
     onSettled: settled,
   });
@@ -36,8 +48,9 @@ export function useFeedback() {
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("website_feedback").delete().eq("id", id);
       if (error) throw new Error(error.message);
+      return refreshWebsite();
     },
-    onSuccess: () => { toast.success("Feedback deleted"); },
+    onSuccess: (now) => { toast.success(`Feedback deleted. ${when(now)}`); },
     onError: failed,
     onSettled: settled,
   });
